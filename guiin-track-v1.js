@@ -52,6 +52,11 @@
      서버가 받는 이벤트 종류를 늘리지 않으려고 기존 screen 이벤트에 이름만 붙여 보낸다. 입력한 값은 보내지 않는다. */
   var INPUTS={gjqName:"quick",gjqBirth:"quick",name:"form",year:"form",month:"form",day:"form"};
   doc.addEventListener("focusin",function(e){try{var id=e.target&&e.target.id;if(id&&INPUTS[id])once("screen","input_start_"+INPUTS[id])}catch(_){}} ,true);
+  /* 입력 오류: 오류 문구 칸에 글자가 생기는 순간을 센다(문구 내용은 보내지 않음) */
+  function watchMsg(id,name){var el=doc.getElementById(id);if(!el||el.__gtw)return;el.__gtw=1;var had=false;try{new MutationObserver(function(){var on=!!String(el.textContent||"").trim();if(on&&!had)send("screen",name);had=on}).observe(el,{childList:true,characterData:true,subtree:true})}catch(_){}}
+  function watchMsgs(){watchMsg("gjqMsg","input_error_quick");watchMsg("sajuFormMsg","input_error_form")}
+  if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",watchMsgs);else watchMsgs();
+  setTimeout(watchMsgs,3000);
   doc.addEventListener("click",function(e){try{var q=e.target&&e.target.closest?e.target.closest("[data-ai-question]"):null;if(q)send("screen",q.closest("#resultView")?"ai_q_result":"ai_q")}catch(_){}} ,true);
 
   /* 3) 클릭 단계: 입력 완료·결제·공유·가입 */
