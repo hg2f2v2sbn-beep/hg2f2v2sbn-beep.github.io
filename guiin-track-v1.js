@@ -48,6 +48,12 @@
   }
   if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",watch);else watch();
 
+  /* 2-1) 11/29 추가: 입력을 시작한 사람(입력칸에 처음 손댄 순간)과 AI 추천 질문 클릭.
+     서버가 받는 이벤트 종류를 늘리지 않으려고 기존 screen 이벤트에 이름만 붙여 보낸다. 입력한 값은 보내지 않는다. */
+  var INPUTS={gjqName:"quick",gjqBirth:"quick",name:"form",year:"form",month:"form",day:"form"};
+  doc.addEventListener("focusin",function(e){try{var id=e.target&&e.target.id;if(id&&INPUTS[id])once("screen","input_start_"+INPUTS[id])}catch(_){}} ,true);
+  doc.addEventListener("click",function(e){try{var q=e.target&&e.target.closest?e.target.closest("[data-ai-question]"):null;if(q)send("screen",q.closest("#resultView")?"ai_q_result":"ai_q")}catch(_){}} ,true);
+
   /* 3) 클릭 단계: 입력 완료·결제·공유·가입 */
   function txt(el){return String(el&&(el.getAttribute("onclick")||"")+" "+(el.textContent||"")).slice(0,200)}
   doc.addEventListener("click",function(e){
