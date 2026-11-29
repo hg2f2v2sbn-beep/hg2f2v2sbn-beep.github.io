@@ -212,6 +212,21 @@
   /* 무료 화면 정리 (11/27)
    * - '한눈에 보는 나'의 '돈과 연애가 들어오는 해' 줄: 연도와 직업 이름을 그대로 알려 줘서 맨 위 요약과 겹치고 결제 이유를 없앰 → 무료에선 뺀다
    * - 십성 비율(비겁 43% / 31% / 32%)이 화면마다 다른 계산으로 달라 보여서, 무료 화면 문장에서는 비율 숫자만 뺀다 (만세력 표의 오행 %는 그대로) */
+  /* 11/29 B단계: 무료 결과에서 '나 얘기다' 싶은 요약을 먼저, 어려운 만세력 표는 접어서 뒤로.
+   * 순서: 미리 찾은 것(gcvHook) → 한눈에 보는 나(gptrCard) → 만세력(접힘) → 나머지 그대로 */
+  function freeOrder(v){
+    var hook=v.querySelector(':scope > .gcvHook'),pt=v.querySelector(':scope > .gptrCard'),ms=v.querySelector(':scope > .manseSnapshot');
+    if(hook&&pt&&hook.nextElementSibling!==pt)hook.parentNode.insertBefore(pt,hook.nextSibling);
+    if(ms&&!ms.getAttribute('data-gcv-fold')&&ms.scrollHeight>760){
+      ms.setAttribute('data-gcv-fold','1');ms.style.position='relative';ms.classList.add('gfFold','gfShut');
+      var b=doc.createElement('button');b.type='button';b.className='gfMore gcvManseMore';b.textContent='내 만세력 전체 보기 ⌄';
+      b.addEventListener('click',function(){var shut=ms.classList.toggle('gfShut');b.textContent=shut?'내 만세력 전체 보기 ⌄':'접기 ⌃';if(shut)ms.scrollIntoView({block:'start',behavior:'smooth'});T(shut?'manse_fold':'manse_open');});
+      ms.parentNode.insertBefore(b,ms.nextSibling);
+    }
+    /* 만세력은 무료 맛보기 1편 뒤로 (위쪽은 '나 얘기'와 평생사주 미리 보기가 이어지게) */
+    var sm=v.querySelector(':scope > .gcvSample'),mb=v.querySelector(':scope > .gcvManseMore');
+    if(ms&&sm&&(sm.compareDocumentPosition(ms)&2)){sm.parentNode.insertBefore(ms,sm.nextSibling);if(mb)ms.parentNode.insertBefore(mb,ms.nextSibling);}
+  }
   function freeTidy(v){
     var li=v.querySelectorAll('.gptrCard .gptrList > li:not(.lock)');
     for(var i=0;i<li.length;i++){var b=li[i].querySelector('b');if(b&&/돈과 연애가 들어오는 해/.test(b.textContent))li[i].remove();}
@@ -238,6 +253,7 @@
     try{manse(v);}catch(_e){}
     try{sample(v);}catch(_e){}
     try{freeTidy(v);}catch(_e){}
+    try{freeOrder(v);}catch(_e){}
     v.classList.add('gcvFree');
   }
   function schedule(){if(busy)return;busy=true;setTimeout(apply,150);}
