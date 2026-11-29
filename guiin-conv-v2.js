@@ -225,9 +225,14 @@
       b.addEventListener('click',function(){var shut=ms.classList.toggle('gfShut');b.textContent=shut?'내 만세력 전체 보기 ⌄':'접기 ⌃';if(shut)ms.scrollIntoView({block:'start',behavior:'smooth'});T(shut?'manse_fold':'manse_open');});
       ms.parentNode.insertBefore(b,ms.nextSibling);
     }
+    /* D단계: AI 추천 질문(기존 '조금 더 물어보고 싶다면' 카드)을 맨 아래에서 무료 맛보기 바로 뒤로.
+       버튼은 기존 openTailQuestion으로 입력창만 채우고, 보내기는 사용자가 직접 눌러야 해서 이용권이 차감되지 않음 */
+    var tq=v.querySelector(':scope > .tailQuestions'),sm0=v.querySelector(':scope > .gcvSample');
+    if(tq&&sm0&&sm0.nextElementSibling!==tq)v.insertBefore(tq,sm0.nextSibling);
+    if(tq&&!tq.getAttribute('data-gcv-t')){tq.setAttribute('data-gcv-t','1');tq.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button'))T('ai_q_result');});}
     /* 만세력은 무료 맛보기 1편 뒤로 (위쪽은 '나 얘기'와 평생사주 미리 보기가 이어지게) */
     var sm=v.querySelector(':scope > .gcvSample'),mb=v.querySelector(':scope > .gcvManseMore');
-    if(ms&&sm&&(sm.compareDocumentPosition(ms)&2)){sm.parentNode.insertBefore(ms,sm.nextSibling);if(mb)ms.parentNode.insertBefore(mb,ms.nextSibling);}
+    var anc=(tq&&sm&&sm.nextElementSibling===tq)?tq:sm;if(ms&&anc&&(anc.compareDocumentPosition(ms)&2)){v.insertBefore(ms,anc.nextSibling);if(mb)v.insertBefore(mb,ms.nextSibling);}
   }
   function freeTidy(v){
     var li=v.querySelectorAll('.gptrCard .gptrList > li:not(.lock)');
