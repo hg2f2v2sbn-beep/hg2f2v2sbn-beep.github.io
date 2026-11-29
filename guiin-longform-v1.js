@@ -195,7 +195,7 @@ function sajuPlace(view){
   var hs=view.querySelectorAll('h3,h4'),core=null;
   for(var i=0;i<hs.length;i++){if(/^핵심 결론/.test((hs[i].textContent||'').trim())){core=hs[i].closest('article,section');break;}}
   var portrait=view.querySelector('[data-gptr]');
-  if(portrait&&portrait.parentNode===view){var nx=portrait.nextElementSibling;if(nx&&nx.classList.contains('gcvHook'))return {after:nx,paidView:!!core};return {after:portrait,paidView:!!core};}
+  if(portrait&&portrait.parentNode===view){var nx=portrait.nextElementSibling;if(nx&&nx.classList.contains('gcvTraits'))nx=nx.nextElementSibling||nx;if(nx&&nx.classList.contains('gcvHook'))return {after:nx,paidView:!!core};return {after:portrait,paidView:!!core};}
   if(core)return {before:core,paidView:true};
   var m=view.querySelector(':scope > .manseSnapshot');if(m)return {after:m,paidView:false};
   return null;
