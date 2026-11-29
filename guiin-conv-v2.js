@@ -135,6 +135,72 @@
   /* 무료 맛보기: 유료 해설 14개 중 '나에게 맞는 일'을 실제 내 명식으로 한 편 통째로 보여 주고,
    * 이 깊이로 돈·연애 시기까지 열리는 걸 결제로 연결한다. 시기(연·월)는 여기서 보여 주지 않는다. */
   var SAMPLE_SHOW=4;
+  /* 11/29 무료 성향 카드 (표현 계층).
+   * 계산 엔진은 건드리지 않고, 이미 계산된 값만 읽는다: 십성 분포(GuiinAnswers._census), 일간 힘(engine2.strength),
+   * 일지(배우자 자리) 본기 십성, 성별. 유료 풀이 문장은 쓰지 않고, 시기 예측 없이 '성향'만 말한다. */
+  var TR={
+    moneyTop:{'비겁':['돈은 내 손으로 직접 벌어야 마음이 놓이는 편이에요.','사람 챙기고 체면 지키느라 나가는 돈이 커지기 쉬워요.'],
+      '식상':['재주와 실력을 팔아서 돈을 만드는 편이에요.','하고 싶은 일에 먼저 쓰고 계산은 나중에 하는 버릇이 있어요.'],
+      '재성':['돈 감각이 빠르고 돈 되는 기회를 잘 알아보는 편이에요.','벌이는 일이 많아지면 관리가 느슨해질 수 있어요.'],
+      '관성':['정해진 틀 안에서 안정적으로 버는 쪽이 잘 맞는 편이에요.','책임감 때문에 남 대신 떠안는 지출이 생기기 쉬워요.'],
+      '인성':['돈보다 배움과 마음의 안정을 먼저 챙기는 편이에요.','돈 얘기를 미루다가 받을 몫을 놓치는 일이 생길 수 있어요.']},
+    loveDay:{'비견':'연인을 친구처럼 대등하게 대하는 연애를 해요.','겁재':'좋아하면 적극적으로 밀어붙이고, 질투도 솔직하게 드러나는 편이에요.',
+      '식신':'챙겨 주고 먹이고 편하게 해 주는 연애를 해요.','상관':'표현이 풍부하고 감정이 얼굴과 말에 바로 드러나는 연애를 해요.',
+      '편재':'같이 돌아다니고 노는 재미를 중요하게 여기는 연애를 해요.','정재':'현실적이고 한결같이 챙기는 연애를 해요.',
+      '편관':'강하게 끌리는 사람에게 빠지고, 관계에 긴장감이 있는 편이에요.','정관':'예의와 책임을 중요하게 여기는 진지한 연애를 해요.',
+      '편인':'혼자만의 시간이 꼭 필요하고, 마음을 천천히 여는 편이에요.','정인':'보살핌을 주고받으면서 안정감을 찾는 연애를 해요.'},
+    loveCare:{'비겁':'다툴 때 고집 대결이 되지 않게 한발 물러서는 게 관계를 지켜 줘요.','식상':'서운할 때 말이 먼저 나가서 상처를 줄 수 있으니, 한 박자 쉬고 말하는 게 좋아요.',
+      '재성':'상대를 내 계획대로 맞추려 하면 부딪히기 쉬워요.','관성':'참고 참다가 한 번에 터지기 쉬우니, 서운한 건 그때그때 말하는 게 좋아요.',
+      '인성':'마음은 깊은데 표현을 미루는 편이라, 상대가 모를 수 있어요.'},
+    workTop:{'비겁':'내 방식대로 움직일 수 있는 자리에서 힘이 나요.','식상':'만들고 표현하고 알려 주는 일에서 실력이 잘 드러나요.',
+      '재성':'성과가 숫자로 바로 보이는 일, 사람과 돈을 같이 다루는 일이 잘 맞아요.','관성':'체계와 규칙이 있는 곳에서 신뢰를 쌓아 올라가는 방식이 잘 맞아요.',
+      '인성':'배우고 분석하고 한 분야를 깊게 파는 일이 잘 맞아요.'},
+    workSecond:{'비겁':'추진력','식상':'아이디어와 말솜씨','재성':'현실 감각','관성':'책임감','인성':'꼼꼼한 준비성'},
+    workTier:{'강':'혼자 끌고 가는 힘이 커서, 결정권이 있을 때 성과가 잘 나요.','중':'혼자서도 함께서도 무난해서, 역할이 분명할 때 가장 편해요.','약':'좋은 팀과 환경을 만나면 실력이 훨씬 잘 나오는 편이에요.'}
+  };
+  function traitRows(c){
+    var A=root.GuiinAnswers;if(!A||!A._census||!c||!c.pillars||!c.pillars.day)return null;
+    var C=A._census(c);if(!C||!C.top)return null;
+    var st=c.engine2&&c.engine2.strength,sc=st&&(st.score!=null?st.score:st.total),tier=sc==null?'중':sc>=60?'강':sc<=42?'약':'중';
+    var tierW={'강':'강한 편','중':'중간','약':'약한 편'}[tier];
+    var lvl=function(p){return p>=30?'많은 편':p>=12?'보통':p>0?'적은 편':'거의 없음';};
+    var g=C.gods||{},jj=(g['정재']||0),pj=(g['편재']||0);
+    /* 돈 */
+    var m=TR.moneyTop[C.top]||TR.moneyTop['비겁'],money=m[0];
+    var jp=C.pct['재성']||0;
+    if(jp===0)money+=' 원국에 재성(돈의 기운)이 거의 없어서, 돈을 목표로 쫓기보다 하는 일의 결과로 따라오게 만드는 쪽이 편해요.';
+    else if(jj>pj*1.3)money+=' 재성 중에서도 정재가 더 많아서, 크게 한 번보다 꾸준히 쌓고 모으는 방식이 맞아요.';
+    else if(pj>jj*1.3)money+=' 재성 중에서도 편재가 더 많아서, 모으기보다 굴리고 움직이면서 돈을 만드는 방식이 맞아요.';
+    else money+=' 모으는 힘과 굴리는 힘이 비슷하게 있어서, 생활비와 굴리는 돈을 나눠 두면 잘 맞아요.';
+    money+=' '+m[1];
+    if(tier==='약'&&jp>=25)money+=' 일간 힘에 비해 돈의 기운이 커서, 버는 것보다 지키는 습관이 더 중요해요.';
+    else if(tier==='강'&&jp<12)money+=' 일간 힘은 충분해서, 그 힘을 돈 되는 곳에 쓰는 연습이 필요해요.';
+    var moneyEv='근거 · 가장 많은 기운 '+C.top+' · 재성 '+lvl(jp)+(jp?' ('+(jj>pj*1.3?'정재 위주':pj>jj*1.3?'편재 위주':'정재·편재 비슷')+')':'')+' · 일간 힘 '+tierW;
+    /* 연애 */
+    var dh=(c.pillars.day.hidden||[]).filter(function(h){return h.role==='본기';})[0]||(c.pillars.day.hidden||[])[0];
+    var dg=dh&&dh.god,love=(dg&&TR.loveDay[dg])||'';
+    var male=c.input&&/남/.test(String(c.input.gender||'')),star=male?'재성':'관성',sp=C.pct[star]||0;
+    if(sp===0)love+=' 원국에 연애 상대를 뜻하는 '+star+'이 거의 없어서, 기다리기보다 사람 많은 곳에 직접 나가는 쪽이 인연을 만나기 쉬워요.';
+    else if(sp>=30)love+=' 연애 상대를 뜻하는 '+star+'이 많은 편이라, 사람이 잘 따르는 대신 선택이 어려울 때가 있어요.';
+    love+=' '+(TR.loveCare[C.top]||'');
+    var loveEv='근거 · 배우자 자리(일지 '+c.pillars.day.branch+') '+(dg||'-')+' · '+star+' '+lvl(sp)+' · 가장 많은 기운 '+C.top;
+    /* 일 */
+    var work=(TR.workTop[C.top]||'')+' 여기에 '+C.second+' 기운이 받쳐 줘서 '+(function(w){var ch=w.charCodeAt(w.length-1);return w+((ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28)?'이':'가');})(TR.workSecond[C.second]||'장점')+' 무기가 돼요. '+TR.workTier[tier];
+    var workEv='근거 · 가장 많은 기운 '+C.top+' · 두 번째 '+C.second+' · 일간 힘 '+tierW;
+    return [['돈을 벌고 쓰는 방식',money,moneyEv],['연애 스타일과 주의할 점',love.trim(),loveEv],['일하는 방식',work,workEv]];
+  }
+  function traits(v){
+    var pt=v.querySelector(':scope > .gptrCard');if(!pt)return;
+    var old=v.querySelector(':scope > .gcvTraits');if(old)return;
+    var c=null;try{c=(typeof chart!=='undefined')?chart:null;}catch(_e){}
+    var R=null;try{R=traitRows(c);}catch(_e){R=null;}if(!R)return;
+    var e=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});};
+    var sec=doc.createElement('section');sec.className='gcvTraits';
+    sec.innerHTML='<div class="gcvTrMini">무료 · 내 명식으로 본 성향</div><h3>돈·연애·일, 나는 이런 편이에요</h3>'
+      +R.map(function(r){return '<div class="gcvTrRow"><b>'+e(r[0])+'</b><p>'+e(r[1])+'</p><span>'+e(r[2])+'</span></div>';}).join('')
+      +'<small class="gcvTrNote">타고난 성향이에요. 언제 돈과 인연이 들어오는지 같은 시기는 평생사주에서 따로 짚어 줘요.</small>';
+    v.insertBefore(sec,pt.nextSibling);T('rtraits_show');
+  }
   function sample(v){
     var card=v.querySelector(':scope > .glfCard');
     var old=v.querySelector(':scope > .gcvSample');
@@ -217,7 +283,9 @@
   function freeOrder(v){
     var hook=v.querySelector(':scope > .gcvHook'),pt=v.querySelector(':scope > .gptrCard'),ms=v.querySelector(':scope > .manseSnapshot');
     /* 11/29 요구사항: 성격·강점·약점·재물·연애·직업(한눈에 보는 나) → 2027년 요약(미리 찾은 것) → 평생사주 미리 보기 순서 */
-    if(hook&&pt&&pt.nextElementSibling!==hook)v.insertBefore(hook,pt.nextSibling);
+    var trc=v.querySelector(':scope > .gcvTraits'),anchor=trc||pt;
+    if(trc&&pt&&pt.nextElementSibling!==trc)v.insertBefore(trc,pt.nextSibling);
+    if(hook&&anchor&&anchor.nextElementSibling!==hook)v.insertBefore(hook,anchor.nextSibling);
     var glf=v.querySelector(':scope > .glfCard');if(hook&&glf&&hook.nextElementSibling!==glf)v.insertBefore(glf,hook.nextSibling);
     if(ms&&!ms.getAttribute('data-gcv-fold')&&ms.scrollHeight>760){
       ms.setAttribute('data-gcv-fold','1');ms.style.position='relative';ms.classList.add('gfFold','gfShut');
@@ -260,6 +328,7 @@
     try{manse(v);}catch(_e){}
     try{sample(v);}catch(_e){}
     try{freeTidy(v);}catch(_e){}
+    try{traits(v);}catch(_e){}
     try{freeOrder(v);}catch(_e){}
     v.classList.add('gcvFree');
   }
