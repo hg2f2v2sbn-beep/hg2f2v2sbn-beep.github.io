@@ -161,7 +161,9 @@ function lockPreview(c){
   var mt=get('ans-match');if(mt&&mt.answer){var a=String(mt.answer).replace(/^결론부터\.\s*/,'').replace(/[가-힣]+\([목화토금수]\)/g,'●●(●)').replace(/[가-힣]+띠/g,'●●띠').replace(/[가-힣]+ 일간/g,'●● 일간');if(!/^너랑/.test(a))a='너랑 잘 맞는 건 '+a;
     items.push(['곁에 두면 좋은 사람',a,'왜 그 사람인지, 반대로 끌림도 싸움도 센 조합은 누구인지까지 짚어 줘.']);}
   if(!items.length)return '';
-  return '<div class="glfPrev"><b class="glfPrevT">🔒 잠긴 풀이 미리 보기</b>'+items.map(function(x){return '<div class="glfPrevI"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+' <span class="glfBlr" aria-hidden="true">'+esc(x[2])+'</span></p></div>';}).join('')+'<small class="glfPrevS">●● 부분과 흐린 문장은 평생사주를 열면 전부 보여요</small></div>';
+  /* 11/29 B단계: 실제 14편 목차에 있는 것만 5가지로. 직업은 바로 아래 무료 1편, 대운은 장문 해설에서 */
+  items.splice(Math.min(2,items.length),0,['나에게 맞는 일','아래에 1편을 무료로 열어 뒀어요. 맞는 직업 이름까지 직접 확인해 보세요.',''],['지금 대운과 앞으로','지금 10년이 나에게 어떤 시기인지, 다음 대운에서 무엇이 바뀌는지.','언제 움직이고 언제 버텨야 하는지 대운이 바뀌는 해를 기준으로 짚어 줄게.']);
+  return '<div class="glfPrev"><b class="glfPrevT">🔒 평생사주에서 열리는 '+items.length+'가지 미리 보기</b>'+items.map(function(x){return '<div class="glfPrevI"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+' <span class="glfBlr" aria-hidden="true">'+esc(x[2])+'</span></p></div>';}).join('')+'<small class="glfPrevS">●● 부분과 흐린 문장은 평생사주를 열면 전부 보여요</small></div>';
 }
 function pkBox(t,rows){return '<div class="glfPeek"><b class="glfPeekT">🔍 '+esc(t)+'</b>'+rows.map(function(r){return '<div class="glfPeekRow"><i>'+r[0]+'</i><div>'+r[1]+'<em>'+esc(r[2])+'</em></div></div>';}).join('')+'</div>';}
 function cardHTML(kind,paid,st,name){
@@ -193,7 +195,7 @@ function sajuPlace(view){
   var hs=view.querySelectorAll('h3,h4'),core=null;
   for(var i=0;i<hs.length;i++){if(/^핵심 결론/.test((hs[i].textContent||'').trim())){core=hs[i].closest('article,section');break;}}
   var portrait=view.querySelector('[data-gptr]');
-  if(portrait&&portrait.parentNode===view)return {after:portrait,paidView:!!core};
+  if(portrait&&portrait.parentNode===view){var nx=portrait.nextElementSibling;if(nx&&nx.classList.contains('gcvHook'))return {after:nx,paidView:!!core};return {after:portrait,paidView:!!core};}
   if(core)return {before:core,paidView:true};
   var m=view.querySelector(':scope > .manseSnapshot');if(m)return {after:m,paidView:false};
   return null;
