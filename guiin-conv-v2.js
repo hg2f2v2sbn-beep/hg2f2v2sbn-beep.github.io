@@ -213,10 +213,12 @@
    * - '한눈에 보는 나'의 '돈과 연애가 들어오는 해' 줄: 연도와 직업 이름을 그대로 알려 줘서 맨 위 요약과 겹치고 결제 이유를 없앰 → 무료에선 뺀다
    * - 십성 비율(비겁 43% / 31% / 32%)이 화면마다 다른 계산으로 달라 보여서, 무료 화면 문장에서는 비율 숫자만 뺀다 (만세력 표의 오행 %는 그대로) */
   /* 11/29 B단계: 무료 결과에서 '나 얘기다' 싶은 요약을 먼저, 어려운 만세력 표는 접어서 뒤로.
-   * 순서: 미리 찾은 것(gcvHook) → 한눈에 보는 나(gptrCard) → 만세력(접힘) → 나머지 그대로 */
+   * 순서: 한눈에 보는 나(gptrCard) → 2027~ 요약(gcvHook) → 장문 해설 미리 보기 → 무료 1편 → (AI 질문) → 만세력(접힘) → 나머지 */
   function freeOrder(v){
     var hook=v.querySelector(':scope > .gcvHook'),pt=v.querySelector(':scope > .gptrCard'),ms=v.querySelector(':scope > .manseSnapshot');
-    if(hook&&pt&&hook.nextElementSibling!==pt)hook.parentNode.insertBefore(pt,hook.nextSibling);
+    /* 11/29 요구사항: 성격·강점·약점·재물·연애·직업(한눈에 보는 나) → 2027년 요약(미리 찾은 것) → 평생사주 미리 보기 순서 */
+    if(hook&&pt&&pt.nextElementSibling!==hook)v.insertBefore(hook,pt.nextSibling);
+    var glf=v.querySelector(':scope > .glfCard');if(hook&&glf&&hook.nextElementSibling!==glf)v.insertBefore(glf,hook.nextSibling);
     if(ms&&!ms.getAttribute('data-gcv-fold')&&ms.scrollHeight>760){
       ms.setAttribute('data-gcv-fold','1');ms.style.position='relative';ms.classList.add('gfFold','gfShut');
       var b=doc.createElement('button');b.type='button';b.className='gfMore gcvManseMore';b.textContent='내 만세력 전체 보기 ⌄';
