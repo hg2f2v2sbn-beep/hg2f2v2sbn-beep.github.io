@@ -51,7 +51,7 @@ html body #home.gjNew #guiinPersonalHome{display:none!important}
 .gfMore{display:block;width:100%;min-height:48px;margin:8px 0 16px;border:1.5px solid #d9cfb2;border-radius:14px;background:#fff;color:#3d4a40;font-size:14.5px;font-weight:800;cursor:pointer}
 
 /* ── v2: 히어로 상품 2종 + 예시 먼저 보기 ── */
-html body #home.gjNew #gHomeV2 .hv2Duo{display:none!important}   /* 히어로에 상품이 올라가서 중복 */
+/* 11/29: 히어로의 작은 상품 카드를 11/25에 빼면서 처음 온 사람에게 평생사주·궁합 카드가 아예 안 보이던 문제 → 다시 보이게 (숨김 규칙 삭제) */
 #guiinJourney.gjHero .gjProds{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 12px}
 html body #guiinJourney.gjHero .gjProd{min-width:0;width:auto;white-space:normal;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 12px 10px;border-radius:16px;border:1.5px solid #e6dcc0;background:#fffdf6;cursor:pointer;min-height:96px}
 #guiinJourney.gjHero .gjProd.compat{border-color:#f2cfdb;background:#fff7fa}
