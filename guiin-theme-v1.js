@@ -715,10 +715,11 @@ function render(k){
  var body=el.querySelector('[data-gtbody]'),title=el.querySelector('[data-gttitle]');
  state.theme=k||null;
  if(!k){title.textContent='관계 테마 보기';body.innerHTML=listHTML();return}
- title.textContent=THEMES[k].kicker;body.innerHTML=detailHTML(k);
+ title.textContent=THEMES[k].kicker;body.innerHTML=detailHTML(k);tk('theme_'+k);
 }
+function tk(n){try{var t=window.__guiinTrack;if(t&&t.once)t.once('screen',n)}catch(_e){}}
 function open(k){
- try{if(!THEMES[k])k=null;render(k);go('theme');try{history.replaceState(null,'','#theme')}catch(_e){}}catch(e){LOG.push({theme:k,reason:'open:'+(e&&e.message)})}
+ try{tk('theme_open');if(!THEMES[k])k=null;render(k);go('theme');try{history.replaceState(null,'','#theme')}catch(_e){}}catch(e){LOG.push({theme:k,reason:'open:'+(e&&e.message)})}
 }
 function segV(root,name){var s=root.querySelector('[data-seg="'+name+'"] button.on');return s?s.getAttribute('data-v'):''}
 function readPerson(root,p,label){
@@ -819,10 +820,10 @@ function run(){
   if(T.pair)html+='<div class="gtNext"><button type="button" class="main" data-gtai>AI 상담으로 이어서 묻기 ›</button></div><p class="gtNote">방금 본 '+esc(T.title)+' 계산값과 풀이를 AI 상담에 이어서 참고해.</p>';
   if(NEXT[k])html+='<div class="gtNext"><button type="button" class="main" data-gtnext>'+esc(NEXT[k][0])+' ›</button></div><p class="gtNote">'+esc(NEXT[k][1])+'</p>';
   html+='<p class="gtNote">사주 풀이는 참고 정보야. 사람의 실제 마음이나 특정 날짜의 일을 정해 주지 않아.</p>';
-  res.innerHTML=html;
+  res.innerHTML=html;tk('theme_res_'+k);
   try{res.scrollIntoView({behavior:'smooth',block:'start'})}catch(_e){}
  }catch(e){
-  LOG.push({theme:k,reason:'run:'+(e&&e.message)});
+  LOG.push({theme:k,reason:'run:'+(e&&e.message)});tk('theme_err_'+k);
   res.innerHTML='<div class="gtErr">풀이를 만들지 못했어. 생년월일과 시간을 다시 확인한 뒤 한 번 더 눌러 줘.</div>';
  }
 }
@@ -850,8 +851,8 @@ function onClick(e){
  if(t.closest('[data-gtback]')){if(state.theme)render(null);else go('home');window.scrollTo(0,0);return}
  var g=t.closest('[data-gt]');if(g){render(g.getAttribute('data-gt'));window.scrollTo(0,0);return}
  if(t.closest('[data-gtrun]')){run();return}
- if(t.closest('[data-gtai]')){openThemeAI();return}
- if(t.closest('[data-gtnext]')){next();return}
+ if(t.closest('[data-gtai]')){tk('theme_ai_'+state.theme);openThemeAI();return}
+ if(t.closest('[data-gtnext]')){tk('theme_next_'+state.theme);next();return}
 }
 function homeArt(){
  /* 홈 '오늘의 운세' 카드의 캐릭터를 투명 펭귄으로 바꿔. 실패하면 기존 그림으로 되돌려. */
