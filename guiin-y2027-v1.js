@@ -123,6 +123,7 @@ var CSS=[
 '.gfLuck{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.gfLuck span{flex:none;border:1px solid #e3d7bd;border-radius:12px;padding:6px 9px;font-size:11.5px;text-align:center;background:#fff;color:#5b5550;line-height:1.35}.gfLuck span b{display:block;font-size:14px;color:#2b2622}.gfLuck span i{display:block;font-style:normal;font-size:10.5px;color:#999}.gfLuck span.on{background:#1e2147;border-color:#1e2147;color:#e4e0f6}.gfLuck span.on b{color:#f6dfa2}',
 '.gfPast{margin:4px 0;padding-left:16px;font-size:13px;line-height:1.7;color:#4a4540}.gfPast li{margin-bottom:4px}.gfPast li.s{color:#2b2622;font-weight:600}.gfPast li b{color:#2b2f63}',
 '.gfNote{font-size:12px;color:#8a8070;line-height:1.6;margin:6px 0 0}',
+'.gfPast li small{color:#8a8070;font-weight:600}',
 '.y27Plan{margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#3d3833}',
 '.y27Up{background:linear-gradient(120deg,#1e2147,#2b2f63);color:#fff;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.5;display:flex;align-items:center;gap:8px;cursor:pointer}',
 '.y27Up b{color:#f6dfa2}.y27Up span{flex:none;background:#f1c04d;color:#3b2a00;border-radius:10px;padding:7px 9px;font-weight:900;font-size:12px}',
@@ -137,7 +138,7 @@ function injectCSS(){if(doc.getElementById('y27Css'))return;var s=doc.createElem
 
 /* ---------- 예시 리포트 (demo.html 전용 · 1995.5.20 낮 12시 · 신해일주 · y27v2 형식) ---------- */
 var DEMO={summary:'2027년은 한마디로 "어깨는 무거워지지만, 사람 덕에 버티고 올라서는 해"예요. 해야 할 일과 기대가 한꺼번에 늘어나는데, 그걸 혼자가 아니라 사람과 함께 풀어 갈 때 올해의 운이 제대로 열려요.\n\n명식으로 보면 이유가 분명해요. 2027년의 천간 정화(丁)는 신금 일간에게 편관이에요. 편관은 나를 단련시키는 압박과 책임이라, 회사에선 맡는 일이 커지고 평가받는 자리에 자주 서게 되고, 혼자 일한다면 마감과 약속이 빡빡해져요. 지지 미토(未)는 편인으로 생각과 공부가 깊어지는 기운이고, 무엇보다 일지 해수와 미토가 반합을 이뤄요. 내 생활의 중심 자리와 올해 기운이 손을 잡는다는 뜻이라, 혼자 버티기보다 사람을 통하면 돈과 기회가 훨씬 빨리 들어와요. 여기에 태어난 해가 돼지띠라서 2027년은 삼재의 마지막 해, 날삼재예요.\n\n상반기는 움직이는 때예요. 2월(임인월)엔 재물과 인연이 함께 열리고 천을귀인 글자까지 들어와, 올해 첫 기회가 사람을 통해 와요. 3월엔 재주가 돈으로 바뀌고, 6월(병오월)엔 일에서 인정받을 기회가 가장 커요. 다만 5월(을사월)은 일지와 정면으로 부딪히는 충이 들어와 이사·이직·큰 계약을 서두르면 손해 보기 쉬워요. 하반기는 지키고 다지는 때예요. 7월엔 공부와 계약이 잘 풀리지만, 8월(무신월)과 10월엔 겁재가 들어와 사람 때문에 돈이 새기 쉬우니 지갑을 단단히 닫아 두세요.\n\n올해는 "왜 나만 이렇게 바쁘지", "도와 달라고 하면 약해 보일까" 하는 마음이 자주 들 수 있어요. 책임감이 강한 신금 일간이라 더 그래요. 그런데 올해 운의 열쇠가 바로 거기에 있어요. 혼자 다 해내려는 마음을 조금 내려놓고, 2월과 6월에 손 내미는 사람을 꼭 붙잡으세요. 삼재가 빠져나가는 해인 만큼, 올해 정리해 둔 것들이 2028년의 가벼운 출발이 돼요.',
-past:[{year:2024,ganji:'갑진',text:'2024년 갑진년은 정재·정인이 들어온 해인데 일지 해와 진토가 원진이었어요. 수입은 안정됐지만 가까운 사람에게 서운한 일이 쌓였을 가능성이 커요. 혹시 그때 "내 마음을 몰라준다"는 생각이 자주 들지 않았나요?'},{year:2025,ganji:'을사',text:'2025년 을사년은 사화가 일지·년지 해수와 정면으로 충한 해예요. 이사·이직·관계 정리처럼 생활의 판이 흔들리는 일이 있었을 가능성이 커요. 맞다면, 그 변화가 2027년 봄 기회의 바탕이 돼요.'},{year:2026,ganji:'병오',text:'2026년 병오년은 정관·편관이 동시에 들어와 책임과 평가가 확 늘어난 해예요. 일이 몰리고 "나만 바쁘다"는 느낌이 컸을 거예요. 2027년엔 그 책임이 사람의 도움으로 가벼워지기 시작해요.'}],
+past:[{year:2024,ganji:'갑진',text:'2024년 갑진년은 정재·정인이 들어온 해인데 일지 해와 진토가 원진이었어요. 수입은 안정됐지만 가까운 사람에게 서운한 일이 쌓였을 거예요. \"내 마음을 몰라준다\"는 생각이 자주 들었을 거고, 특히 5월은 마음이 많이 흔들렸을 거예요.'},{year:2025,ganji:'을사',text:'2025년 을사년은 사화가 일지·년지 해수와 정면으로 충한 해예요. 이사·이직·관계 정리처럼 생활의 판이 흔들리는 일이 있었을 거예요. 특히 4월과 5월은 버티느라 정말 힘들었을 거예요. 그때의 변화가 2027년 봄 기회의 바탕이 돼요.'},{year:2026,ganji:'병오',text:'2026년 병오년은 정관·편관이 동시에 들어와 책임과 평가가 확 늘어난 해예요. 일이 몰리고 "나만 바쁘다"는 느낌이 컸을 거예요. 특히 5월은 몸도 마음도 많이 지쳤을 거예요. 2027년엔 그 책임이 사람의 도움으로 가벼워지기 시작해요.'}],
 chartText:'내 네 기둥으로 보면 2027년은 안쪽과 바깥쪽이 동시에 움직이는 해예요. 년주와 일주의 해수가 모두 2027년 미토와 반합해서, 바깥 평판과 가장 가까운 관계 양쪽에서 사람을 통한 기회가 열려요. 시주의 오화도 미토와 육합이라 미래 계획이나 후배·아랫사람 쪽에서 좋은 연결이 생겨요. 대신 월주의 신금을 2027년 정화가 눌러서 직장과 생활 환경에서는 압박과 책임이 커져요. 일간이 약한 편(신약)이라 혼자 모든 걸 감당하면 쉽게 지치기 때문에, 올해는 합이 들어오는 사람과 함께 움직이는 쪽이 확실히 유리해요. 지금 갑신 대운(정재)은 돈을 차곡차곡 쌓는 10년이라, 2027년 봄에 들어오는 기회를 저축으로 연결하면 대운의 힘을 제대로 쓸 수 있어요.',
 yearFacts:{stem:'정',stemTg:'편관',branch:'미',branchTg:'편인',rel:['반합'],guiin:false,dayStem:'신',dayBranch:'해'},
 areas:{money:'2027년 돈은 "혼자 벌기보다 연결해서 버는 해"예요. 2월(임인월)과 3월(계묘월)에 재성이 들어와 소개·제안·부업처럼 사람을 통한 수입이 열려요. 이때 들어온 제안은 바로 거절하지 말고 조건을 비교해 보세요. 반대로 8월(무신월)과 10월(경술월)엔 겁재가 들어와 모임·경조사·빌려준 돈으로 지출이 커지기 쉬워요. 올해 돈 관리 원칙은 하나예요. 봄에 들어온 돈의 일부를 따로 떼어 두고, 가을엔 그 통장을 건드리지 않는 것이에요.',
@@ -302,11 +303,20 @@ function tenGod(d,o){var de=ELS[d],oe=ELS[o];if(!de||!oe)return '';var E=['목',
 function ganjiOf(y){return TG10[((y-4)%10+10)%10]+BR12[((y-4)%12+12)%12];}
 var RELM={충:'이사·이직·관계 정리 같은 큰 변동',육합:'새 인연·협력·계약이 묶이는 흐름',반합:'사람을 통한 기회와 협력',형:'말·서류·규칙에서 생기는 마찰',원진:'가까운 사이의 서운함과 감정 소모',파:'계획이 어긋나거나 미뤄지는 일',해:'믿던 일이 조금씩 틀어지는 일','같은 글자':'같은 패턴이 반복되며 내 성향이 강해지는 일'};
 var TGL={비견:'내 힘으로 버티는',겁재:'경쟁과 지출이 늘어나는',식신:'재능과 여유가 드러나는',상관:'표현과 변화가 많은',편재:'큰돈과 기회가 오가는',정재:'수입이 안정되는',편관:'책임과 압박이 커지는',정관:'인정받고 자리가 생기는',편인:'공부와 생각이 깊어지는',정인:'도움과 문서가 들어오는'};
+function hardMonths(d,db,ys){var BRS=['인','묘','진','사','오','미','신','유','술','해','자','축'],MON=[2,3,4,5,6,7,8,9,10,11,12,1],first=((TG10.indexOf(ys)%5)*2+2)%10,out=[];
+  for(var i=0;i<12;i++){var ms=TG10[(first+i)%10],mb=BRS[i],rel=relC(db,mb),tg=tenGod(d,ms),tgb=tenGod(d,MAINQ[mb]);
+    var sc=(rel.indexOf('충')>=0?3:0)+(rel.indexOf('형')>=0?1.5:0)+(rel.indexOf('원진')>=0?1.5:0)+((tg==='편관'||tg==='겁재')?1:0)+((tgb==='편관'||tgb==='겁재')?0.5:0);
+    if(sc>=2.5)out.push({m:MON[i],sc:sc});}
+  return out.sort(function(a,b){return b.sc-a.sc;}).slice(0,2).sort(function(a,b){return (a.m===1?13:a.m)-(b.m===1?13:b.m);}).map(function(x){return x.m+'월';});}
+var PASTM={충:'이사·이직·관계 정리 같은 큰 변동이 있었을 거예요',육합:'새 인연이나 협력, 계약이 묶였을 거예요',반합:'사람을 통해 기회가 들어왔을 거예요',형:'말이나 서류, 규칙 때문에 부딪히는 일이 있었을 거예요',원진:'가까운 사람에게 서운한 일이 쌓여 마음고생을 했을 거예요',파:'세워 둔 계획이 어긋나거나 미뤄졌을 거예요',해:'믿던 일이 조금씩 틀어져 속상했을 거예요','같은 글자':'비슷한 일이 반복되며 내 고집이 세졌을 거예요'};
+var PASTT={비견:'내 힘으로 버텨야 했던 해예요',겁재:'경쟁과 지출이 많아 돈이 잘 안 모였을 해예요',식신:'재능을 쓸 일이 많았던 해예요',상관:'말과 표현이 많아지고 틀을 깨고 싶었던 해예요',편재:'큰돈이 들고 나며 바빴을 해예요',정재:'수입이 안정되고 실속을 챙긴 해예요',편관:'책임과 압박이 커서 많이 지쳤을 해예요',정관:'평가받고 자리가 바뀌는 일이 있었을 해예요',편인:'생각이 많고 혼자 고민한 시간이 길었을 해예요',정인:'도움을 받거나 공부·문서 일이 많았을 해예요'};
 function pastRows(P,years){var d=P.day&&P.day.stem,db=P.day&&P.day.branch;if(!d)return [];var mb=P.month&&P.month.branch,yb=P.year&&P.year.branch;
+  var prev='';
   return years.map(function(y){var g=ganjiOf(y),st=g.charAt(0),br=g.charAt(1),t1=tenGod(d,st),t2=tenGod(d,MAINQ[br]),rel=[];
     relC(db,br).forEach(function(r){rel.push(['일지',r]);});if(mb)relC(mb,br).forEach(function(r){rel.push(['월지',r]);});if(yb)relC(yb,br).forEach(function(r){rel.push(['년지',r]);});
-    var hit=rel[0];var tx=TGL[t1]?TGL[t1]+' 해':'';if(hit)tx+=(tx?', ':'')+hit[0]+'와 '+hit[1]+' → '+(RELM[hit[1]]||'');
-    return {y:y,g:g,t1:t1,t2:t2,rel:rel,tx:tx,strong:!!hit};});}
+    var pick=rel.filter(function(x){return ['충','원진','형'].indexOf(x[1])>=0;})[0]||rel[0],hm=hardMonths(d,db,st);
+    var tx=(PASTT[t1]||'')+(pick?' '+pick[0]+'와 '+pick[1]+'이 걸려 '+(PASTM[pick[1]]||''):'')+(hm.length?(hm.join('·')===prev?' 이 해에도 '+hm.join('·')+'이 고비였을 거예요.':' 특히 '+hm.join('·')+'은 힘들었을 거예요.'):'');prev=hm.join('·');
+    return {y:y,g:g,t1:t1,t2:t2,rel:rel,tx:tx.replace(/요 /g,'요. ').replace(/([^.])$/,'$1.'),strong:!!(pick&&['충','원진','형'].indexOf(pick[1])>=0)||t1==='편관'};});}
 function pillarTable(c,label){var P=c.pillars||{};return (label?'<div class="y27Sub">'+esc(label)+'</div>':'')+'<div class="y27Pc">'+[['hour','시주'],['day','일주'],['month','월주'],['year','년주']].map(function(x){var p=P[x[0]];
   if(!p||!p.stem)return '<div class="pc"><small>'+x[1]+'</small><b>?</b><b>?</b><em>시간 모름</em></div>';
   var tg=x[0]==='day'?'나(일간)':tenGod(P.day.stem,p.stem);
@@ -321,8 +331,8 @@ function sajuFacts(c){if(!c||!c.pillars||!c.pillars.day)return '';
    '<div class="y27Kv"><span>일간</span><b>'+ds+'('+(HJ[ds]||'')+') · '+(ELS[ds]||'')+' 기운</b></div>'+
    (st?'<div class="y27Kv"><span>강약</span><b>신'+esc(st.grade)+' · '+esc(st.label||'')+'</b></div>':'')+elBars(c)+
    (luck.length?'<div class="y27Sub">대운 흐름 (10년 단위)</div><div class="gfLuck">'+luck.map(function(l){var on=age!=null&&l.fromAge<=age&&age<=l.toAge;return '<span class="'+(on?'on':'')+'"><b>'+esc(l.ko)+'</b>'+esc(l.god||'')+'<i>'+l.fromAge+'~'+l.toAge+'세</i></span>';}).join('')+'</div>':'')+
-   '<div class="y27Sub">🔍 지난 5년, 맞는지 확인해 보세요</div><ul class="gfPast">'+past.map(function(r){return '<li class="'+(r.strong?'s':'')+'"><b>'+r.y+' '+r.g+'</b> '+esc(r.t1)+'·'+esc(r.t2)+(r.tx?' · '+esc(r.tx):'')+'</li>';}).join('')+'</ul>'+
-   '<p class="gfNote">굵게 표시된 해에 이사·이직·인연·돈의 변화가 있었다면, 아래 해설의 흐름이 당신에게 그대로 맞는다는 뜻이에요.</p></div>';}
+   '<div class="y27Sub">🔍 지난 5년, 이랬을 거예요</div><ul class="gfPast">'+past.map(function(r){return '<li class="'+(r.strong?'s':'')+'"><b>'+r.y+' '+r.g+'</b> '+'<small> '+esc(r.t1)+'·'+esc(r.t2)+'</small><br>'+esc(r.tx)+'</li>';}).join('')+'</ul>'+
+   '<p class="gfNote">굵게 표시된 해와 달이 내 명식에서 기운이 가장 크게 부딪힌 때예요. 아래 해설은 이 흐름을 바탕으로 썼어요.</p></div>';}
 var SHAP={갑:'기',기:'갑',을:'경',경:'을',병:'신',신:'병',정:'임',임:'정',무:'계',계:'무'};
 function compatFacts(m){if(!m||!m.a||!m.b||!m.a.pillars||!m.b.pillars)return '';
   var A=m.a,B=m.b,na=nameOf(A)||'나',nb=nameOf(B)||'상대',rows=[],K=[['year','년주'],['month','월주'],['day','일주'],['hour','시주']];
@@ -340,9 +350,9 @@ root.guiinFactsHTML=function(kind){try{
   if(kind==='compat')return compatFacts(typeof matchMeta!=='undefined'?matchMeta:null);}catch(e){console.warn('Y27_FACTS',e);}return '';};
 function pastCard(rd,c){
   var list=(rd&&rd.past&&rd.past.length)?rd.past.map(function(x){return '<li class="s"><b>'+x.year+' '+esc(x.ganji||'')+'</b><br>'+esc(x.text)+'</li>';}).join(''):
-    (c&&c.pillars?pastRows(c.pillars,[2024,2025,2026]).map(function(r){return '<li class="'+(r.strong?'s':'')+'"><b>'+r.y+' '+r.g+'</b> '+esc(r.t1)+'·'+esc(r.t2)+(r.tx?' · '+esc(r.tx):'')+'</li>';}).join(''):'');
+    (c&&c.pillars?pastRows(c.pillars,[2024,2025,2026]).map(function(r){return '<li class="'+(r.strong?'s':'')+'"><b>'+r.y+' '+r.g+'</b><small> '+esc(r.t1)+'·'+esc(r.t2)+'</small><br>'+esc(r.tx)+'</li>';}).join(''):'');
   if(!list)return '';
-  return '<div class="y27Card"><h4>🔍 지난 3년, 맞는지 먼저 확인해 보세요</h4><p class="gfNote" style="margin:0 0 8px">내 명식에 지난 해의 기운을 대 보면, 그때 있었던 일이 보여요. 맞다면 아래 2027 풀이도 그대로 믿어도 돼요.</p><ul class="gfPast">'+list+'</ul></div>';}
+  return '<div class="y27Card"><h4>🔍 지난 3년, 이랬을 거예요</h4><p class="gfNote" style="margin:0 0 8px">내 명식에 지난 해의 기운을 대 보면 그때 어떤 일이 있었는지 보여요. 2027 풀이도 같은 방법으로 계산했어요.</p><ul class="gfPast">'+list+'</ul></div>';}
 var TGM={비견:'내 힘·독립',겁재:'경쟁·지출',식신:'재능·여유',상관:'표현·변화',편재:'큰돈·기회',정재:'안정된 수입',편관:'책임·평가·압박',정관:'인정·자리',편인:'공부·생각',정인:'도움·문서'};
 function paras(t){return String(t||'').split(/\n{2,}|\n/).map(function(x){return x.trim();}).filter(Boolean).map(function(x,i){return '<p'+(i===0?' class="lead"':'')+'>'+esc(x)+'</p>';}).join('');}
 function factsHTML(f){if(!f)return '';var c=[];
