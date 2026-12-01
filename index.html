@@ -4309,7 +4309,7 @@ async function guiinPaidResourceKey(productCode){
  return guiinSha256Hex(JSON.stringify(desc.normalized_input)+'|'+desc.rule);
 }
 async function guiinEnsurePaidResourceSnapshot(productCode){
- /* 2026-12-01: 2027년 운세(YEAR_2027)는 평생사주와 같은 명식 키를 쓴다 → 평생사주 구매자도 같은 키로 열람 */
+ /* 2026-12-01: 2027년 운세(YEAR_2027)는 평생사주와 같은 명식 키를 쓴다 → 열람 권한은 서버가 fortune_2027 이용권으로만 확인 */
  const code=String(productCode||'')==='YEAR_2027'?'LIFETIME_SAJU':String(productCode||'');
  if(!['LIFETIME_SAJU','PREMIUM_COMPAT'].includes(code))return null;
  const desc=guiinPaidResourceDescriptor(code);if(!desc)throw new Error('paid_resource_input_required');
@@ -14356,7 +14356,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
 <link rel="stylesheet" href="guiin-conv-v2.css?v=20261129-tr">
 <script src="guiin-conv-v2.js?v=20261129-tr" defer></script>
-<script src="guiin-y2027-v1.js?v=20261201-k" defer></script>
+<script src="guiin-y2027-v1.js?v=20261201-l" defer></script>
 <script>
 /* 결과 화면 측정: 얼마나 내려 읽는지, 결제 버튼을 실제로 봤는지 (개인정보 없음) */
 (function(){
