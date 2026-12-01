@@ -515,10 +515,13 @@ function ensureDuoUp(){
   if(IS_DEMO)return;
   var v=doc.getElementById('gHomeV2');if(!v)return;
   var row=v.querySelector(':scope > .hv5Row'),duo=v.querySelector(':scope > .hv2Duo'),stars=v.querySelector(':scope > .hv5Stars'),sec=v.querySelector(':scope > .gtSec');
-  /* 순서: 오늘의 운세·AI → 평생사주·궁합 → 내 명식 귀인·신살 → … → 사랑과 인연(맨 아래) */
+  /* 순서: 오늘의 운세·AI → 평생사주·궁합 → 내 명식 귀인·신살 → … → 사랑과 인연 → 대운·세운·연운(맨 아래) */
   var after=row||null;
   [duo,stars].forEach(function(el){if(!el)return;var want=after?after.nextElementSibling:v.firstElementChild;if(want!==el)v.insertBefore(el,want);after=el;});
-  if(sec&&v.lastElementChild!==sec)v.appendChild(sec);
+  var mini=v.querySelector(':scope > .hv2Mini');
+  /* 12/1: '사랑과 인연이 궁금할 때'를 대운·세운·연운 줄 위로 (대운 줄이 맨 아래) */
+  if(mini){if(v.lastElementChild!==mini)v.appendChild(mini);if(sec&&mini.previousElementSibling!==sec)v.insertBefore(sec,mini);}
+  else if(sec&&v.lastElementChild!==sec)v.appendChild(sec);
 }
 function ensureFreeCard(){
   if(IS_DEMO)return;
