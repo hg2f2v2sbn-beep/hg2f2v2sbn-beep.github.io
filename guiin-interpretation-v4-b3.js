@@ -1517,16 +1517,19 @@ function timingSections(c){
      if(!objs.length&&root.GuiinSaju&&root.GuiinSaju.relationsWithTransit&&f.flow){let m=/^(\d{4})년(?: (\d{1,2})월)?$/.exec(scope);if(m){const yy=+m[1],mm=m[2]?+m[2]:0;const fl=f.flow(c,new Date(Date.UTC(yy,mm?mm-1:6,mm?20:1,3)));const tp=fl&&fl.pillars&&(mm?fl.pillars.month:fl.pillars.year);if(tp)objs=root.GuiinSaju.relationsWithTransit(c.pillars,tp)||[];}}
      const PR={충:6,형:5,원진:4,해:3,파:3,육합:2,천간합:2,삼합:2,방합:1};top=objs.filter(r=>PR[r.type]&&EVT_AREA[r.aKey]).sort((x,y)=>PR[y.type]-PR[x.type])[0]||null;}catch(_e){}
    if(top)extra.push('📌 '+EVT_AREA[top.aKey]+' '+EVT_REL[top.type]);
-   if(tb&&(sig.noble||(EVT_GUIIN[ds]||'').indexOf(tb)>=0))extra.push('🍀 이때 귀인이 나타나. 소개·추천·뜻밖의 도움으로 막힌 일이 풀리기 쉬워.');
-   else if(sig.god==='정인'||sig.god==='편인')extra.push('🍀 윗사람·선배·스승이 귀인이 돼. 혼자 고민하지 말고 먼저 물어봐.');
+   if(tb&&(sig.noble||(EVT_GUIIN[ds]||'').indexOf(tb)>=0))extra.push('🍀 귀인이 나타나서 소개·추천·뜻밖의 도움으로 막힌 일이 풀리기 쉬워.');
+   else if(sig.god==='정인'||sig.god==='편인')extra.push('🍀 윗사람·선배·스승이 귀인이 되니까 혼자 고민하지 말고 먼저 물어봐.');
    if(tb&&(EVT_DOHWA[db]===tb||EVT_DOHWA[yb]===tb))extra.push('💗 도화가 들어와서 이성에게 눈에 띄고 인연운이 커져.');
    if(tb&&(EVT_YM[db]===tb||EVT_YM[yb]===tb))extra.push('🧳 역마가 들어와서 이사·이직·출장·여행처럼 움직일 일이 많아져.');
-   if(sig.samjae&&sig.samjae.applies)extra.push('🌀 '+(sig.samjae.stage||'삼재')+' 해라서 이사·계약 같은 큰 결정은 한 번 더 확인하고 움직이는 게 좋아.');
-   const pre=isMonth?'이 달엔 ':isLuck?'이 시기엔 ':'';
-   const bl=evs.map(x=>pre?x.replace(/^• /,'• '+pre):x);
-   const lab=isMonth?['이 달 연애운: ','이 달 조심할 것: ']:isLuck?['10년 연애 흐름: ','10년 동안 조심할 것: ']:['연애: ','조심할 것: '];
-   const ex=extra.map(x=>pre?x.replace(/^(📌|🍀|💗|🧳|🌀) /,'$1 '+pre).replace(pre+'이때 ',pre):x);
-   paragraphs=[head,isMonth?'이 달에 생길 수 있는 일':isLuck?'이 10년 동안 생길 수 있는 일':'이런 일이 생길 수 있어.'].concat(bl,ex,[E.l.replace(/^연애: /,lab[0]),E.c.replace(/^조심할 것: /,lab[1])+(lt&&!isMonth?' '+lt[1]:'')]).filter(Boolean);
+   if(sig.samjae&&sig.samjae.applies)extra.push('🌀 '+(sig.samjae.stage||'삼재')+'라서 이사·계약 같은 큰 결정은 한 번 더 확인하고 움직이는 게 좋아.');
+   const mY=/^(\d{4})년(?: (\d{1,2})월)?$/.exec(scope)||[];
+   const when=isLuck?'이 시기엔 ':isMonth?(mY[2]+'월엔 '):(mY[1]+'년엔 ');
+   const tag=isLuck?'10년':isMonth?(mY[2]+'월'):(mY[1]+'년');
+   const bl=evs.map(x=>(isMonth||isLuck)?x.replace(/^• /,'• '+when):x);
+   const one=x=>x.replace(/\.\s+(?=\S)/g,', ');   /* 두 문장을 한 문장으로 — 다른 카드와 문장이 겹쳐 잘리지 않게 */
+   const ex=extra.map(x=>x.replace(/^(📌|🍀|💗|🧳|🌀) (이때 )?/,'$1 '+when)).map(one);
+   const lv=tag+' 연애운: '+one(E.l.replace(/^연애: /,'')),cv=tag+' 조심할 것: '+E.c.replace(/^조심할 것: /,'')+(lt&&!isMonth?' '+lt[1]:'');
+   paragraphs=[head,isMonth?'이 달에 생길 수 있는 일':isLuck?'이 10년 동안 생길 수 있는 일':'이런 일이 생길 수 있어.'].concat(bl,ex,[lv,cv]).filter(Boolean);
   }else paragraphs=[`${scope}에는 ${v.label}(${sig.god})이라는 운의 주제를 읽어. ${context}`,fitShow,useLine,`이번 기간의 선택은 이거야. ${moveLine} ${v.pause}`].filter(Boolean);
   rows.push({id:'timing-'+scope,title:scope+(sig.pillar&&scope!=='현재 대운'?'('+sig.pillar+')':scope==='현재 대운'&&sig.pillar?' '+sig.pillar:'')+' · '+(E?E.t:v.label),eyebrow:scope,paragraphs,body:paragraphs.join('\n\n'),evidence:[sig.evidence||[sig.pillar,sig.god,types.join('·')].filter(Boolean).join(' · '),narrativeEvidence(p,p.sources[p.social]||[])].filter(Boolean).join(' / '),lead:true});
  };
