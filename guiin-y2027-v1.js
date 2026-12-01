@@ -125,6 +125,9 @@ var CSS=[
 '.gfNote{font-size:12px;color:#8a8070;line-height:1.6;margin:6px 0 0}',
 '.gfPast li small{color:#8a8070;font-weight:600}',
 '.y27Plan{margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#3d3833}',
+'.y27Br{margin:14px 0;padding:16px;border-radius:16px;background:linear-gradient(160deg,#fffaf0,#fff);border:1.5px solid #c9a35a}.y27BrT{font-weight:900;font-size:15px;color:#1e2147;margin-bottom:6px}.y27Br p{font-size:13.5px;line-height:1.7;color:#333;margin:0}.y27Br ul{margin:8px 0 10px;padding-left:18px;font-size:13px;line-height:1.7;color:#444}.y27Br small{display:block;text-align:center;font-size:11.5px;color:#888;margin-top:6px}',
+'.y27Mup{margin-top:10px;font-size:12.5px;color:#5b4a1d;background:#fbf3df;border-radius:10px;padding:9px 11px;cursor:pointer}.y27Mup b{color:#1e2147}',
+'.y27Bundle{display:block;margin:12px 0;padding:12px 14px;border-radius:14px;background:#fbf3df;border:1px dashed #c9a35a;cursor:pointer}.y27Bundle b{color:#1e2147}.y27Bundle span{display:block;font-size:12.5px;color:#555;margin-top:3px;line-height:1.5}.y27Bundle em{display:inline-block;margin-top:7px;font-style:normal;font-weight:900;font-size:12.5px;color:#7a5a12}',
 '.y27Up{background:linear-gradient(120deg,#1e2147,#2b2f63);color:#fff;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.5;display:flex;align-items:center;gap:8px;cursor:pointer}',
 '.y27Up b{color:#f6dfa2}.y27Up span{flex:none;background:#f1c04d;color:#3b2a00;border-radius:10px;padding:7px 9px;font-weight:900;font-size:12px}',
 '.y27Demo{background:#fff6dc;border:1px dashed #d9b45a;border-radius:12px;padding:8px 10px;font-size:12px;color:#6b5420;margin-bottom:10px;line-height:1.5}',
@@ -242,6 +245,7 @@ function productHTML(c){
   '<div class="y27St">월별 운세 미리보기</div><div class="y27Lk">'+lk+'</div>'+
   '<div class="y27Note">결제하면 내 사주 기준으로 12개월이 모두 열려요</div>'+
   '<a class="y27Sample" href="demo.html#y2027" data-y27-sample="1">📖 예시 리포트 먼저 보기 (무료) ›</a>'+
+  '<div class="y27Bundle" data-y27-up="product"><b>한 번에 다 보고 싶다면</b><span>평생사주 5,900원을 결제하면 <b>2027년 운세도 함께</b> 열려요 · 대운 10년·재물·연애·직업 14편</span><em>평생사주로 보기 ›</em></div>'+
   '<div class="y27Buy"><span class="once">1회 결제 · 구독 없음</span><div class="nm">귀인사주 2027년 운세</div><div class="pr">1,900원</div>'+
   '<label><input id="y27PayConsent" type="checkbox" onchange="window.setPaymentReadinessUI&&setPaymentReadinessUI()"><span>결제 후 디지털 콘텐츠 제공을 바로 시작하는 데 동의하며, 제공이 시작되면 청약철회가 제한될 수 있음을 확인했어요. <a href="refund.html" target="_blank" rel="noopener">환불정책</a>에 동의해요.</span></label>'+
   '<div id="y27PayReadiness" class="payReadiness">결제 상태 확인 중…</div>'+
@@ -378,6 +382,19 @@ function factsHTML(f){if(!f)return '';var c=[];
   if(f.dayBranch)c.push('내 일지 <b>'+esc(f.dayBranch)+'</b> ↔ 미: '+((f.rel&&f.rel.length)?'<b>'+esc(f.rel.join('·'))+'</b>':'특별한 합충 없음'));
   c.push(f.guiin?'2027년 미토는 내 <b>천을귀인</b> 글자':'2027년 미토는 천을귀인 글자 아님');
   return '<div class="y27Facts"><span class="t">내 명식 근거 (일간 '+esc(f.dayStem||'')+')</span>'+c.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>';}
+function ownsLife(){try{return !!(root.GUIIN_VERIFIED_ENTITLEMENTS&&root.GUIIN_VERIFIED_ENTITLEMENTS.lifetimeSaju)||(typeof GUIIN_VERIFIED_ENTITLEMENTS!=='undefined'&&!!GUIIN_VERIFIED_ENTITLEMENTS.lifetimeSaju);}catch(_){return false;}}
+function bridgeHTML(c,demo){
+  if(!c||!c.pillars)return '';
+  var age=c.input&&c.input.year?2027-Number(c.input.year):null,L=c.luck||[],i=-1;
+  for(var k=0;k<L.length;k++){if(age!=null&&L[k].fromAge<=age&&age<=L[k].toAge){i=k;break;}}
+  var lk=L[i],nx=L[i+1],own=!demo&&ownsLife();
+  var head=lk?'2027년은 <b>'+esc(lk.ko)+' 대운('+esc(lk.god||'')+') '+lk.fromAge+'~'+lk.toAge+'세</b> 10년 가운데 한 해예요.':'2027년 한 해 운은 10년 단위 큰 흐름(대운) 위에서 움직여요.';
+  var nxt=nx?' 한 해 운은 이 대운 위에서 움직이고, <b>'+nx.fromAge+'세 무렵부터는 '+esc(nx.ko)+' 대운('+esc(nx.god||'')+')</b>으로 큰 흐름이 바뀌어요.':'';
+  return '<div class="y27Br"><div class="y27BrT">📍 1년 운 다음엔, 10년과 평생의 흐름</div><p>'+head+nxt+'</p>'+
+   '<ul><li>지금 대운과 다음 대운, 10년씩 무엇이 달라지는지</li><li>타고난 재물 그릇과 돈이 들어오는 해</li><li>연애·결혼 패턴과 나와 잘 맞는 사람</li><li>나에게 맞는 일과 직업 방향</li></ul>'+
+   '<button type="button" class="y27Btn" data-y27-up="bridge">'+(own?'내 평생사주에서 이어서 보기 ›':'평생사주 전체 풀이 보기 · 5,900원 ›')+'</button>'+
+   (own?'':'<small>한 번 결제로 계속 다시 볼 수 있어요 · 2027년 운세도 포함</small>')+'</div>';
+}
 function reportHTML(rd,c,sel){
   var ms=rd.months||[],cur=ms.filter(function(m){return m.month===sel;})[0]||ms[0]||{};
   var b=rd.best||{},nm=nameOf(c),A=rd.areas||{};
@@ -394,6 +411,7 @@ function reportHTML(rd,c,sel){
   '<div class="y27Card y27Sum"><h4>📜 2027년 총운</h4>'+factsHTML(rd.yearFacts)+paras(rd.summary)+
   '<div class="y27B3'+(hasDoc?' y27B4':'')+'">'+cell('💰','재물',b.money)+cell('💗','인연',b.love)+cell('🚩','일·도전',b.work)+(hasDoc?cell('📄','문서·계약',b.doc):'')+'</div>'+
   (ct?'<div class="y27Ct">⚠️ 조심할 달<br>'+ct+'</div>':'')+'</div>'+
+  bridgeHTML(rd.demo?DEMO_CHART:c,rd.demo)+
   ((rd.samjae&&!((rd.demo?DEMO_CHART:c)&&(rd.demo?DEMO_CHART:c).pillars))?'<div class="y27Card"><h4>🌀 2027년 삼재</h4><p>'+esc(rd.samjae.label+' · '+(rd.samjae.text||''))+'</p></div>':'')+
   ((A.money||A.love||A.work||A.doc)?'<div class="y27Card"><h4>🔎 2027년 분야별 흐름</h4>'+area('💰','재물운',A.money)+area('💗','연애·인연운',A.love)+area('💼','일·직장운',A.work)+area('📄','문서·계약운',A.doc)+'</div>':'')+
   '<div class="y27St" style="margin:14px 0 8px">📅 달마다 자세히 보기</div>'+
@@ -406,12 +424,13 @@ function reportHTML(rd,c,sel){
   '<div class="y27Adv">💡 귀인의 조언 · '+esc(cur.advice)+'</div>'+
   '<div class="y27Kw">🍀 '+(cur.keywords||[]).map(function(k){return '<span>'+esc(k)+'</span>';}).join('')+((cur.items||[]).length?' · '+esc((cur.items||[]).join(', ')):'')+'</div>'+
   '<div class="y27Ai"><b>🔮 이 달, 귀인 AI에게 더 물어보기</b><div>'+aiQs(cur).map(function(q){return '<button type="button" data-y27-ai="'+esc(q[1])+'">'+esc(q[0])+'</button>';}).join('')+'</div><small>내 명식을 아는 AI가 이어서 답해 줘요 · 질문을 누르면 입력창에 채워져요</small></div>'+
+  '<div class="y27Mup" data-y27-up="month">이 달 흐름이 왜 나에게 이렇게 오는지, 타고난 패턴은 <b>평생사주</b>에서 이어져요 ›</div>'+
   '<div class="y27Nav">'+(cur.month>1?'<button type="button" data-y27-m="'+(cur.month-1)+'">‹ '+(cur.month-1)+'월</button>':'<span></span>')+(cur.month<12?'<button type="button" data-y27-m="'+(cur.month+1)+'">'+(cur.month+1)+'월 ›</button>':'')+'</div></div>'+
   ((rd.plan||[]).length?'<div class="y27Card"><h4>🌱 2027년 운을 살리는 실천</h4><ol class="y27Plan">'+rd.plan.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ol></div>':'')+
   '<div class="y27AiBig"><b>2027년, 지금 내 고민을 직접 물어보세요</b><p>리포트에서 본 내 명식 그대로, 귀인 AI가 "그래서 나는 어떻게 하면 좋은지"를 이어서 답해 줘요.</p><div>'+
   [['💼 이직해도 될까?','2027년에 이직이나 퇴사를 해도 괜찮을지 내 사주로 봐 주세요. 언제가 가장 좋을까요?'],['💗 이 사람과 잘 될까?','지금 만나는(또는 마음에 둔) 사람과 2027년에 잘 될 수 있을지 내 사주로 봐 주세요.'],['💰 돈 모으는 법','2027년에 내 사주로 돈을 가장 잘 모으는 방법과 조심할 지출을 알려 주세요.'],['🏠 이사·계약','2027년에 이사나 큰 계약을 한다면 언제가 좋은지 알려 주세요.']].map(function(q){return '<button type="button" data-y27-ai="'+esc(q[1])+'">'+esc(q[0])+'</button>';}).join('')+
   '</div><button type="button" class="y27Btn" data-y27-ai="" style="margin-top:10px">귀인 AI 상담 시작하기 ›</button></div>'+
-  '<div class="y27Up" data-y27-up="1"><div><b>평생사주</b>에서는 2028년 이후 대운 10년 흐름,<br>평생 재물·연애·직업운까지 이어서 볼 수 있어요</div><span>평생사주 보기 ›</span></div></div>';
+  '<div class="y27Up" data-y27-up="bottom"><div><b>2027년 다음이 궁금하다면</b><br>평생사주 14편: 대운 10년 흐름 · 재물 그릇 · 연애·결혼 · 맞는 일</div><span>'+(!rd.demo&&ownsLife()?'이어서 보기 ›':'5,900원 ›')+'</span></div></div>';
 }
 function waitHTML(t){return '<div class="y27Top"><div class="y27Img"></div><small>내 사주 맞춤 리포트</small><h2>2027년 월별 운세</h2></div><div class="y27Wait"><div class="sp"></div>'+t+'</div>';}
 var SEL={};
@@ -487,7 +506,7 @@ doc.addEventListener('click',function(e){
   if(t.closest('[data-y27-home]')){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}
   var m=t.closest('[data-y27-m]');if(m){var c=getChart(),k=IS_DEMO?'demo':personKey(c);SEL[k]=Number(m.getAttribute('data-y27-m'))||1;var fromNav=!!t.closest('.y27Nav');paint();if(fromNav){var tb=doc.querySelector('#y27Body .y27Tabs');if(tb)tb.scrollIntoView({block:'start',behavior:'smooth'});}try{var on=doc.querySelector('#y27Body .y27Tabs .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}return;}
   var aq=t.closest('[data-y27-ai]');if(aq){var q=aq.getAttribute('data-y27-ai')||'';T('y27_ai_q');if(IS_DEMO){go('ask');}else{go('ask');}setTimeout(function(){try{if(q&&typeof root.guiinFillQuestion==='function')root.guiinFillQuestion(q);else{var i=doc.getElementById('askQ');if(i&&q){i.value=q;i.focus();}}}catch(_){}},350);return;}
-  if(t.closest('[data-y27-up]')){T('y27_up_lifetime');if(IS_DEMO){go('home');return;}go('result');setTimeout(function(){try{root.openPremiumPay&&root.openPremiumPay();}catch(_){}} ,250);return;}
+  var up=t.closest('[data-y27-up]');if(up){T('y27_up_'+(up.getAttribute('data-y27-up')||'x'));if(IS_DEMO){go('home');return;}var cc=getChart();if(!cc||!cc.pillars){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}var own=ownsLife();go('result');try{root.scrollTo(0,0);}catch(_){}if(!own)setTimeout(function(){try{root.openPremiumPay&&root.openPremiumPay();}catch(_){}} ,250);return;}
   if(t.closest('[data-y27-buy]')){
     if(IS_DEMO){var mm=doc.getElementById('y27PayMsg');if(mm)mm.textContent='데모 화면에서는 결제가 되지 않아요.';return;}
     T('y27_buy');var P=root.GuiinTossPayment;if(P&&typeof P.start==='function')P.start('YEAR_2027','y27PayMsg','y27PayBtn');
