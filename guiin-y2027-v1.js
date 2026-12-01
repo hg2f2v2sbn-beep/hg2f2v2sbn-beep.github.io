@@ -555,7 +555,7 @@ function ro(t){var d=String(t).slice(-1);return t+('036'.indexOf(d)>=0?'으로':
 function calcHTML(c){var I=c.input||{},K=c.calculation||{},src=I.sourceDateTime||I,rows=[];
   rows.push('입력: '+src.year+'.'+p2(src.month)+'.'+p2(src.day)+(I.hourUnknown?' · 시간 모름(대표 시각으로 계산)':' '+p2(src.hour)+':'+p2(src.minute||0))+' · '+(I.calendar||'양력')+(I.leapMonth?'(윤달)':''));
   var cc=I.clockCorrection;if(cc&&cc.corrected)rows.push(cc.label+' 보정: 태어난 날이 '+cc.label+' 기간이라 '+Math.abs(cc.shiftMinutes)+'분 '+(cc.shiftMinutes<0?'빼서':'더해')+' '+ro(p2(cc.corrected.hour)+':'+p2(cc.corrected.minute))+' 계산했어');
-  var tc=K.trueSolarCorrection;if(tc&&I.effectiveDateTime)rows.push('지역 보정(진태양시): 경도 '+I.longitude+'° 기준 '+Math.abs(Math.round(tc.totalMinutes))+'분 '+(tc.totalMinutes<0?'당겨서':'늦춰서')+' '+ro(p2(I.effectiveDateTime.hour)+':'+p2(I.effectiveDateTime.minute))+' 계산했어');else if(!I.hourUnknown)rows.push('지역 보정: 끔 (한국 표준시 그대로) · 입력 화면에서 켤 수 있어');
+  var tc=K.trueSolarCorrection;if(tc&&I.effectiveDateTime)rows.push('진태양시 보정: '+Math.abs(Math.round(tc.totalMinutes))+'분 '+(tc.totalMinutes<0?'당겨서':'늦춰서')+' '+ro(p2(I.effectiveDateTime.hour)+':'+p2(I.effectiveDateTime.minute))+' 계산했어');else if(!I.hourUnknown)rows.push('진태양시 보정: 끔 (한국 표준시 그대로) · 입력 화면에서 켤 수 있어');
   rows.push('자시 기준: '+(K.dayBoundary||'23:00 다음 일주 적용'));
   rows.push('연주는 입춘, 월주는 절기(절입 시각) 기준으로 나눴어');
   if(c.startAgeText)rows.push('대운 시작: '+c.startAgeText+' · '+(c.forward?'순행':'역행'));
@@ -629,7 +629,7 @@ doc.addEventListener('click',function(e){
       if(a[0]===200&&a[1]&&a[1].ok){try{localStorage.setItem('guiin_rev_'+pc,'1');}catch(_){}T('gx_review_'+pc+'_'+rt);bx2.innerHTML='<b>고마워요! 후기가 잘 전달됐어요 🙏</b>';}
       else{rs.disabled=false;msg.textContent=a[0]===403?'구매 확인이 안 돼서 저장하지 못했어요.':(a[0]===404?'후기 기능은 곧 열려요. 잠시 후 다시 시도해 주세요.':'저장하지 못했어요. 잠시 후 다시 시도해 주세요.');}
     }).catch(function(){rs.disabled=false;msg.textContent='저장하지 못했어요. 잠시 후 다시 시도해 주세요.';});return;}
-  var fb=t.closest('[data-gx-fb] button');if(fb){var w=fb.parentNode;T('gx_fb_'+w.getAttribute('data-gx-fb')+'_'+fb.getAttribute('data-v'));var cu=getChart(),unk=!!(cu&&cu.input&&cu.input.hourUnknown);w.innerHTML='<span>'+(fb.getAttribute('data-v')==='yes'?'고마워! 그 흐름으로 앞으로도 풀어 줄게':(unk?'알려 줘서 고마워. 태어난 시간을 넣으면 더 정확해져':'알려 줘서 고마워. 시 경계 근처라면 입력 화면에서 지역 보정을 켜 봐'))+'</span>';return;}
+  var fb=t.closest('[data-gx-fb] button');if(fb){var w=fb.parentNode;T('gx_fb_'+w.getAttribute('data-gx-fb')+'_'+fb.getAttribute('data-v'));var cu=getChart(),unk=!!(cu&&cu.input&&cu.input.hourUnknown);w.innerHTML='<span>'+(fb.getAttribute('data-v')==='yes'?'고마워! 그 흐름으로 앞으로도 풀어 줄게':(unk?'알려 줘서 고마워. 태어난 시간을 넣으면 더 정확해져':'알려 줘서 고마워. 시 경계 근처라면 입력 화면에서 진태양시 보정을 켜 봐'))+'</span>';return;}
   if(t.closest('[data-gx-time]')){T('gx_time_click');go('saju');setTimeout(function(){var h=doc.getElementById('hour');if(h)h.focus();},250);return;}
   if(t.closest('[data-y27-match]')){T('y27_to_match');go('match');try{root.scrollTo(0,0);}catch(_){}return;}
   var up=t.closest('[data-y27-up]');if(up){T('y27_up_'+(up.getAttribute('data-y27-up')||'x'));if(IS_DEMO){go('home');return;}var cc=getChart();if(!cc||!cc.pillars){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}var own=ownsLife();go('result');try{root.scrollTo(0,0);}catch(_){}if(!own)setTimeout(function(){try{root.openPremiumPay&&root.openPremiumPay();}catch(_){}} ,250);return;}

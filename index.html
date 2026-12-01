@@ -2277,7 +2277,7 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
 #guiinJourney .gj27 span{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:#6b5d40}
 #guiinJourney .gj27 em{display:inline-block;margin-top:8px;font-style:normal;font-weight:800;font-size:14px;color:#a0661c}
 </style>
-<style id="guiinCalcOptCss">.guiinCalcOpt{border:1px solid #e4dccd;border-radius:12px;background:#fffefa;padding:10px 11px}.guiinCalcOpt .check{margin:0 0 8px!important}#saju .guiinCalcOpt label.check{margin:0 0 8px!important}.guiinCalcRow select{min-height:40px;border:1px solid #ded7ca;border-radius:10px;background:#fff;font-size:13px;padding:0 8px}.guiinCalcOpt .help{font-size:11px!important;color:#7a7468!important;margin-top:7px}</style>
+<style id="guiinCalcOptCss">.guiinCalcOpt{border:1px solid #e4dccd;border-radius:12px;background:#fffefa;padding:10px 11px}.guiinCalcOpt .check{margin:0 0 8px!important}#saju .guiinCalcOpt label.check,#saju .formCard .guiinCalcOpt label.check{margin:0 0 8px!important;min-height:0!important}.guiinCalcRow select{width:100%;min-height:40px;border:1px solid #ded7ca;border-radius:10px;background:#fff;font-size:13px;padding:0 8px}.guiinCalcOpt .help{font-size:11px!important;color:#7a7468!important;margin-top:7px}</style>
 </head>
 <body>
 <div class="app">
@@ -2410,10 +2410,10 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
     <label class="check"><input id="hourUnknown" type="checkbox">출생시간을 모릅니다.</label>
     <div class="help">출생시간을 정확히 모르더라도 기본 분석은 가능합니다.</div><div class="mobileHint">시간을 모르면 ‘출생시간을 모릅니다’를 체크하세요. 임의의 시간을 넣는 것보다 정확합니다.</div>
     <label>계산 기준 <small style="font-weight:600;color:#8a8070">(잘 모르면 그대로 두세요)</small></label><div class="guiinCalcOpt">
-      <label class="check"><input id="applyTrueSolar" type="checkbox" onchange="guiinCalcOptSave()">태어난 지역 시간 보정(진태양시) 적용</label>
-      <div class="row2 guiinCalcRow"><select id="birthPlace" onchange="guiinCalcOptSave()" aria-label="태어난 지역"><option value="126.98">서울</option><option value="126.7">인천</option><option value="127.01">경기 수원</option><option value="127.04">경기 북부(의정부)</option><option value="127.73">강원 춘천</option><option value="128.9">강원 강릉</option><option value="127.38">대전</option><option value="127.29">세종</option><option value="127.49">충북 청주</option><option value="127.15">충남 천안</option><option value="126.85">광주</option><option value="127.15">전북 전주</option><option value="126.39">전남 목포</option><option value="128.6">대구</option><option value="129.37">경북 포항</option><option value="128.73">경북 안동</option><option value="129.08">부산</option><option value="129.31">울산</option><option value="128.68">경남 창원</option><option value="126.53">제주</option></select><select id="dayBoundaryMode" onchange="guiinCalcOptSave()" aria-label="자시 기준"><option value="23" selected>자시 23시 기준(기본)</option><option value="00">자시 0시(자정) 기준</option></select></div>
+      <label class="check"><input id="applyTrueSolar" type="checkbox" onchange="guiinCalcOptSave()">진태양시 보정 적용 (실제 해 위치 기준, 약 30분 당김)</label>
+      <div class="guiinCalcRow"><select id="dayBoundaryMode" onchange="guiinCalcOptSave()" aria-label="자시 기준"><option value="23" selected>자시 23시 기준(기본)</option><option value="00">자시 0시(자정) 기준</option></select></div>
       <input id="birthLongitudeApply" type="hidden" value="126.98">
-      <div class="help">서울 기준으로 실제 해의 위치는 시계보다 약 30분 늦어요. 다른 사주 앱과 시주가 다르게 나오면 지역 보정을 켜 보세요. 서머타임(1948~1960년, 1987~1988년 여름)은 자동으로 보정돼요.</div>
+      <div class="help">한국은 실제 해의 위치가 시계보다 약 30분 늦어요. 다른 사주 앱과 시주가 다르게 나오면 이 보정을 켜 보세요. 서머타임(1948~1960년, 1987~1988년 여름)은 자동으로 보정돼요.</div>
     </div>
     <div id="sajuFormMsg" class="formMsg error" role="alert" aria-live="polite"></div>
     <button class="ctaGold" onclick="submitSaju()">사주 조회하기 ›</button>
@@ -2982,7 +2982,7 @@ function profileInput(prefix=''){
  const hourEl=$(prefix?prefix+'Hour':'hour');
  const minEl=$(prefix?prefix+'Min':'minute');
  const blankHour=hourEl && String(hourEl.value||'').trim()==='';
- return {name,gender,calendar:prefix?'양력':(segVal('calendarSeg')||'양력'),year:intVal(prefix?prefix+'Year':'year'),month:intVal(prefix?prefix+'Month':'month'),day:intVal(prefix?prefix+'Day':'day'),hour:blankHour?12:intVal(prefix?prefix+'Hour':'hour',12),minute:blankHour?0:intVal(prefix?prefix+'Min':'minute',0),hourUnknown:blankHour,leapMonth:prefix?false:($('leapMonth')?.checked||false),dayBoundary:prefix?'23':(($('dayBoundaryMode')?.value==='00')?'00':'23'),trueSolarApply:prefix?false:!!$('applyTrueSolar')?.checked,longitude:prefix?126.98:(Number($('birthPlace')?.value)||126.98)};
+ return {name,gender,calendar:prefix?'양력':(segVal('calendarSeg')||'양력'),year:intVal(prefix?prefix+'Year':'year'),month:intVal(prefix?prefix+'Month':'month'),day:intVal(prefix?prefix+'Day':'day'),hour:blankHour?12:intVal(prefix?prefix+'Hour':'hour',12),minute:blankHour?0:intVal(prefix?prefix+'Min':'minute',0),hourUnknown:blankHour,leapMonth:prefix?false:($('leapMonth')?.checked||false),dayBoundary:prefix?'23':(($('dayBoundaryMode')?.value==='00')?'00':'23'),trueSolarApply:prefix?false:!!$('applyTrueSolar')?.checked,longitude:126.98};
 }
 const DM={
  '갑':['곧고 성장지향적인','새로운 길을 만드는 힘'],
@@ -14369,7 +14369,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
 <link rel="stylesheet" href="guiin-conv-v2.css?v=20261129-tr">
 <script src="guiin-conv-v2.js?v=20261129-tr" defer></script>
-<script src="guiin-y2027-v1.js?v=20261201-p" defer></script>
+<script src="guiin-y2027-v1.js?v=20261201-q" defer></script>
 <script>
 /* 결과 화면 측정: 얼마나 내려 읽는지, 결제 버튼을 실제로 봤는지 (개인정보 없음) */
 (function(){
