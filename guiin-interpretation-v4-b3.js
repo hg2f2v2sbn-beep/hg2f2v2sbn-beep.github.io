@@ -1475,6 +1475,17 @@ const EVT={
  정관:{t:'인정받고 자리가 생기는 때',h:'인정받고 자리가 생기는 때야.',e:['승진·합격·좋은 자리 제안처럼 공식적으로 인정받는 일이 생겨.','윗사람이 나를 눈여겨보고 끌어 줘.','계약·직책처럼 내 이름이 걸린 일이 늘어.'],l:'연애: 믿음직한 사람과 진지한 인연이 생기기 쉬워. 결혼·약속 이야기가 나오기 좋아.',c:'조심할 것: 체면 때문에 하고 싶은 말을 참는 것.'},
  편인:{t:'생각이 깊어지는 때',h:'생각이 깊어지고 방향을 다시 찾는 때야.',e:['새로운 공부·자격증·전문 분야에 관심이 생겨.','혼자 있는 시간이 늘고, 지금 하는 일이 맞는지 고민이 커져.','남다른 아이디어나 영감이 떠오르기 쉬워.'],l:'연애: 마음이 복잡해서 연애보다 내 일이 먼저가 되기 쉬워. 말 안 해도 통하는 사람에게 끌려.',c:'조심할 것: 생각만 하다가 타이밍을 놓치는 것.'},
  정인:{t:'도움과 문서운이 오는 때',h:'도움과 문서운이 들어오는 때야.',e:['시험 합격·자격증·계약서·집 문서처럼 문서로 남는 좋은 일이 생겨.','윗사람·선배·부모님 쪽에서 도움을 받아.','배우는 일이 잘 풀리고 마음이 안정돼.'],l:'연애: 나를 아껴 주고 챙겨 주는 사람이 나타나기 쉬워.',c:'조심할 것: 너무 기대기만 해서 내 결정이 늦어지는 것.'}};
+const EVT_MORE={
+ 비견:['형제·친구와 함께 무언가를 시작하거나, 반대로 거리를 두게 되는 일이 생겨.','남한테 맡기던 일을 직접 챙기게 되면서 바빠져.'],
+ 겁재:['친구 따라 시작한 일(운동·투자·부업)이 생활에 크게 들어와.','내 것을 지키려고 한 번은 단호하게 선을 그어야 하는 순간이 와.'],
+ 식신:['먹는 것·만드는 것·가르치는 일처럼 손으로 하는 일에서 성과가 나.','몸과 마음에 여유가 생겨 미뤄 둔 여행이나 취미를 시작하기 좋아.'],
+ 상관:['회사·조직에 대한 불만이 커져서 새로운 길을 진지하게 알아보게 돼.','내 생각을 글·영상·발표로 드러낼 기회가 생기고 반응이 따라와.'],
+ 편재:['아버지·윗세대 재산이나 큰돈과 관련된 결정을 하게 될 수 있어.','바쁘게 뛰어다니면서 수입원이 하나 더 생기기 쉬워.'],
+ 정재:['돈 관리 습관을 새로 잡게 되고, 통장에 남는 돈이 눈에 띄게 늘어.','성실함을 알아본 사람이 안정적인 일을 맡겨 줘.'],
+ 편관:['원치 않던 부서 이동·업무 변경처럼 환경이 강제로 바뀌는 일이 생겨.','체력·일정 관리가 성과를 좌우하는 시기라 생활 리듬을 다시 짜게 돼.'],
+ 정관:['직장·조직 안에서 내 자리가 단단해지고 공식 직함이 붙어.','결혼·계약처럼 사회적으로 약속하는 일이 생기기 좋아.'],
+ 편인:['이직·전공·진로를 놓고 지금까지와 다른 방향을 고민하게 돼.','전문 기술·자격으로 남들이 못 하는 영역을 만들기 좋아.'],
+ 정인:['부모님·윗사람과 관계가 가까워지고, 집이나 생활 기반에 도움을 받아.','공부한 게 인정받아 추천서·자격·합격 소식이 들려와.']};
 const EVT_AREA={year:'집안·바깥 관계',month:'직장·일',day:'연인·배우자·내 생활',hour:'자녀·아랫사람·앞으로의 계획'};
 const EVT_REL={충:'쪽에서 이사·이직·이별처럼 크게 바뀌는 일이 생길 수 있어.',형:'쪽에서 서류·말다툼·규칙 문제로 일이 꼬이기 쉬워.',해:'쪽에서 믿던 사람에게 서운한 일이 생기기 쉬워.',파:'쪽에서 세워 둔 계획이 깨지거나 미뤄지기 쉬워.',원진:'쪽에서 괜히 미운 마음이 들고 사이가 서먹해지기 쉬워.',육합:'쪽에서 좋은 사람과 손잡게 되고 일이 술술 연결돼.',천간합:'쪽에서 마음 맞는 사람과 묶이는 일이 생겨.',삼합:'쪽에서 사람들이 모이고 일이 한 방향으로 힘을 받아.',방합:'쪽에서 사람들이 모이고 일이 한 방향으로 힘을 받아.'};
 const EVT_GUIIN={갑:'축미',무:'축미',경:'축미',을:'자신',기:'자신',병:'해유',정:'해유',신:'인오',임:'사묘',계:'사묘'};
@@ -1511,7 +1522,10 @@ function timingSections(c){
    const dk=String(c.pillars&&c.pillars.day&&c.pillars.day.ko||''),ds=dk.charAt(0),db=dk.charAt(1),yb=String(c.pillars&&c.pillars.year&&c.pillars.year.ko||'').charAt(1),tb=String(sig.pillar||'').charAt(1);
    const isMonth=/월$/.test(scope),isLuck=scope==='현재 대운';
    const head=(isLuck?'지금 대운(10년)은 ':scope+'은 ')+E.h;
-   const evs=(isMonth?E.e.slice(0,2):E.e).map(x=>'• '+x);
+   const pool=E.e.concat(EVT_MORE[sig.god]||[]);let hh=0;String(dk+(c.pillars&&c.pillars.month&&c.pillars.month.ko||'')+scope).split('').forEach(ch=>{hh=(hh*31+ch.charCodeAt(0))>>>0;});
+   const pick=[];for(let k=0;k<pool.length&&pick.length<(isMonth?2:3);k++){const x=pool[(hh+k*2)%pool.length];if(!pick.includes(x))pick.push(x);}
+   for(let k=0;pick.length<(isMonth?2:3)&&k<pool.length;k++)if(!pick.includes(pool[k]))pick.push(pool[k]);
+   const evs=pick.map(x=>'• '+x);
    const extra=[];
    let top=null;try{let objs=raw.filter(r=>r&&typeof r==='object'&&r.aKey);
      if(!objs.length&&root.GuiinSaju&&root.GuiinSaju.relationsWithTransit&&f.flow){let m=/^(\d{4})년(?: (\d{1,2})월)?$/.exec(scope);if(m){const yy=+m[1],mm=m[2]?+m[2]:0;const fl=f.flow(c,new Date(Date.UTC(yy,mm?mm-1:6,mm?20:1,3)));const tp=fl&&fl.pillars&&(mm?fl.pillars.month:fl.pillars.year);if(tp)objs=root.GuiinSaju.relationsWithTransit(c.pillars,tp)||[];}}
