@@ -1463,6 +1463,23 @@ const LIFE_STAGE_TEXT={
 };
 function jIGa(w){w=String(w||'');const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0)?'이':'가');}
 function lifeStageOf(c){try{const I=c&&c.input||{};const bd=new Date(I.year,(I.month||1)-1,I.day||1);const age=(Date.now()-bd.getTime())/(365.2425*86400000);return age<25?'young':age>=60?'senior':'adult';}catch(_e){return 'adult';}}
+/* 12/1: 인생 흐름 — 추상어 대신 '이때 이런 일이 생길 수 있어 / 이때 귀인이 나타나' */
+const EVT={
+ 비견:{t:'내 판을 새로 짜는 때',h:'내 힘으로 판을 새로 짜는 때야.',e:['독립·창업·프리랜서처럼 내 이름으로 해 보고 싶은 마음이 커져.','비슷한 사람(친구·동료·경쟁자)이 늘고, 그 사람들과 비교하는 일이 잦아져.','돈은 들어온 만큼 나가기 쉬워서 모이는 속도는 더뎌.'],l:'연애: 친구처럼 편한 사람과 가까워지기 쉬워. 연인과는 누가 주도하느냐로 부딪힐 수 있어.',c:'조심할 것: 고집이 세져서 혼자 결정하고 통보하는 일.'},
+ 겁재:{t:'사람과 돈이 같이 움직이는 때',h:'사람과 돈이 같이 움직이는 때야.',e:['동업·공동 투자·같이 해 보자는 제안이 들어와.','경쟁자가 나타나거나 내 몫을 나눠야 하는 상황이 생겨.','모임·경조사·빌려준 돈으로 지출이 커지기 쉬워.'],l:'연애: 경쟁 상대가 생기거나 삼각관계가 되기 쉬워. 연인과는 돈 문제로 다투지 않게 기준을 정해 둬.',c:'조심할 것: 보증, 돈 빌려주기, 충동적인 공동 투자.'},
+ 식신:{t:'재능이 돈이 되는 때',h:'재능이 일과 돈으로 이어지는 때야.',e:['하던 일에 실력이 붙어서 결과물이 눈에 보이기 시작해.','부업·취미가 수입이 되거나, 새 일을 시작하기 좋아.','먹고 즐길 일이 늘고 마음이 여유로워져.'],l:'연애: 편하게 웃는 자리에서 인연이 생기기 쉬워. 연인과는 함께 즐기는 시간이 늘어.',c:'조심할 것: 너무 편해져서 할 일을 미루는 버릇.'},
+ 상관:{t:'틀을 깨고 도전하는 때',h:'말과 아이디어로 판을 바꾸는 때야.',e:['답답한 틀을 깨고 이직·전공 변경·새 도전을 하고 싶어져.','말솜씨와 아이디어가 주목받아 발표·영업·SNS에서 반응이 와.','윗사람이나 규칙과 부딪히는 일이 생기기 쉬워.'],l:'연애: 표현이 많아져 고백이나 관계 진전이 빨라. 대신 말실수로 다투기도 쉬워.',c:'조심할 것: 홧김에 그만두기, 윗사람에게 너무 직설적으로 말하기.'},
+ 편재:{t:'큰돈과 기회가 오는 때',h:'큰돈과 새 기회가 몰려오는 때야.',e:['부업·투자·사업 제안처럼 돈이 크게 오갈 기회가 생겨.','새 사람을 많이 만나고 활동 범위가 넓어져(출장·이동·여행).','들어오는 만큼 크게 나가기도 해서 돈 관리가 중요해.'],l:'연애: 새 인연이 많아지고 이성에게 인기가 올라가. 가볍게 시작한 관계가 빨리 가까워지기도 해.',c:'조심할 것: 과한 투자, 큰 지출, 무리한 확장.'},
+ 정재:{t:'수입이 안정되는 때',h:'수입이 안정되고 실속을 챙기는 때야.',e:['월급·고정 수입이 늘거나 안정적인 일자리가 생겨.','저축·내 집 마련·자산 정리 같은 계획이 실제로 움직여.','꼼꼼하게 챙긴 만큼 결과가 남아.'],l:'연애: 진지하고 안정적인 관계가 생기기 쉬워. 결혼 이야기가 나오기 좋은 흐름이야.',c:'조심할 것: 너무 아끼다가 좋은 기회를 놓치는 것.'},
+ 편관:{t:'책임이 커지고 올라가는 때',h:'책임과 압박이 커지면서 한 단계 올라가는 때야.',e:['갑자기 큰일을 맡거나 자리가 바뀌는 일이 생겨.','시험·경쟁·평가처럼 버텨야 하는 상황이 와.','견뎌 내면 실력과 위치가 확실히 올라가.'],l:'연애: 강하게 끌리는 사람이 나타나기 쉬워. 다만 관계에서 부담과 긴장도 같이 와.',c:'조심할 것: 무리한 일정, 혼자 다 떠안기.'},
+ 정관:{t:'인정받고 자리가 생기는 때',h:'인정받고 자리가 생기는 때야.',e:['승진·합격·좋은 자리 제안처럼 공식적으로 인정받는 일이 생겨.','윗사람이 나를 눈여겨보고 끌어 줘.','계약·직책처럼 내 이름이 걸린 일이 늘어.'],l:'연애: 믿음직한 사람과 진지한 인연이 생기기 쉬워. 결혼·약속 이야기가 나오기 좋아.',c:'조심할 것: 체면 때문에 하고 싶은 말을 참는 것.'},
+ 편인:{t:'생각이 깊어지는 때',h:'생각이 깊어지고 방향을 다시 찾는 때야.',e:['새로운 공부·자격증·전문 분야에 관심이 생겨.','혼자 있는 시간이 늘고, 지금 하는 일이 맞는지 고민이 커져.','남다른 아이디어나 영감이 떠오르기 쉬워.'],l:'연애: 마음이 복잡해서 연애보다 내 일이 먼저가 되기 쉬워. 말 안 해도 통하는 사람에게 끌려.',c:'조심할 것: 생각만 하다가 타이밍을 놓치는 것.'},
+ 정인:{t:'도움과 문서운이 오는 때',h:'도움과 문서운이 들어오는 때야.',e:['시험 합격·자격증·계약서·집 문서처럼 문서로 남는 좋은 일이 생겨.','윗사람·선배·부모님 쪽에서 도움을 받아.','배우는 일이 잘 풀리고 마음이 안정돼.'],l:'연애: 나를 아껴 주고 챙겨 주는 사람이 나타나기 쉬워.',c:'조심할 것: 너무 기대기만 해서 내 결정이 늦어지는 것.'}};
+const EVT_AREA={year:'집안·바깥 관계',month:'직장·일',day:'연인·배우자·내 생활',hour:'자녀·아랫사람·앞으로의 계획'};
+const EVT_REL={충:'쪽에서 이사·이직·이별처럼 크게 바뀌는 일이 생길 수 있어.',형:'쪽에서 서류·말다툼·규칙 문제로 일이 꼬이기 쉬워.',해:'쪽에서 믿던 사람에게 서운한 일이 생기기 쉬워.',파:'쪽에서 세워 둔 계획이 깨지거나 미뤄지기 쉬워.',원진:'쪽에서 괜히 미운 마음이 들고 사이가 서먹해지기 쉬워.',육합:'쪽에서 좋은 사람과 손잡게 되고 일이 술술 연결돼.',천간합:'쪽에서 마음 맞는 사람과 묶이는 일이 생겨.',삼합:'쪽에서 사람들이 모이고 일이 한 방향으로 힘을 받아.',방합:'쪽에서 사람들이 모이고 일이 한 방향으로 힘을 받아.'};
+const EVT_GUIIN={갑:'축미',무:'축미',경:'축미',을:'자신',기:'자신',병:'해유',정:'해유',신:'인오',임:'사묘',계:'사묘'};
+const EVT_DOHWA={인:'묘',오:'묘',술:'묘',사:'오',유:'오',축:'오',신:'유',자:'유',진:'유',해:'자',묘:'자',미:'자'};
+const EVT_YM={인:'신',오:'신',술:'신',신:'인',자:'인',진:'인',사:'해',유:'해',축:'해',해:'사',묘:'사',미:'사'};
 function timingSections(c){
  const f=root.GuiinFortuneV2;if(!f)return [];
  const p=narrativeProfile(c),s=NARRATIVE_GOD[p.social],kst=new Date(Date.now()+9*3600000),year=kst.getUTCFullYear(),month=kst.getUTCMonth()+1,rows=[];
@@ -1489,8 +1506,29 @@ function timingSections(c){
   const ADV={충:'서로 다른 방향을 한꺼번에 잡기보다 지킬 약속과 바꿀 일정을 나눠.',형:'이미 합의한 사실과 다시 검토할 조건을 분리해.',해:'상대 의도를 짐작하기 전에 실제 요청을 확인해.',파:'변경이 생기면 다시 맞출 담당과 날짜까지 정해.'};const relX=topType?(ADV[topType]||'서로 연결되는 역할이 있다면 함께 진행할 일의 담당과 완료 기준을 정해.'):rel;
   const useLine=(lt?`${lt[0]} `:`${v.money}처럼 이 힘이 쓰일 결과를 구체화해. `)+(locLine?locLine+' ':'')+relX,moveLine=lt?lt[1]:v.move;
   const fitShow=rows.length===0||sig.god===p.social?fit:'';
-  const paragraphs=[`${scope}에는 ${v.label}(${sig.god})이라는 운의 주제를 읽어. ${context}`,fitShow,useLine,`이번 기간의 선택은 이거야. ${moveLine} ${v.pause}`].filter(Boolean);
-  rows.push({id:'timing-'+scope,title:scope+(sig.pillar&&scope!=='현재 대운'?'('+sig.pillar+')':scope==='현재 대운'&&sig.pillar?' '+sig.pillar:'')+' · '+v.label,eyebrow:scope,paragraphs,body:paragraphs.join('\n\n'),evidence:[sig.evidence||[sig.pillar,sig.god,types.join('·')].filter(Boolean).join(' · '),narrativeEvidence(p,p.sources[p.social]||[])].filter(Boolean).join(' / '),lead:true});
+  const E=EVT[sig.god];let paragraphs;
+  if(E){
+   const dk=String(c.pillars&&c.pillars.day&&c.pillars.day.ko||''),ds=dk.charAt(0),db=dk.charAt(1),yb=String(c.pillars&&c.pillars.year&&c.pillars.year.ko||'').charAt(1),tb=String(sig.pillar||'').charAt(1);
+   const isMonth=/월$/.test(scope),isLuck=scope==='현재 대운';
+   const head=(isLuck?'지금 대운(10년)은 ':scope+'은 ')+E.h;
+   const evs=(isMonth?E.e.slice(0,2):E.e).map(x=>'• '+x);
+   const extra=[];
+   let top=null;try{let objs=raw.filter(r=>r&&typeof r==='object'&&r.aKey);
+     if(!objs.length&&root.GuiinSaju&&root.GuiinSaju.relationsWithTransit&&f.flow){let m=/^(\d{4})년(?: (\d{1,2})월)?$/.exec(scope);if(m){const yy=+m[1],mm=m[2]?+m[2]:0;const fl=f.flow(c,new Date(Date.UTC(yy,mm?mm-1:6,mm?20:1,3)));const tp=fl&&fl.pillars&&(mm?fl.pillars.month:fl.pillars.year);if(tp)objs=root.GuiinSaju.relationsWithTransit(c.pillars,tp)||[];}}
+     const PR={충:6,형:5,원진:4,해:3,파:3,육합:2,천간합:2,삼합:2,방합:1};top=objs.filter(r=>PR[r.type]&&EVT_AREA[r.aKey]).sort((x,y)=>PR[y.type]-PR[x.type])[0]||null;}catch(_e){}
+   if(top)extra.push('📌 '+EVT_AREA[top.aKey]+' '+EVT_REL[top.type]);
+   if(tb&&(sig.noble||(EVT_GUIIN[ds]||'').indexOf(tb)>=0))extra.push('🍀 이때 귀인이 나타나. 소개·추천·뜻밖의 도움으로 막힌 일이 풀리기 쉬워.');
+   else if(sig.god==='정인'||sig.god==='편인')extra.push('🍀 윗사람·선배·스승이 귀인이 돼. 혼자 고민하지 말고 먼저 물어봐.');
+   if(tb&&(EVT_DOHWA[db]===tb||EVT_DOHWA[yb]===tb))extra.push('💗 도화가 들어와서 이성에게 눈에 띄고 인연운이 커져.');
+   if(tb&&(EVT_YM[db]===tb||EVT_YM[yb]===tb))extra.push('🧳 역마가 들어와서 이사·이직·출장·여행처럼 움직일 일이 많아져.');
+   if(sig.samjae&&sig.samjae.applies)extra.push('🌀 '+(sig.samjae.stage||'삼재')+' 해라서 이사·계약 같은 큰 결정은 한 번 더 확인하고 움직이는 게 좋아.');
+   const pre=isMonth?'이 달엔 ':isLuck?'이 시기엔 ':'';
+   const bl=evs.map(x=>pre?x.replace(/^• /,'• '+pre):x);
+   const lab=isMonth?['이 달 연애운: ','이 달 조심할 것: ']:isLuck?['10년 연애 흐름: ','10년 동안 조심할 것: ']:['연애: ','조심할 것: '];
+   const ex=extra.map(x=>pre?x.replace(/^(📌|🍀|💗|🧳|🌀) /,'$1 '+pre).replace(pre+'이때 ',pre):x);
+   paragraphs=[head,isMonth?'이 달에 생길 수 있는 일':isLuck?'이 10년 동안 생길 수 있는 일':'이런 일이 생길 수 있어.'].concat(bl,ex,[E.l.replace(/^연애: /,lab[0]),E.c.replace(/^조심할 것: /,lab[1])+(lt&&!isMonth?' '+lt[1]:'')]).filter(Boolean);
+  }else paragraphs=[`${scope}에는 ${v.label}(${sig.god})이라는 운의 주제를 읽어. ${context}`,fitShow,useLine,`이번 기간의 선택은 이거야. ${moveLine} ${v.pause}`].filter(Boolean);
+  rows.push({id:'timing-'+scope,title:scope+(sig.pillar&&scope!=='현재 대운'?'('+sig.pillar+')':scope==='현재 대운'&&sig.pillar?' '+sig.pillar:'')+' · '+(E?E.t:v.label),eyebrow:scope,paragraphs,body:paragraphs.join('\n\n'),evidence:[sig.evidence||[sig.pillar,sig.god,types.join('·')].filter(Boolean).join(' · '),narrativeEvidence(p,p.sources[p.social]||[])].filter(Boolean).join(' / '),lead:true});
  };
  const luck=f.currentLuck(c);if(luck)explain({god:luck.god,pillar:luck.ko,relations:root.GuiinSaju.relationsWithTransit(c.pillars,luck),evidence:`현재 대운 ${luck.ko} ${luck.god}`},'현재 대운');
  for(let y=year;y<year+4;y++)explain(f.yearSignal(c,y),y+'년');
