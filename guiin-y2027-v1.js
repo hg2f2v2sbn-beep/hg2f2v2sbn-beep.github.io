@@ -106,6 +106,7 @@ var CSS=[
 'body.y27Active .guiinDemoBadge{display:none!important}',
 '.y27Sum p{margin:0 0 10px!important;font-size:14px!important;line-height:1.8!important}.y27Sum p.lead{font-size:15.5px!important;font-weight:800;color:#2b2f63}',
 '.y27Facts{display:flex;flex-direction:column;gap:5px;background:#f6f3fb;border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:12.5px;line-height:1.5;color:#4a4560}.y27Facts .t{font-weight:900;color:#6b4fc4;font-size:12px}.y27Facts b{color:#2b2f63}',
+'.y27Sample{display:block;margin:10px 0 0;text-align:center;border:1.5px solid #c9a35a;border-radius:14px;padding:11px 0;font-weight:900;font-size:14px;color:#2b2f63;background:#fffaf0;text-decoration:none}',
 '.y27Plan{margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#3d3833}',
 '.y27Up{background:linear-gradient(120deg,#1e2147,#2b2f63);color:#fff;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.5;display:flex;align-items:center;gap:8px;cursor:pointer}',
 '.y27Up b{color:#f6dfa2}.y27Up span{flex:none;background:#f1c04d;color:#3b2a00;border-radius:10px;padding:7px 9px;font-weight:900;font-size:12px}',
@@ -204,6 +205,7 @@ function productHTML(){
   '<div class="y27Cmp"><div class="f"><h4>무료 · 기본 사주</h4>✓ 기본 성향 요약<br>✓ 오행 밸런스<br>✓ 5년 중 큰 해 미리보기</div><div class="p"><h4>1,900원 · 2027년 운세</h4>✓ 2027 총운 + 분야별 흐름<br>✓ 좋은 달 · 조심할 달<br>✓ 1~12월 달마다 재물·연애·일·문서운<br>✓ 그 달 꼭 조심할 것<br>✓ 내 명식으로 삼재 확인</div></div>'+
   '<div class="y27St">월별 운세 미리보기</div><div class="y27Lk">'+lk+'</div>'+
   '<div class="y27Note">결제하면 내 사주 기준으로 12개월이 모두 열려요</div>'+
+  '<a class="y27Sample" href="demo.html#y2027" data-y27-sample="1">📖 예시 리포트 먼저 보기 (무료) ›</a>'+
   '<div class="y27Buy"><span class="once">1회 결제 · 구독 없음</span><div class="nm">귀인사주 2027년 운세</div><div class="pr">1,900원</div>'+
   '<label><input id="y27PayConsent" type="checkbox" onchange="window.setPaymentReadinessUI&&setPaymentReadinessUI()"><span>결제 후 디지털 콘텐츠 제공을 바로 시작하는 데 동의하며, 제공이 시작되면 청약철회가 제한될 수 있음을 확인했어요. <a href="refund.html" target="_blank" rel="noopener">환불정책</a>에 동의해요.</span></label>'+
   '<div id="y27PayReadiness" class="payReadiness">결제 상태 확인 중…</div>'+
@@ -315,6 +317,7 @@ doc.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null;if(!t)return;
   var o=t.closest('[data-y27-open]');if(o){e.preventDefault();T('y27_open_'+o.getAttribute('data-y27-open'));ensureScreen();go('y2027');try{root.scrollTo(0,0);}catch(_){}return;}
   if(t.closest('[data-y27-back]')){go('home');return;}
+  if(t.closest('[data-y27-sample]')){T('y27_sample_click');return;}
   if(t.closest('[data-y27-home]')){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}
   var m=t.closest('[data-y27-m]');if(m){var c=getChart(),k=IS_DEMO?'demo':personKey(c);SEL[k]=Number(m.getAttribute('data-y27-m'))||1;var fromNav=!!t.closest('.y27Nav');paint();if(fromNav){var tb=doc.querySelector('#y27Body .y27Tabs');if(tb)tb.scrollIntoView({block:'start',behavior:'smooth'});}try{var on=doc.querySelector('#y27Body .y27Tabs .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}return;}
   if(t.closest('[data-y27-up]')){T('y27_up_lifetime');if(IS_DEMO){go('home');return;}go('result');setTimeout(function(){try{root.openPremiumPay&&root.openPremiumPay();}catch(_){}} ,250);return;}
@@ -331,7 +334,7 @@ root.guiinY27Refresh=function(){var c=getChart();if(c){var k=personKey(c);delete
 function boot(){
   injectCSS();sweep();
   var mo=new MutationObserver(schedule);mo.observe(doc.body,{childList:true,subtree:true});
-  if(IS_DEMO&&/[?&#]y2027\b/.test(location.href))setTimeout(function(){go('y2027');},400);
+  if(/[?&#]y2027\b/.test(location.href)){T(IS_DEMO?'y27_deeplink_demo':'y27_deeplink');setTimeout(function(){ensureScreen();go('y2027');try{root.scrollTo(0,0);}catch(_){}},IS_DEMO?400:900);}
 }
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',boot);else boot();
 })(window);
