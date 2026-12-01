@@ -107,6 +107,18 @@ var CSS=[
 '.y27Sum p{margin:0 0 10px!important;font-size:14px!important;line-height:1.8!important}.y27Sum p.lead{font-size:15.5px!important;font-weight:800;color:#2b2f63}',
 '.y27Facts{display:flex;flex-direction:column;gap:5px;background:#f6f3fb;border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:12.5px;line-height:1.5;color:#4a4560}.y27Facts .t{font-weight:900;color:#6b4fc4;font-size:12px}.y27Facts b{color:#2b2f63}',
 '.y27Sample{display:block;margin:10px 0 0;text-align:center;border:1.5px solid #c9a35a;border-radius:14px;padding:11px 0;font-weight:900;font-size:14px;color:#2b2f63;background:#fffaf0;text-decoration:none}',
+'.y27Pc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}',
+'.y27Pc .pc{background:#faf6ee;border:1px solid #eadfc8;border-radius:12px;text-align:center;padding:6px 0 8px}',
+'.y27Pc .pc small{display:block;font-size:11px;color:#8a8070;font-weight:700}.y27Pc .pc b{display:block;font-size:22px;line-height:1.25;color:#2b2622;font-family:"Noto Serif CJK KR",serif}.y27Pc .pc b i{display:block;font-style:normal;font-size:11px;color:#8a8070;font-family:inherit}',
+'.y27Pc .pc.me{background:#fff3ef;border-color:#e8b7a8}.y27Pc .pc.me b:first-of-type{color:#c0392b}.y27Pc .pc em{display:block;font-style:normal;font-size:10.5px;color:#c0392b;font-weight:800;margin-top:2px}',
+'.y27Kv{display:flex;gap:10px;font-size:13px;line-height:1.55;padding:6px 0;border-bottom:1px dashed #eee}.y27Kv span{flex:none;width:64px;color:#8a8070;font-weight:700}.y27Kv b{font-weight:700;color:#2b2622}',
+'.y27Eb{margin:8px 0 4px}.y27Eb .eb{display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0}.y27Eb .eb span{width:16px;font-weight:800}.y27Eb .eb i{flex:1;height:8px;background:#f0ebe1;border-radius:99px;overflow:hidden}.y27Eb .eb u{display:block;height:100%;border-radius:99px}.y27Eb .eb em{width:34px;text-align:right;font-style:normal;color:#8a8070}',
+'.e목{background:#5fa84a}.e화{background:#e8553f}.e토{background:#c9974a}.e금{background:#9aa0a6}.e수{background:#4f8fd1}',
+'.y27Sub{margin:12px 0 4px;font-weight:900;font-size:13.5px;color:#2b2f63}',
+'.y27Hits{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#3d3833}.y27Mut{font-size:13px;color:#777}',
+'.y27Chart .y27Sam{margin-top:10px;border-top:1px dashed #eadfc8;padding-top:10px}',
+'.y27Ai{margin-top:12px;background:#f6f3fb;border-radius:12px;padding:10px 12px}.y27Ai b{font-size:13.5px;color:#4b2fa0}.y27Ai div{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.y27Ai button,.y27AiBig div button{border:1px solid #cfc3ef;background:#fff;color:#3b2a7a;border-radius:99px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer}.y27Ai small{font-size:11px;color:#8a84a0}',
+'.y27AiBig{background:#fff;border:2px solid #cfc3ef;border-radius:16px;padding:14px;margin-bottom:10px}.y27AiBig b{font-size:15.5px;color:#2b2f63}.y27AiBig p{font-size:13px;color:#555;line-height:1.6;margin:4px 0 8px}.y27AiBig div{display:flex;flex-wrap:wrap;gap:6px}',
 '.y27Plan{margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#3d3833}',
 '.y27Up{background:linear-gradient(120deg,#1e2147,#2b2f63);color:#fff;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.5;display:flex;align-items:center;gap:8px;cursor:pointer}',
 '.y27Up b{color:#f6dfa2}.y27Up span{flex:none;background:#f1c04d;color:#3b2a00;border-radius:10px;padding:7px 9px;font-weight:900;font-size:12px}',
@@ -121,6 +133,7 @@ function injectCSS(){if(doc.getElementById('y27Css'))return;var s=doc.createElem
 
 /* ---------- 예시 리포트 (demo.html 전용 · 1995.5.20 낮 12시 · 신해일주 · y27v2 형식) ---------- */
 var DEMO={summary:'2027년은 한마디로 "어깨는 무거워지지만, 사람 덕에 버티고 올라서는 해"예요. 해야 할 일과 기대가 한꺼번에 늘어나는데, 그걸 혼자가 아니라 사람과 함께 풀어 갈 때 올해의 운이 제대로 열려요.\n\n명식으로 보면 이유가 분명해요. 2027년의 천간 정화(丁)는 신금 일간에게 편관이에요. 편관은 나를 단련시키는 압박과 책임이라, 회사에선 맡는 일이 커지고 평가받는 자리에 자주 서게 되고, 혼자 일한다면 마감과 약속이 빡빡해져요. 지지 미토(未)는 편인으로 생각과 공부가 깊어지는 기운이고, 무엇보다 일지 해수와 미토가 반합을 이뤄요. 내 생활의 중심 자리와 올해 기운이 손을 잡는다는 뜻이라, 혼자 버티기보다 사람을 통하면 돈과 기회가 훨씬 빨리 들어와요. 여기에 태어난 해가 돼지띠라서 2027년은 삼재의 마지막 해, 날삼재예요.\n\n상반기는 움직이는 때예요. 2월(임인월)엔 재물과 인연이 함께 열리고 천을귀인 글자까지 들어와, 올해 첫 기회가 사람을 통해 와요. 3월엔 재주가 돈으로 바뀌고, 6월(병오월)엔 일에서 인정받을 기회가 가장 커요. 다만 5월(을사월)은 일지와 정면으로 부딪히는 충이 들어와 이사·이직·큰 계약을 서두르면 손해 보기 쉬워요. 하반기는 지키고 다지는 때예요. 7월엔 공부와 계약이 잘 풀리지만, 8월(무신월)과 10월엔 겁재가 들어와 사람 때문에 돈이 새기 쉬우니 지갑을 단단히 닫아 두세요.\n\n올해는 "왜 나만 이렇게 바쁘지", "도와 달라고 하면 약해 보일까" 하는 마음이 자주 들 수 있어요. 책임감이 강한 신금 일간이라 더 그래요. 그런데 올해 운의 열쇠가 바로 거기에 있어요. 혼자 다 해내려는 마음을 조금 내려놓고, 2월과 6월에 손 내미는 사람을 꼭 붙잡으세요. 삼재가 빠져나가는 해인 만큼, 올해 정리해 둔 것들이 2028년의 가벼운 출발이 돼요.',
+chartText:'내 네 기둥으로 보면 2027년은 안쪽과 바깥쪽이 동시에 움직이는 해예요. 년주와 일주의 해수가 모두 2027년 미토와 반합해서, 바깥 평판과 가장 가까운 관계 양쪽에서 사람을 통한 기회가 열려요. 시주의 오화도 미토와 육합이라 미래 계획이나 후배·아랫사람 쪽에서 좋은 연결이 생겨요. 대신 월주의 신금을 2027년 정화가 눌러서 직장과 생활 환경에서는 압박과 책임이 커져요. 일간이 약한 편(신약)이라 혼자 모든 걸 감당하면 쉽게 지치기 때문에, 올해는 합이 들어오는 사람과 함께 움직이는 쪽이 확실히 유리해요. 지금 갑신 대운(정재)은 돈을 차곡차곡 쌓는 10년이라, 2027년 봄에 들어오는 기회를 저축으로 연결하면 대운의 힘을 제대로 쓸 수 있어요.',
 yearFacts:{stem:'정',stemTg:'편관',branch:'미',branchTg:'편인',rel:['반합'],guiin:false,dayStem:'신',dayBranch:'해'},
 areas:{money:'2027년 돈은 "혼자 벌기보다 연결해서 버는 해"예요. 2월(임인월)과 3월(계묘월)에 재성이 들어와 소개·제안·부업처럼 사람을 통한 수입이 열려요. 이때 들어온 제안은 바로 거절하지 말고 조건을 비교해 보세요. 반대로 8월(무신월)과 10월(경술월)엔 겁재가 들어와 모임·경조사·빌려준 돈으로 지출이 커지기 쉬워요. 올해 돈 관리 원칙은 하나예요. 봄에 들어온 돈의 일부를 따로 떼어 두고, 가을엔 그 통장을 건드리지 않는 것이에요.',
 love:'연애운은 상반기가 확실히 좋아요. 솔로라면 2월과 3월에 소개나 모임에서 말이 잘 통하는 사람을 만나기 쉽고, 12월엔 도화가 들어와 연말 모임에서 새로운 인연이 생기기 쉬워요. 연애 중이라면 6월과 7월에 관계가 한 단계 깊어지는 이야기가 나오기 좋아요. 다만 4월은 서운함이 쌓이기 쉽고 5월은 말이 날카로워지기 쉬워서, 이 두 달엔 결론을 내는 대화보다 마음을 듣는 대화가 필요해요. 재회를 고민한다면 성급히 연락하기보다 여름 이후에 차분히 시도하는 편이 나아요.',
@@ -145,7 +158,7 @@ months:[
 ['사람이 모이는 달','12월은 연말 모임 속에서 매력이 잘 드러나는 달이에요. 임자월의 자수가 일지 해에게 도화라 새로운 인연이 생기기 쉽고, 식상 기운이 함께 와서 하는 일에서도 재주가 빛나요. 예를 들어 연말 모임에서 처음 만난 사람과 대화가 길어지거나, 내 재능을 알아보는 사람이 생길 수 있어요. 즐거운 자리가 많은 만큼 말실수만 조심하면 한 해를 기분 좋게 마무리할 수 있어요.',[4,'재능으로 버는 돈이 들어오는 달이에요. 연말 단기 일거리나 판매가 잘 돼요. 다만 모임 비용도 같이 늘어나니 한도를 정하세요. 특히 연말 단기 일거리나 선물 판매처럼 재주를 쓰는 일은 제안이 오면 잡으세요.'],[4,'새로운 만남이 생기기 쉬운 달이에요. 솔로라면 연말 모임은 웬만하면 빠지지 마세요. 연애 중이라면 함께 한 해를 정리하는 시간을 가져 보세요. 특히 연말 모임에서 처음 만난 사람과의 대화가 길어진다면 연락처를 먼저 물어봐도 좋은 달이에요.'],[4,'연말 성과를 정리해 보여 주기 좋은 달이에요. 내년 목표를 윗사람과 미리 이야기해 두세요.'],[3,'무난해요. 내년 계약이나 갱신할 서류가 있다면 조건을 미리 비교해 두세요.'],'처음 만난 사람이 내년의 귀인이 될 수 있어요. 연락처를 주고받으세요.','술자리에서의 약속과 말실수를 조심하세요. 다음 날 기억나지 않는 약속은 하지 마세요.','고마운 사람에게 먼저 연락하면 내년의 귀인이 돼요.',['만남','매력','마무리'],['검정색 코트','따뜻한 차']]
 ]};
 function demoReading(){
-  return {kind:'y2027',demo:true,summary:DEMO.summary,yearFacts:DEMO.yearFacts,areas:DEMO.areas,samjae:DEMO.samjae,best:DEMO.best,caution:DEMO.caution,plan:DEMO.plan,
+  return {kind:'y2027',demo:true,summary:DEMO.summary,yearFacts:DEMO.yearFacts,chartText:DEMO.chartText,areas:DEMO.areas,samjae:DEMO.samjae,best:DEMO.best,caution:DEMO.caution,plan:DEMO.plan,
     months:DEMO.months.map(function(x,i){var M=MONTHS[i];return {month:M[0],pillar:M[1],range:M[2],title:x[0],body:x[1],
       money:{level:x[2][0],text:x[2][1]},love:{level:x[3][0],text:x[3][1]},work:{level:x[4][0],text:x[4][1]},doc:{level:x[5][0],text:x[5][1]},
       people:x[6],caution:x[7],advice:x[8],keywords:x[9],items:x[10]};})};
@@ -212,6 +225,68 @@ function productHTML(){
   '<button type="button" id="y27PayBtn" class="y27Btn" data-y27-buy="1">🔓 2027년 내 운세 열기 · 1,900원</button><p id="y27PayMsg" class="y27Msg"></p></div>'+
   '<div class="y27Note">🎁 평생사주(5,900원)를 이미 구매했다면 추가 결제 없이 바로 열려요<br>사주 결과는 참고 정보이며 미래를 확정하지 않아요</div></div>';
 }
+
+/* ---------- 내 명식 블록 (화면에서 직접 계산 · 결제 전후 공통 근거) ---------- */
+var HJ={'갑':'甲','을':'乙','병':'丙','정':'丁','무':'戊','기':'己','경':'庚','신':'辛','임':'壬','계':'癸','자':'子','축':'丑','인':'寅','묘':'卯','진':'辰','사':'巳','오':'午','미':'未','유':'酉','술':'戌','해':'亥'};
+var TTI={자:'쥐',축:'소',인:'호랑이',묘:'토끼',진:'용',사:'뱀',오:'말',미:'양',신:'원숭이',유:'닭',술:'개',해:'돼지'};
+var GUIIN={갑:'축미',무:'축미',경:'축미',을:'자신',기:'자신',병:'해유',정:'해유',신:'인오',임:'사묘',계:'사묘'};
+function jo(w,a,b){var c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+((c>=0&&c<11172&&c%28!==0)?a:b);}
+function pair(a,b,list){return list.some(function(p){return (p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a);});}
+function relC(a,b){var o=[];if(!a||!b)return o;if(a===b){o.push('같은 글자');return o;}
+  if(pair(a,b,['자축','인해','묘술','진유','사신','오미']))o.push('육합');
+  if(['신자진','인오술','사유축','해묘미'].some(function(g){return g.indexOf(a)>=0&&g.indexOf(b)>=0;}))o.push('반합');
+  if(pair(a,b,['자오','축미','인신','묘유','진술','사해']))o.push('충');
+  if(pair(a,b,['인사','사신','인신','축술','술미','축미','자묘']))o.push('형');
+  if(pair(a,b,['자유','축진','인해','묘오','사신','술미']))o.push('파');
+  if(pair(a,b,['자미','축오','인사','묘진','신해','유술']))o.push('해');
+  if(pair(a,b,['자미','축오','인유','묘신','진해','사술']))o.push('원진');return o;}
+var POS={year:['년주','사회·윗사람·바깥 평판'],month:['월주','직장·부모·생활 환경'],day:['일주','나 자신·배우자·가까운 관계'],hour:['시주','자녀·후배·미래 계획']};
+function hitsC(P){var out=[];['year','month','day','hour'].forEach(function(k){var p=P[k];if(!p||!p.stem)return;var st=p.stem,br=p.branch,pn=POS[k][0],pm=POS[k][1];
+  if(st==='임')out.push(pn+' 천간 '+jo(st,'과','와')+' 2027 천간 정이 합(정임합) → '+pm+' 쪽에서 묶이는 인연·계약이 생기기 쉬움');
+  if((st==='경'||st==='신')&&k!=='day')out.push(pn+' 천간 '+jo(st,'을','를')+' 2027 천간 정화가 누름(화극금) → '+pm+' 쪽에 압박·책임이 생기기 쉬움');
+  var r=relC(br,'미');if(r.length)out.push(pn+' 지지 '+jo(br,'과','와')+' 2027 지지 미가 '+r.join('·')+' → '+pm+'에 그 영향');
+  if(['해','묘','미'].indexOf(br)>=0&&(k==='year'||k==='day'))out.push(pn+' 지지 '+br+' 기준으로 2027 미는 화개(공부·종교·예술·혼자만의 시간) 기운');});return out;}
+function samjaeC(yb){if(!TTI[yb])return null;var G=[['해묘미','now','날삼재 · 삼재 마지막 해','2025~2027년','2028년 2월 4일(입춘)에 삼재가 끝나요'],['인오술','next','삼재 아님 · 2028년부터 들삼재','2028~2030년','2027년은 삼재 전 마지막 해예요'],['신자진','ended','삼재 끝남','2022~2024년','삼재가 끝나고 세 번째 해예요'],['사유축','none','삼재 아님','2031~2033년(다음 삼재)','당분간 삼재와 상관없어요']];
+  var g=G.filter(function(x){return x[0].indexOf(yb)>=0;})[0];return {branch:yb,tti:TTI[yb]+'띠',group:g[0].split('').map(function(b){return TTI[b];}).join('·')+'띠',status:g[1],label:g[2],period:g[3],note:g[4]};}
+var SAMJ_TXT={now:'2027년은 삼재가 빠져나가는 마지막 해예요. 들어올 때보다 부담은 덜하지만 끝나기 직전에 마무리가 흐트러지기 쉬우니, 조심할 달에는 이사·이직·큰 계약을 서두르지 말고 빌려준 돈이나 미뤄 둔 일을 올해 안에 정리해 두세요. 입춘이 지나면 가볍게 새로 시작할 수 있어요.',next:'2027년은 삼재가 아니지만 2028년 입춘부터 들삼재가 시작돼요. 큰 이사·계약·사업 확장은 가능하면 2027년 안에 마무리해 두면 삼재 3년을 훨씬 편하게 보낼 수 있어요.',ended:'2024년에 삼재가 끝나서 2027년은 삼재 부담이 없는 해예요. 미뤄 둔 도전이나 큰 결정을 하기에 마음이 가벼운 시기예요.',none:'2027년은 삼재와 상관없는 해예요. 삼재보다 월별 흐름과 조심할 달을 기준으로 움직이면 돼요.'};
+var DEMO_CHART={input:{name:'예시',year:1995,hourUnknown:false},pillars:{year:{stem:'을',branch:'해'},month:{stem:'신',branch:'사'},day:{stem:'신',branch:'해'},hour:{stem:'갑',branch:'오'}},elCount:{목:2.6,화:1.3,토:0.4,금:2.3,수:1.4},engine2:{strength:{grade:'약',label:'환경·계절의 영향을 크게 받는 편'}},luck:[{ko:'갑신',god:'정재',fromAge:26,toAge:35}]};
+function chartHTML(c,rd){
+  if(!c||!c.pillars||!c.pillars.day)return '';
+  var P=c.pillars,ds=P.day.stem;
+  var cols=[['hour','시주'],['day','일주'],['month','월주'],['year','년주']].map(function(x){var p=P[x[0]];
+    if(!p||!p.stem)return '<div class="pc"><small>'+x[1]+'</small><b>?</b><b>?</b><em>시간 모름</em></div>';
+    return '<div class="pc'+(x[0]==='day'?' me':'')+'"><small>'+x[1]+'</small><b>'+(HJ[p.stem]||'')+'<i>'+p.stem+'</i></b><b>'+(HJ[p.branch]||'')+'<i>'+p.branch+'</i></b>'+(x[0]==='day'?'<em>나(일간)</em>':'')+'</div>';}).join('');
+  var el=c.elCount||{},ks=['목','화','토','금','수'],tot=ks.reduce(function(a,k){return a+Math.max(0,Number(el[k]||0));},0)||1;
+  var bars=ks.map(function(k){var v=Math.max(0,Number(el[k]||0)),w=Math.round(v/tot*100);return '<div class="eb"><span>'+k+'</span><i><u class="e'+k+'" style="width:'+Math.max(3,w)+'%"></u></i><em>'+w+'%</em></div>';}).join('');
+  var sorted=ks.slice().sort(function(a,b){return (el[b]||0)-(el[a]||0);});
+  var st=c.engine2&&c.engine2.strength,age=c.input&&c.input.year?2027-Number(c.input.year):null;
+  var lk=(c.luck||[]).filter(function(l){return age!=null&&l.fromAge<=age&&age<=l.toAge;})[0];
+  var sj=rd&&rd.samjae||samjaeC(P.year&&P.year.branch),gi=(GUIIN[ds]||'').indexOf('미')>=0;
+  var hits=(rd&&rd.hits&&rd.hits.length)?rd.hits:hitsC(P);
+  var gm=MONTHS.filter(function(m){return (GUIIN[ds]||'').indexOf(m[1].charAt(1))>=0;}).map(function(m){return m[0]+'월';});
+  return '<div class="y27Card y27Chart"><h4>🧾 내 사주팔자로 보는 2027</h4>'+
+   '<div class="y27Pc">'+cols+'</div>'+
+   '<div class="y27Kv"><span>일간</span><b>'+ds+'('+(HJ[ds]||'')+') '+({갑:'큰 나무',을:'풀·꽃',병:'태양',정:'촛불',무:'큰 산',기:'논밭',경:'바위·쇠',신:'보석',임:'바다',계:'빗물'}[ds]||'')+'</b></div>'+
+   (st?'<div class="y27Kv"><span>강약</span><b>신'+esc(st.grade)+' · '+esc(st.label||'')+'</b></div>':'')+
+   (lk?'<div class="y27Kv"><span>2027 대운</span><b>'+esc(lk.ko)+' 대운('+esc(lk.god||'')+') · '+lk.fromAge+'~'+lk.toAge+'세</b></div>':'')+
+   '<div class="y27Kv"><span>오행</span><b>'+sorted[0]+' 기운이 가장 강하고 '+sorted[4]+' 기운이 가장 약해요</b></div>'+
+   '<div class="y27Eb">'+bars+'</div>'+
+   '<div class="y27Sub">2027 정미년과 내 네 기둥이 만나는 곳</div>'+
+   (hits.length?'<ul class="y27Hits">'+hits.map(function(h){return '<li>'+esc(h)+'</li>';}).join('')+'</ul>':'<p class="y27Mut">일지 외에는 크게 부딪히거나 합하는 자리가 없어요. 흐름이 비교적 고른 해예요.</p>')+
+   '<div class="y27Kv"><span>천을귀인</span><b>'+(gi?'2027년 미토가 내 귀인 글자예요 · 올해 도와주는 사람이 확실히 있어요':'2027년 미토는 내 귀인 글자는 아니에요')+(gm.length?' · 귀인 글자가 들어오는 달: <u>'+gm.join('·')+'</u>':'')+'</b></div>'+
+   (rd&&rd.chartText?paras(rd.chartText):'')+
+   (sj?'<div class="y27Sam y27Sam-'+esc(sj.status)+'"><div class="y27SamTop"><b>🌀 삼재</b> <span class="y27SamBadge">'+esc(sj.label)+'</span></div><div class="y27SamWhy">태어난 해 글자 <b>'+esc(sj.branch)+'</b>('+esc(sj.tti)+') → '+esc(sj.group)+'의 삼재는 <b>'+esc(sj.period)+'</b> · '+esc(sj.note)+'</div><p>'+esc(sj.text||SAMJ_TXT[sj.status]||'')+'</p></div>':'')+
+   '</div>';
+}
+function aiQs(m){var r=[];var lv=function(o){return (o&&o.level)||3;};
+  if(lv(m.money)>=4)r.push(['💰 이 달 돈 기회','2027년 '+m.month+'월에 들어오는 돈 기회를 내 사주로 더 자세히 알려 주세요. 어떤 일을 잡으면 좋을까요?']);
+  if(lv(m.money)<=2)r.push(['💸 지출 줄이는 법','2027년 '+m.month+'월에 돈이 새기 쉽다는데, 내 사주로 보면 특히 무엇을 조심해야 하나요?']);
+  if(lv(m.love)>=4)r.push(['💗 인연 타이밍','2027년 '+m.month+'월에 인연운이 좋다는데, 어떤 사람을 어디서 만나기 쉬운지 알려 주세요.']);
+  if(lv(m.love)<=2)r.push(['💬 관계 지키기','2027년 '+m.month+'월에 연인·가까운 사람과 다투지 않으려면 어떻게 하면 좋을까요?']);
+  if(lv(m.work)>=4)r.push(['💼 이직·도전','2027년 '+m.month+'월에 이직하거나 새 일을 시작해도 괜찮을까요? 내 사주로 봐 주세요.']);
+  if(lv(m.doc)>=4)r.push(['📄 계약·시험','2027년 '+m.month+'월에 계약·이사·시험을 진행해도 좋을까요?']);
+  if(r.length<2)r.push(['🔮 이 달 내 고민','2027년 '+m.month+'월에 지금 제 고민을 내 사주 흐름으로 봐 주세요: ']);
+  return r.slice(0,3);}
 var TGM={비견:'내 힘·독립',겁재:'경쟁·지출',식신:'재능·여유',상관:'표현·변화',편재:'큰돈·기회',정재:'안정된 수입',편관:'책임·평가·압박',정관:'인정·자리',편인:'공부·생각',정인:'도움·문서'};
 function paras(t){return String(t||'').split(/\n{2,}|\n/).map(function(x){return x.trim();}).filter(Boolean).map(function(x,i){return '<p'+(i===0?' class="lead"':'')+'>'+esc(x)+'</p>';}).join('');}
 function factsHTML(f){if(!f)return '';var c=[];
@@ -231,10 +306,11 @@ function reportHTML(rd,c,sel){
   var hasDoc=!!(b.doc&&b.doc.month);
   return '<div class="y27Top"><div class="y27Img"></div><small>'+(nm?esc(nm)+'님을 위한 맞춤 리포트':'내 사주 맞춤 리포트')+'</small><h2>2027년 월별 운세</h2><small>정미년(丁未年)</small></div><div class="y27W">'+
   (rd.demo?'<div class="y27Demo">예시 리포트예요 (1995년 5월 20일 낮 12시생 · 신해일주). 실제로는 결제한 사람의 명식으로 새로 만들어져요.</div>':'')+
+  chartHTML(rd.demo?DEMO_CHART:c,rd)+
   '<div class="y27Card y27Sum"><h4>📜 2027년 총운</h4>'+factsHTML(rd.yearFacts)+paras(rd.summary)+
   '<div class="y27B3'+(hasDoc?' y27B4':'')+'">'+cell('💰','재물',b.money)+cell('💗','인연',b.love)+cell('🚩','일·도전',b.work)+(hasDoc?cell('📄','문서·계약',b.doc):'')+'</div>'+
   (ct?'<div class="y27Ct">⚠️ 조심할 달<br>'+ct+'</div>':'')+'</div>'+
-  (rd.samjae?'<div class="y27Card y27Sam y27Sam-'+esc(rd.samjae.status)+'"><h4>🌀 2027년 삼재 확인</h4><div class="y27SamTop"><span class="y27SamBadge">'+esc(rd.samjae.label)+'</span></div><div class="y27SamWhy">명식 근거 · 태어난 해 글자 <b>'+esc(rd.samjae.branch)+'</b>('+esc(rd.samjae.tti)+') → '+esc(rd.samjae.group)+'의 삼재는 <b>'+esc(rd.samjae.period)+'</b><br>'+esc(rd.samjae.note)+'</div>'+(rd.samjae.text?'<p>'+esc(rd.samjae.text)+'</p>':'')+'</div>':'')+
+  ((rd.samjae&&!((rd.demo?DEMO_CHART:c)&&(rd.demo?DEMO_CHART:c).pillars))?'<div class="y27Card"><h4>🌀 2027년 삼재</h4><p>'+esc(rd.samjae.label+' · '+(rd.samjae.text||''))+'</p></div>':'')+
   ((A.money||A.love||A.work||A.doc)?'<div class="y27Card"><h4>🔎 2027년 분야별 흐름</h4>'+area('💰','재물운',A.money)+area('💗','연애·인연운',A.love)+area('💼','일·직장운',A.work)+area('📄','문서·계약운',A.doc)+'</div>':'')+
   '<div class="y27St" style="margin:14px 0 8px">📅 달마다 자세히 보기</div>'+
   '<div class="y27Tabs" role="tablist">'+tabs+'</div>'+
@@ -245,9 +321,13 @@ function reportHTML(rd,c,sel){
   (cur.caution?'<div class="y27Warn"><b>⚠️ 이 달 꼭 조심할 것</b><br>'+esc(cur.caution)+'</div>':'')+
   '<div class="y27Adv">💡 귀인의 조언 · '+esc(cur.advice)+'</div>'+
   '<div class="y27Kw">🍀 '+(cur.keywords||[]).map(function(k){return '<span>'+esc(k)+'</span>';}).join('')+((cur.items||[]).length?' · '+esc((cur.items||[]).join(', ')):'')+'</div>'+
+  '<div class="y27Ai"><b>🔮 이 달, 귀인 AI에게 더 물어보기</b><div>'+aiQs(cur).map(function(q){return '<button type="button" data-y27-ai="'+esc(q[1])+'">'+esc(q[0])+'</button>';}).join('')+'</div><small>내 명식을 아는 AI가 이어서 답해 줘요 · 질문을 누르면 입력창에 채워져요</small></div>'+
   '<div class="y27Nav">'+(cur.month>1?'<button type="button" data-y27-m="'+(cur.month-1)+'">‹ '+(cur.month-1)+'월</button>':'<span></span>')+(cur.month<12?'<button type="button" data-y27-m="'+(cur.month+1)+'">'+(cur.month+1)+'월 ›</button>':'')+'</div></div>'+
   ((rd.plan||[]).length?'<div class="y27Card"><h4>🌱 2027년 운을 살리는 실천</h4><ol class="y27Plan">'+rd.plan.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ol></div>':'')+
-  '<div class="y27Up" data-y27-up="1"><div>2028~2031년과 인생 전체 흐름은<br><b>평생사주</b>에서 이어서 볼 수 있어요</div><span>평생사주 보기 ›</span></div></div>';
+  '<div class="y27AiBig"><b>2027년, 지금 내 고민을 직접 물어보세요</b><p>리포트에서 본 내 명식 그대로, 귀인 AI가 "그래서 나는 어떻게 하면 좋은지"를 이어서 답해 줘요.</p><div>'+
+  [['💼 이직해도 될까?','2027년에 이직이나 퇴사를 해도 괜찮을지 내 사주로 봐 주세요. 언제가 가장 좋을까요?'],['💗 이 사람과 잘 될까?','지금 만나는(또는 마음에 둔) 사람과 2027년에 잘 될 수 있을지 내 사주로 봐 주세요.'],['💰 돈 모으는 법','2027년에 내 사주로 돈을 가장 잘 모으는 방법과 조심할 지출을 알려 주세요.'],['🏠 이사·계약','2027년에 이사나 큰 계약을 한다면 언제가 좋은지 알려 주세요.']].map(function(q){return '<button type="button" data-y27-ai="'+esc(q[1])+'">'+esc(q[0])+'</button>';}).join('')+
+  '</div><button type="button" class="y27Btn" data-y27-ai="" style="margin-top:10px">귀인 AI 상담 시작하기 ›</button></div>'+
+  '<div class="y27Up" data-y27-up="1"><div><b>평생사주</b>에서는 2028년 이후 대운 10년 흐름,<br>평생 재물·연애·직업운까지 이어서 볼 수 있어요</div><span>평생사주 보기 ›</span></div></div>';
 }
 function waitHTML(t){return '<div class="y27Top"><div class="y27Img"></div><small>내 사주 맞춤 리포트</small><h2>2027년 월별 운세</h2></div><div class="y27Wait"><div class="sp"></div>'+t+'</div>';}
 var SEL={};
@@ -320,6 +400,7 @@ doc.addEventListener('click',function(e){
   if(t.closest('[data-y27-sample]')){T('y27_sample_click');return;}
   if(t.closest('[data-y27-home]')){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}
   var m=t.closest('[data-y27-m]');if(m){var c=getChart(),k=IS_DEMO?'demo':personKey(c);SEL[k]=Number(m.getAttribute('data-y27-m'))||1;var fromNav=!!t.closest('.y27Nav');paint();if(fromNav){var tb=doc.querySelector('#y27Body .y27Tabs');if(tb)tb.scrollIntoView({block:'start',behavior:'smooth'});}try{var on=doc.querySelector('#y27Body .y27Tabs .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}return;}
+  var aq=t.closest('[data-y27-ai]');if(aq){var q=aq.getAttribute('data-y27-ai')||'';T('y27_ai_q');if(IS_DEMO){go('ask');}else{go('ask');}setTimeout(function(){try{if(q&&typeof root.guiinFillQuestion==='function')root.guiinFillQuestion(q);else{var i=doc.getElementById('askQ');if(i&&q){i.value=q;i.focus();}}}catch(_){}},350);return;}
   if(t.closest('[data-y27-up]')){T('y27_up_lifetime');if(IS_DEMO){go('home');return;}go('result');setTimeout(function(){try{root.openPremiumPay&&root.openPremiumPay();}catch(_){}} ,250);return;}
   if(t.closest('[data-y27-buy]')){
     if(IS_DEMO){var mm=doc.getElementById('y27PayMsg');if(mm)mm.textContent='데모 화면에서는 결제가 되지 않아요.';return;}
