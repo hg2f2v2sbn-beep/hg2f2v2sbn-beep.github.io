@@ -104,6 +104,8 @@ var CSS=[
 '.y27Sam-now .y27SamBadge{background:#fde8e3;color:#b23a26}.y27Sam-next .y27SamBadge{background:#fff3d6;color:#8a5a00}',
 '.y27SamWhy{font-size:12.5px;line-height:1.6;color:#5b5550;background:#faf6ee;border-radius:10px;padding:8px 10px;margin-bottom:8px}.y27SamWhy b{color:#2b2f63}',
 'body.y27Active .guiinDemoBadge{display:none!important}',
+'.y27Sum p{margin:0 0 10px!important;font-size:14px!important;line-height:1.8!important}.y27Sum p.lead{font-size:15.5px!important;font-weight:800;color:#2b2f63}',
+'.y27Facts{display:flex;flex-direction:column;gap:5px;background:#f6f3fb;border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:12.5px;line-height:1.5;color:#4a4560}.y27Facts .t{font-weight:900;color:#6b4fc4;font-size:12px}.y27Facts b{color:#2b2f63}',
 '.y27Plan{margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#3d3833}',
 '.y27Up{background:linear-gradient(120deg,#1e2147,#2b2f63);color:#fff;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.5;display:flex;align-items:center;gap:8px;cursor:pointer}',
 '.y27Up b{color:#f6dfa2}.y27Up span{flex:none;background:#f1c04d;color:#3b2a00;border-radius:10px;padding:7px 9px;font-weight:900;font-size:12px}',
@@ -117,7 +119,8 @@ var CSS=[
 function injectCSS(){if(doc.getElementById('y27Css'))return;var s=doc.createElement('style');s.id='y27Css';s.textContent=CSS;doc.head.appendChild(s);}
 
 /* ---------- 예시 리포트 (demo.html 전용 · 1995.5.20 낮 12시 · 신해일주 · y27v2 형식) ---------- */
-var DEMO={summary:'2027년은 한마디로 "책임이 커지는 대신 사람 덕을 보는 해"예요. 2027년 정미년의 정화는 신금 일간에게 편관이라, 해야 할 일이 늘고 평가받는 자리에 자주 서게 돼요. 회사라면 맡는 일이 커지고, 혼자 일한다면 마감과 약속이 빡빡해져요. 대신 일지 해수와 2027년의 미토가 손잡는 흐름이 있어서, 혼자 버티기보다 사람을 통하면 돈과 기회가 훨씬 빨리 들어와요. 가장 크게 열리는 때는 봄이에요. 2월과 3월엔 돈과 인연이 함께 들어오고, 6월엔 일에서 인정받을 기회가 와요. 반대로 5월은 일지와 부딪히는 달이라 이사·이직·큰 계약 같은 결정을 서두르면 손해 보기 쉽고, 8월은 사람 때문에 돈이 새기 쉬워요. 올해는 "봄에 움직이고, 5월과 8월엔 지키는 해"로 쓰면 가장 남는 게 많아요.',
+var DEMO={summary:'2027년은 한마디로 "어깨는 무거워지지만, 사람 덕에 버티고 올라서는 해"예요. 해야 할 일과 기대가 한꺼번에 늘어나는데, 그걸 혼자가 아니라 사람과 함께 풀어 갈 때 올해의 운이 제대로 열려요.\n\n명식으로 보면 이유가 분명해요. 2027년의 천간 정화(丁)는 신금 일간에게 편관이에요. 편관은 나를 단련시키는 압박과 책임이라, 회사에선 맡는 일이 커지고 평가받는 자리에 자주 서게 되고, 혼자 일한다면 마감과 약속이 빡빡해져요. 지지 미토(未)는 편인으로 생각과 공부가 깊어지는 기운이고, 무엇보다 일지 해수와 미토가 반합을 이뤄요. 내 생활의 중심 자리와 올해 기운이 손을 잡는다는 뜻이라, 혼자 버티기보다 사람을 통하면 돈과 기회가 훨씬 빨리 들어와요. 여기에 태어난 해가 돼지띠라서 2027년은 삼재의 마지막 해, 날삼재예요.\n\n상반기는 움직이는 때예요. 2월(임인월)엔 재물과 인연이 함께 열리고 천을귀인 글자까지 들어와, 올해 첫 기회가 사람을 통해 와요. 3월엔 재주가 돈으로 바뀌고, 6월(병오월)엔 일에서 인정받을 기회가 가장 커요. 다만 5월(을사월)은 일지와 정면으로 부딪히는 충이 들어와 이사·이직·큰 계약을 서두르면 손해 보기 쉬워요. 하반기는 지키고 다지는 때예요. 7월엔 공부와 계약이 잘 풀리지만, 8월(무신월)과 10월엔 겁재가 들어와 사람 때문에 돈이 새기 쉬우니 지갑을 단단히 닫아 두세요.\n\n올해는 "왜 나만 이렇게 바쁘지", "도와 달라고 하면 약해 보일까" 하는 마음이 자주 들 수 있어요. 책임감이 강한 신금 일간이라 더 그래요. 그런데 올해 운의 열쇠가 바로 거기에 있어요. 혼자 다 해내려는 마음을 조금 내려놓고, 2월과 6월에 손 내미는 사람을 꼭 붙잡으세요. 삼재가 빠져나가는 해인 만큼, 올해 정리해 둔 것들이 2028년의 가벼운 출발이 돼요.',
+yearFacts:{stem:'정',stemTg:'편관',branch:'미',branchTg:'편인',rel:['반합'],guiin:false,dayStem:'신',dayBranch:'해'},
 areas:{money:'2027년 돈은 "혼자 벌기보다 연결해서 버는 해"예요. 2월(임인월)과 3월(계묘월)에 재성이 들어와 소개·제안·부업처럼 사람을 통한 수입이 열려요. 이때 들어온 제안은 바로 거절하지 말고 조건을 비교해 보세요. 반대로 8월(무신월)과 10월(경술월)엔 겁재가 들어와 모임·경조사·빌려준 돈으로 지출이 커지기 쉬워요. 올해 돈 관리 원칙은 하나예요. 봄에 들어온 돈의 일부를 따로 떼어 두고, 가을엔 그 통장을 건드리지 않는 것이에요.',
 love:'연애운은 상반기가 확실히 좋아요. 솔로라면 2월과 3월에 소개나 모임에서 말이 잘 통하는 사람을 만나기 쉽고, 12월엔 도화가 들어와 연말 모임에서 새로운 인연이 생기기 쉬워요. 연애 중이라면 6월과 7월에 관계가 한 단계 깊어지는 이야기가 나오기 좋아요. 다만 4월은 서운함이 쌓이기 쉽고 5월은 말이 날카로워지기 쉬워서, 이 두 달엔 결론을 내는 대화보다 마음을 듣는 대화가 필요해요. 재회를 고민한다면 성급히 연락하기보다 여름 이후에 차분히 시도하는 편이 나아요.',
 work:'일에서는 "올해 맡은 일이 내 평판이 되는 해"예요. 정미년의 편관 기운 때문에 책임과 평가가 늘지만, 그만큼 눈에 띌 기회도 많아요. 가장 좋은 때는 6월(병오월)이에요. 정관과 귀인 글자가 함께 들어와 승진·평가·좋은 자리 제안이 오기 쉬워요. 이직을 생각한다면 봄에 정보를 모으고 6월 전후로 움직이는 게 좋고, 5월엔 충동적으로 그만두지 마세요. 7월부터는 공부·자격증으로 실력을 쌓기 좋은 흐름이에요.',
@@ -141,7 +144,7 @@ months:[
 ['사람이 모이는 달','12월은 연말 모임 속에서 매력이 잘 드러나는 달이에요. 임자월의 자수가 일지 해에게 도화라 새로운 인연이 생기기 쉽고, 식상 기운이 함께 와서 하는 일에서도 재주가 빛나요. 예를 들어 연말 모임에서 처음 만난 사람과 대화가 길어지거나, 내 재능을 알아보는 사람이 생길 수 있어요. 즐거운 자리가 많은 만큼 말실수만 조심하면 한 해를 기분 좋게 마무리할 수 있어요.',[4,'재능으로 버는 돈이 들어오는 달이에요. 연말 단기 일거리나 판매가 잘 돼요. 다만 모임 비용도 같이 늘어나니 한도를 정하세요. 특히 연말 단기 일거리나 선물 판매처럼 재주를 쓰는 일은 제안이 오면 잡으세요.'],[4,'새로운 만남이 생기기 쉬운 달이에요. 솔로라면 연말 모임은 웬만하면 빠지지 마세요. 연애 중이라면 함께 한 해를 정리하는 시간을 가져 보세요. 특히 연말 모임에서 처음 만난 사람과의 대화가 길어진다면 연락처를 먼저 물어봐도 좋은 달이에요.'],[4,'연말 성과를 정리해 보여 주기 좋은 달이에요. 내년 목표를 윗사람과 미리 이야기해 두세요.'],[3,'무난해요. 내년 계약이나 갱신할 서류가 있다면 조건을 미리 비교해 두세요.'],'처음 만난 사람이 내년의 귀인이 될 수 있어요. 연락처를 주고받으세요.','술자리에서의 약속과 말실수를 조심하세요. 다음 날 기억나지 않는 약속은 하지 마세요.','고마운 사람에게 먼저 연락하면 내년의 귀인이 돼요.',['만남','매력','마무리'],['검정색 코트','따뜻한 차']]
 ]};
 function demoReading(){
-  return {kind:'y2027',demo:true,summary:DEMO.summary,areas:DEMO.areas,samjae:DEMO.samjae,best:DEMO.best,caution:DEMO.caution,plan:DEMO.plan,
+  return {kind:'y2027',demo:true,summary:DEMO.summary,yearFacts:DEMO.yearFacts,areas:DEMO.areas,samjae:DEMO.samjae,best:DEMO.best,caution:DEMO.caution,plan:DEMO.plan,
     months:DEMO.months.map(function(x,i){var M=MONTHS[i];return {month:M[0],pillar:M[1],range:M[2],title:x[0],body:x[1],
       money:{level:x[2][0],text:x[2][1]},love:{level:x[3][0],text:x[3][1]},work:{level:x[4][0],text:x[4][1]},doc:{level:x[5][0],text:x[5][1]},
       people:x[6],caution:x[7],advice:x[8],keywords:x[9],items:x[10]};})};
@@ -207,6 +210,14 @@ function productHTML(){
   '<button type="button" id="y27PayBtn" class="y27Btn" data-y27-buy="1">🔓 2027년 내 운세 열기 · 1,900원</button><p id="y27PayMsg" class="y27Msg"></p></div>'+
   '<div class="y27Note">🎁 평생사주(5,900원)를 이미 구매했다면 추가 결제 없이 바로 열려요<br>사주 결과는 참고 정보이며 미래를 확정하지 않아요</div></div>';
 }
+var TGM={비견:'내 힘·독립',겁재:'경쟁·지출',식신:'재능·여유',상관:'표현·변화',편재:'큰돈·기회',정재:'안정된 수입',편관:'책임·평가·압박',정관:'인정·자리',편인:'공부·생각',정인:'도움·문서'};
+function paras(t){return String(t||'').split(/\n{2,}|\n/).map(function(x){return x.trim();}).filter(Boolean).map(function(x,i){return '<p'+(i===0?' class="lead"':'')+'>'+esc(x)+'</p>';}).join('');}
+function factsHTML(f){if(!f)return '';var c=[];
+  if(f.stemTg)c.push('2027 천간 <b>정화</b> = 내게 <b>'+esc(f.stemTg)+'</b>'+(TGM[f.stemTg]?' ('+TGM[f.stemTg]+')':''));
+  if(f.branchTg)c.push('2027 지지 <b>미토</b> = 내게 <b>'+esc(f.branchTg)+'</b>'+(TGM[f.branchTg]?' ('+TGM[f.branchTg]+')':''));
+  if(f.dayBranch)c.push('내 일지 <b>'+esc(f.dayBranch)+'</b> ↔ 미: '+((f.rel&&f.rel.length)?'<b>'+esc(f.rel.join('·'))+'</b>':'특별한 합충 없음'));
+  c.push(f.guiin?'2027년 미토는 내 <b>천을귀인</b> 글자':'2027년 미토는 천을귀인 글자 아님');
+  return '<div class="y27Facts"><span class="t">내 명식 근거 (일간 '+esc(f.dayStem||'')+')</span>'+c.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div>';}
 function reportHTML(rd,c,sel){
   var ms=rd.months||[],cur=ms.filter(function(m){return m.month===sel;})[0]||ms[0]||{};
   var b=rd.best||{},nm=nameOf(c),A=rd.areas||{};
@@ -218,7 +229,7 @@ function reportHTML(rd,c,sel){
   var hasDoc=!!(b.doc&&b.doc.month);
   return '<div class="y27Top"><div class="y27Img"></div><small>'+(nm?esc(nm)+'님을 위한 맞춤 리포트':'내 사주 맞춤 리포트')+'</small><h2>2027년 월별 운세</h2><small>정미년(丁未年)</small></div><div class="y27W">'+
   (rd.demo?'<div class="y27Demo">예시 리포트예요 (1995년 5월 20일 낮 12시생 · 신해일주). 실제로는 결제한 사람의 명식으로 새로 만들어져요.</div>':'')+
-  '<div class="y27Card"><h4>📜 2027년 총운</h4><p>'+esc(rd.summary)+'</p>'+
+  '<div class="y27Card y27Sum"><h4>📜 2027년 총운</h4>'+factsHTML(rd.yearFacts)+paras(rd.summary)+
   '<div class="y27B3'+(hasDoc?' y27B4':'')+'">'+cell('💰','재물',b.money)+cell('💗','인연',b.love)+cell('🚩','일·도전',b.work)+(hasDoc?cell('📄','문서·계약',b.doc):'')+'</div>'+
   (ct?'<div class="y27Ct">⚠️ 조심할 달<br>'+ct+'</div>':'')+'</div>'+
   (rd.samjae?'<div class="y27Card y27Sam y27Sam-'+esc(rd.samjae.status)+'"><h4>🌀 2027년 삼재 확인</h4><div class="y27SamTop"><span class="y27SamBadge">'+esc(rd.samjae.label)+'</span></div><div class="y27SamWhy">명식 근거 · 태어난 해 글자 <b>'+esc(rd.samjae.branch)+'</b>('+esc(rd.samjae.tti)+') → '+esc(rd.samjae.group)+'의 삼재는 <b>'+esc(rd.samjae.period)+'</b><br>'+esc(rd.samjae.note)+'</div>'+(rd.samjae.text?'<p>'+esc(rd.samjae.text)+'</p>':'')+'</div>':'')+
