@@ -362,6 +362,9 @@ var OVER={비겁:'내 기준이 강점이지만 너무 쓰면 혼자 다 짊어�
 var LOWNEED={비겁:'내 편이 되어 줄 동료와 자기 확신',식상:'생각을 밖으로 꺼내는 표현 연습',재성:'돈과 시간을 숫자로 관리하는 습관',관성:'스스로 정한 규칙과 마감',인성:'배우고 쉬면서 정리하는 시간'};
 var LOVE={비겁:'친구처럼 대등한 연애가 편하고, 간섭받으면 거리를 둬',식상:'표현하고 챙겨 주는 연애인데, 반응이 없으면 금방 서운해져',재성:'생활을 같이 꾸리는 현실적인 연애가 편하고, 책임감 있는 상대에게 끌려',관성:'약속과 신뢰가 중요한 연애라, 한번 실망하면 회복이 느려',인성:'이해받고 기대고 싶은 연애라, 마음을 알아주는 사람에게 깊이 빠져'};
 var THINK={비겁:'내 확신이 설 때까지 스스로 따져 보고 결정해',식상:'말하거나 써 보면서 생각을 정리하고, 직감이 먼저 와',재성:'비용·시간·결과를 계산해서 되는 쪽을 골라',관성:'기준과 규칙, 남의 평가에 비춰 맞는지를 먼저 봐',인성:'충분히 이해하고 자료를 모은 뒤에야 판단해'};
+/* 12/1: 첫 화면 '나는 이런 사람' — 어려운 용어 없이 바로 알아듣게 */
+var STEMSELF={갑:'한번 정한 방향으로 곧게 뻗어 가는 사람이야. 남이 뭐라 해도 자기 길부터 세우고, 시작한 일은 끝까지 키워.',을:'부드럽게 휘어도 꺾이지 않는 사람이야. 사람 사이를 잘 읽고, 틈을 찾아 결국 내 자리를 만들어.',병:'있는 것만으로 분위기가 환해지는 사람이야. 숨기기보다 드러내는 쪽이고, 사람을 자연스럽게 끌어당겨.',정:'한 사람, 한 가지를 끝까지 따뜻하게 비추는 사람이야. 겉은 조용해 보여도 속의 불씨는 오래 가.',무:'쉽게 흔들리지 않는 든든한 사람이야. 말보다 버티는 모습으로 믿음을 주고, 주변이 기대는 기둥이 돼.',기:'사람과 일을 키워 내는 사람이야. 꼼꼼하게 챙기고 실속을 놓치지 않아서 곁에 두면 일이 정리돼.',경:'옳고 그름이 분명하고 결단이 빠른 사람이야. 한번 마음먹으면 돌아가지 않고 정면으로 밀고 가.',신:'스스로 빛나고 싶은 섬세한 사람이야. 디테일과 완성도에 예민하고, 자존심이 강한 만큼 기준도 높아.',임:'생각의 폭이 넓고 큰 그림을 보는 사람이야. 틀에 갇히면 답답해하고, 자유롭게 흘러갈 때 힘이 나.',계:'조용히 스며들어 사람 마음을 읽는 사람이야. 겉은 잔잔해도 생각과 감수성이 누구보다 깊어.'};
+var TIERSELF={강:'웬만한 일엔 꺾이지 않고 스스로 밀고 나가는 힘이 커.',중:'상황에 맞춰 혼자서도, 함께해도 잘 움직이는 균형형이야.',약:'혼자 다 떠안을 때보다 믿어 주는 사람이 곁에 있을 때 진짜 실력이 나와.'};
 var STEMIMG={갑:'곧게 뻗는 큰 나무',을:'덩굴처럼 유연한 풀',병:'세상을 비추는 태양',정:'한 곳을 밝히는 촛불',무:'넓고 단단한 산',기:'곡식을 키우는 밭',경:'단단한 바위와 쇠',신:'잘 다듬은 보석',임:'큰 강과 바다',계:'스며드는 비와 이슬'};
 var STEMWORK={갑:'방향을 정하고 앞에 서는 방식',을:'사람 사이를 잇고 조율하는 방식',병:'드러내고 알리는 방식',정:'세심하게 다듬는 방식',무:'버티고 지키는 방식',기:'키우고 관리하는 방식',경:'결단하고 정리하는 방식',신:'정밀하게 완성하는 방식',임:'넓게 판을 읽는 방식',계:'조용히 스며들어 바꾸는 방식'};
 function bat(w){w=String(w||'');var ch=w.charCodeAt(w.length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28!==0}
@@ -517,6 +520,7 @@ var CSS='#resultView .expertSection p,#resultView .guiinIntegratedStars p{font-s
 '#resultView.gR1Sec .expertSection p{font-size:16px!important;line-height:1.8!important;margin:0 0 12px!important;color:#2a312b;word-break:keep-all}'+
 '#resultView.gR1Sec .expertSection p strong{font-weight:700}'+
 '.gR1Note{font-size:15px!important;background:#fff8e6;border-radius:10px;padding:10px 12px}'+
+'.gR1Glance .gR1Who{font-size:17px;line-height:1.75;color:#24302a;font-weight:600;margin:6px 0 14px;word-break:keep-all}.gR1Me{display:grid;gap:8px;margin:0 0 10px}.gR1Me>div{display:flex;gap:10px;align-items:flex-start;background:#f7f5ef;border-radius:14px;padding:12px 14px}.gR1Me i{font-style:normal;font-size:20px;line-height:1.4}.gR1Me p{margin:0;font-size:15.5px;line-height:1.65;color:#2a312b;word-break:keep-all}.gR1Me b{display:block;font-size:13px;color:#0b6b4f;margin-bottom:2px}.gR1Basis{font-size:12px;color:#8a8070;margin:4px 0 10px}'+
 '.gR1More{background:#f7f5ef;border-radius:16px;padding:14px 16px;margin:6px 0 12px}.gR1More button{width:100%;min-height:48px;border:1px solid #d8cfba;background:#fff;border-radius:12px;font-size:15px;font-weight:800;color:#3c4a3f}'+
 '#resultView.gR1:not(.gR1Open)>.r28People,#resultView.gR1:not(.gR1Open)>.r23Evidence,#resultView.gR1:not(.gR1Open)>.guiinVisualHero,#resultView.gR1:not(.gR1Open)>.gdv,#resultView.gR1:not(.gR1Open)>.easyIntro,#resultView.gR1:not(.gR1Open)>.guiinReadingTOC{display:none!important}'+
 '#gR1Now{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;max-width:calc(100% - 24px);display:none;align-items:center;gap:8px;background:rgba(255,255,255,.96);border:1px solid #e3dccb;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:800;color:#24302a;box-shadow:0 4px 14px rgba(0,0,0,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gR1Now.on{display:flex}#gR1Now em{font-style:normal;color:#8a8270;font-weight:700}'+
@@ -546,8 +550,11 @@ function enhanceResult(){
   var old=v.querySelector('.gR1Glance');if(old)old.remove();
   if(tab==='summary'){
   var g=document.createElement('section');g.className='gR1Glance';g.setAttribute('aria-label','한눈에 보기');
-  g.innerHTML='<p class="gR1Eyebrow">한눈에 보기 · 원국 근거 순서: 월령 → 원국 → 신살</p><h2>'+esc(m.key.self)+'</h2>'+
-   '<div class="gR1Lay">'+m.layers.map(function(l){return '<div><b>'+esc(l.k)+'</b><span>'+esc(l.t)+'</span></div>'}).join('')+'</div>'+
+  var who=J(m.name,'는','은')+' '+J(STEMIMG[m.stem],'를','을')+' 닮았어. '+(STEMSELF[m.stem]||'')+' '+(TIERSELF[m.tier]||'');
+  var items=[['👍','나의 무기',J(POWER[m.top],'가','이')+' 제일 큰 무기야.'],['👀','남들이 보는 나',J(FACE[m.face],'로','으로')+' 보이고, 사람들 사이에선 '+J(ROLE[m.top],'로','으로')+' 기억돼.'],['💭','진짜 속마음',J(NEED[m.dayG],'가','이')+' 채워져야 마음이 놓여.'],['😮‍💨','힘들 때 나오는 모습',PRESS[m.top][m.tier]+'.'],['⚠️','조심할 버릇',OVER[m.top]+'.'+(m.lowG?' 그래서 '+J(LOWNEED[m.lowG],'를','을')+' 따로 챙겨야 균형이 맞아.':'')]];
+  g.innerHTML='<p class="gR1Eyebrow">한눈에 보는 나</p><h2>'+esc(m.name)+', 넌 이런 사람이야</h2><p class="gR1Who">'+esc(who)+'</p>'+
+   '<div class="gR1Me">'+items.map(function(x){return '<div><i>'+x[0]+'</i><p><b>'+esc(x[1])+'</b>'+esc(x[2])+'</p></div>'}).join('')+'</div>'+
+   '<p class="gR1Basis">근거 · '+esc(m.stem+m.el+' 일간')+' · '+esc(tierText(m))+' · 가장 큰 힘 '+esc(m.top+' '+m.pct[m.top]+'%')+(m.lowG?' · 부족 '+esc(m.lowG):'')+'</p>'+
    '<details class="gR1Ev gR1Per"><summary>성격을 11가지로 나눠 보기 (근거 포함)</summary><ol>'+m.persona.map(function(x){return '<li><b>'+esc(x.k)+'</b> '+esc(x.t)+'<small>'+esc(x.ev.join(' · '))+'</small></li>'}).join('')+'</ol></details>'+(m.conflicts.length?'<details class="gR1Ev gR1Per"><summary>서로 다른 신호 '+m.conflicts.length+'개 — 어떤 조건에서 어떻게 나오는지</summary><ul class="gR1Cf">'+m.conflicts.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>':'')+'<p class="gR1Lbl">풀이 목차 — 누르면 바로 가</p><ul class="gR1Map">'+[].map.call(secs,function(s,i){var id=s.dataset.humanSection;return '<li><a href="#'+s.id+'" data-gr1-go="'+s.id+'"><i>'+(ICON[id]||'•')+'</i><b>'+(i+1)+'. '+(AREA[id]||'')+'</b></a></li>'}).join('')+'</ul>';
   v.insertBefore(g,v.firstChild);
   g.addEventListener('click',function(e){var a=e.target.closest('[data-gr1-go]');if(!a)return;e.preventDefault();var t=document.getElementById(a.dataset.gr1Go);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});

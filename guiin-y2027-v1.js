@@ -570,7 +570,6 @@ function accHTML(c){
   var unk=!!(c.input&&c.input.hourUnknown);
   return '<div class="gxAccT">🔍 지난 해, 이랬을 거야</div><p class="gxAccS">내 사주팔자에 그해 기운을 대 보고 계산했어. 맞는지 확인해 봐.</p>'+
    pick.map(function(r){return '<div class="gxAccR"><b>'+r.y+' '+esc(r.g)+'년</b><span>'+esc(r.tx)+'</span></div>';}).join('')+
-   '<div class="gxAccV" data-gx-fb="past"><span>맞아?</span><button type="button" data-v="yes">👍 맞아</button><button type="button" data-v="no">🤔 아니야</button></div>'+
    '<div class="gxAccT" style="margin-top:14px">🧬 같은 일주라도 너는 이래</div><p class="gxAccP">'+esc(sameIljuHTML(c))+'</p>'+
    (unk?'<button type="button" class="gxAccTime" data-gx-time="1">⏰ 태어난 시간을 넣으면 시주까지 더해져 더 정확해져 ›</button>':'')+
    calcHTML(c)+'<p class="gxAccS" style="margin-top:10px">지난 5년 전체 흐름과 앞으로 10년은 평생사주에서 이어서 풀어 줘.</p>';
@@ -611,7 +610,7 @@ function ensureReviews(){
 }
 var tick=0;
 function shortPh(){var i=doc.getElementById('gjqBirth');if(i&&!IS_DEMO&&/8자리/.test(i.placeholder||''))i.placeholder='생년월일 예) 19980315';}
-function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();ensureAcc();ensureTraitFb();ensureReviews();}catch(e){console.warn('Y27_SWEEP',e);}}
+function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();ensureAcc();ensureReviews();doc.querySelectorAll('.gxTf').forEach(function(x){x.remove();});}catch(e){console.warn('Y27_SWEEP',e);}}
 function schedule(){if(tick)return;tick=setTimeout(sweep,120);}
 
 doc.addEventListener('click',function(e){
