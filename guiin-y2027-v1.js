@@ -132,6 +132,8 @@ var CSS=[
 '.y27Wait .sp{width:34px;height:34px;border:3px solid #e8dcc0;border-top-color:#1e2147;border-radius:50%;margin:0 auto 12px;animation:y27spin 1s linear infinite}',
 '@keyframes y27spin{to{transform:rotate(360deg)}}',
 '.y27Free{display:block;margin:10px 0;padding:12px 14px;border-radius:16px;background:linear-gradient(120deg,#1e2147,#30346b);border:1.5px solid #c9a35a;color:#fff;cursor:pointer}',
+'.y27Free ul,.y27Tz ul{list-style:none;margin:8px 0 0;padding:0}.y27Free li,.y27Tz li{display:flex;gap:7px;align-items:flex-start;font-size:13px;line-height:1.5;margin:4px 0}.y27Free li i,.y27Tz li i{font-style:normal;flex:0 0 auto}.y27Free li{color:#ecebfa}.y27Free li b{color:#f6dfa2}.y27Free li.lk,.y27Tz li.lk{opacity:.75}',
+'.y27Tz{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#fff;border:1.5px solid #c9a35a}.y27TzH{font-weight:900;font-size:14px;color:#1e2147}.y27Tz li{color:#333}.y27Tz li b{color:#1e2147}.y27TzN{font-size:11.5px;color:#888;margin-top:6px}',
 '.y27Free b{color:#f6dfa2;font-size:15px}.y27Free span{display:block;font-size:12px;color:#e4e0f6;margin-top:3px}.y27Free em{display:inline-block;margin-top:8px;font-style:normal;font-weight:900;font-size:13px;background:#f1c04d;color:#3b2a00;border-radius:10px;padding:6px 10px}'
 ].join('\n');
 function injectCSS(){if(doc.getElementById('y27Css'))return;var s=doc.createElement('style');s.id='y27Css';s.textContent=CSS;doc.head.appendChild(s);}
@@ -215,9 +217,24 @@ async function load(key){
 
 /* ---------- 그리기 ---------- */
 function stars(n){n=Math.max(1,Math.min(5,Number(n)||3));return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);}
-function productHTML(){
+function teaser(c){
+  var P=c&&c.pillars;if(!P||!P.day||!P.day.stem)return null;
+  var ds=P.day.stem,db=P.day.branch||'',t1=tenGod(ds,'정'),sj=samjaeC(P.year&&P.year.branch);
+  var gm=MONTHS.filter(function(m){return (GUIIN[ds]||'').indexOf(m[1].charAt(1))>=0;}).map(function(m){return m[0]+'월';});
+  var nm=String((c.input&&c.input.name)||'').trim().slice(0,10);
+  return {who:(nm?nm+'님 · ':'')+ds+db+'일주',tg:t1,tgl:TGL[t1]||'',sj:sj,gm:gm};
+}
+function teaserRows(f){
+  return '<li><i>☯️</i><span>2027년 정(丁)은 나에게 <b>'+esc(f.tg)+'</b> → <b>'+esc(f.tgl)+' 해</b></span></li>'+
+   (f.sj?'<li><i>🌀</i><span>삼재: <b>'+esc(f.sj.label)+'</b></span></li>':'')+
+   (f.gm.length?'<li><i>🍀</i><span>귀인 글자가 들어오는 달: <b>'+esc(f.gm.join('·'))+'</b></span></li>':'')+
+   '<li class="lk"><i>🔒</i><span>좋은 달 TOP 3 · 조심할 달 · 1~12월 재물·연애·문서운</span></li>';
+}
+function teaserHTML(c){var f=teaser(c);if(!f)return '';
+  return '<div class="y27Tz"><div class="y27TzH">무료 미리보기 · '+esc(f.who)+'</div><ul>'+teaserRows(f)+'</ul><div class="y27TzN">위 내용은 내 사주팔자로 바로 계산한 결과예요. 나머지는 결제 후 열려요.</div></div>';}
+function productHTML(c){
   var lk=MONTHS.slice(0,4).map(function(m){return '<div>'+m[0]+'월 🔒<small>'+m[1]+'월</small></div>';}).join('');
-  return '<div class="y27Hero" role="img" aria-label="2027년 정미년 운세"></div><div class="y27W">'+
+  return '<div class="y27Hero" role="img" aria-label="2027년 정미년 운세"></div><div class="y27W">'+(c?teaserHTML(c):'')+
   '<div class="y27St">2027년 운세, 이런 내용을 받아요</div>'+
   '<div class="y27G6"><div><i>📜</i>2027년<br>총운</div><div><i>🏆</i>좋은 달 TOP 3<br><span style="font-weight:600;color:#888">재물·인연·일</span></div><div><i>⚠️</i>조심할 달<br>과 이유</div><div><i>📅</i>1월~12월<br>월별 운세</div><div><i>📄</i>문서·계약운<br>(시험·이사·계약)</div><div><i>🛑</i>달마다<br>꼭 조심할 것</div><div><i>🌀</i>삼재 확인<br>(들·눌·날삼재)</div><div><i>🍀</i>행운 키워드<br>·실천 조언</div></div>'+
   '<div class="y27St">무료 결과와 무엇이 다를까요?</div>'+
@@ -309,7 +326,7 @@ function hardMonths(d,db,ys){var BRS=['인','묘','진','사','오','미','신',
     if(sc>=2.5)out.push({m:MON[i],sc:sc});}
   return out.sort(function(a,b){return b.sc-a.sc;}).slice(0,2).sort(function(a,b){return (a.m===1?13:a.m)-(b.m===1?13:b.m);}).map(function(x){return x.m+'월';});}
 var PASTM={충:'이사·이직·관계 정리 같은 큰 변동이 있었을 거예요',육합:'새 인연이나 협력, 계약이 묶였을 거예요',반합:'사람을 통해 기회가 들어왔을 거예요',형:'말이나 서류, 규칙 때문에 부딪히는 일이 있었을 거예요',원진:'가까운 사람에게 서운한 일이 쌓여 마음고생을 했을 거예요',파:'세워 둔 계획이 어긋나거나 미뤄졌을 거예요',해:'믿던 일이 조금씩 틀어져 속상했을 거예요','같은 글자':'비슷한 일이 반복되며 내 고집이 세졌을 거예요'};
-var PASTT={비견:'내 힘으로 버텨야 했던 해예요',겁재:'경쟁과 지출이 많아 돈이 잘 안 모였을 해예요',식신:'재능을 쓸 일이 많았던 해예요',상관:'말과 표현이 많아지고 틀을 깨고 싶었던 해예요',편재:'큰돈이 들고 나며 바빴을 해예요',정재:'수입이 안정되고 실속을 챙긴 해예요',편관:'책임과 압박이 커서 많이 지쳤을 해예요',정관:'평가받고 자리가 바뀌는 일이 있었을 해예요',편인:'생각이 많고 혼자 고민한 시간이 길었을 해예요',정인:'도움을 받거나 공부·문서 일이 많았을 해예요'};
+var PASTT={비견:'내 힘으로 버텨야 했던 해예요',겁재:'경쟁과 지출이 많아 돈이 잘 안 모였던 해예요',식신:'재능을 쓸 일이 많았던 해예요',상관:'말과 표현이 많아지고 틀을 깨고 싶었던 해예요',편재:'큰돈이 들고 나며 바빴던 해예요',정재:'수입이 안정되고 실속을 챙긴 해예요',편관:'책임과 압박이 커서 많이 지쳤던 해예요',정관:'평가받고 자리가 바뀌는 일이 있었던 해예요',편인:'생각이 많고 혼자 고민한 시간이 길었던 해예요',정인:'도움을 받거나 공부·문서 일이 많았던 해예요'};
 function pastRows(P,years){var d=P.day&&P.day.stem,db=P.day&&P.day.branch;if(!d)return [];var mb=P.month&&P.month.branch,yb=P.year&&P.year.branch;
   var prev='';
   return years.map(function(y){var g=ganjiOf(y),st=g.charAt(0),br=g.charAt(1),t1=tenGod(d,st),t2=tenGod(d,MAINQ[br]),rel=[];
@@ -408,7 +425,7 @@ function paint(){
   if(!st.status){load(key);st=ST[key]||{};}
   if(st.status==='done'&&st.reading){body.innerHTML=reportHTML(st.reading,c,SEL[key]||1);T('y27_report_show');return;}
   if(st.status==='locked'||st.status==='error'||st.status==='nochart'){
-    body.innerHTML=productHTML()+(st.error?'<p class="y27Note" style="color:#c0392b">'+esc(st.error)+'</p>':'');
+    body.innerHTML=productHTML(c)+(st.error?'<p class="y27Note" style="color:#c0392b">'+esc(st.error)+'</p>':'');
     T('y27_page');try{root.setPaymentReadinessUI&&root.setPaymentReadinessUI();}catch(_){}
     return;
   }
@@ -451,8 +468,10 @@ function ensureFreeCard(){
   if(!h){for(var i=0;i<cards.length;i++)cards[i].remove();return;}
   var d=cards[0];
   for(var k=1;k<cards.length;k++)cards[k].remove();
-  if(!d){d=doc.createElement('div');d.className='y27Free';d.setAttribute('data-y27-open','result');d.setAttribute('role','button');
-    d.innerHTML='<b>2027년, 몇 월에 움직일까?</b><span>내 명식으로 1~12월 재물·인연·일 흐름과 좋은 달 TOP 3를 풀어 드려요.</span><em>2027년 내 운세 · 1,900원 ›</em>';T('y27_free_card');}
+  if(!d){d=doc.createElement('div');d.className='y27Free';d.setAttribute('data-y27-open','result');d.setAttribute('role','button');T('y27_free_card');}
+  var c=getChart(),f=teaser(c),fk=f?personKey(c):'none';
+  if(d.getAttribute('data-k')!==fk){d.setAttribute('data-k',fk);
+    d.innerHTML=f?'<b>'+esc(f.who)+'의 2027년</b><ul>'+teaserRows(f)+'</ul><em>내 2027년 열두 달 열기 · 1,900원 ›</em>':'<b>2027년, 몇 월에 움직일까?</b><span>내 명식으로 1~12월 재물·인연·일 흐름과 좋은 달 TOP 3를 풀어 드려요.</span><em>2027년 내 운세 · 1,900원 ›</em>';}
   if(h.nextElementSibling!==d)h.parentNode.insertBefore(d,h.nextSibling);
 }
 var tick=0;
