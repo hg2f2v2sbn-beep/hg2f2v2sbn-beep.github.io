@@ -7691,21 +7691,25 @@ const GUIIN_AI_EXAMPLES={
     ['오래 맞는 이상형','처음 끌리는 사람과 오래 편하게 맞는 사람의 차이를 내 사주 기준으로 알려줘.'],
     ['권태·거리두기','관계가 익숙해졌을 때 내가 권태나 거리두기를 어떻게 느끼기 쉬운지 설명해줘.'],
     ['싸운 뒤 회복','연인과 싸웠을 때 내가 어떤 식으로 반응하고 어떻게 풀어야 회복이 빠른지 알려줘.'],
-    ['올해 연애 흐름','올해 연애와 인간관계 흐름에서 기회와 조심할 점을 시기 근거가 있는 범위에서 알려줘.']
+    ['올해 연애 흐름','올해 연애와 인간관계 흐름에서 기회와 조심할 점을 시기 근거가 있는 범위에서 알려줘.'],
+    ['내 연애운 언제?','앞으로 3년 안에 연애운이 가장 강하게 들어오는 해와 달을 계산된 범위에서 알려줘.'],
+    ['그 사람과 나','지금 마음에 둔(또는 만나는) 사람과 잘 될 수 있을지, 내 사주로 볼 때 오래 가는 관계의 조건을 알려줘.']
   ],
   timing:[
     ['지금 내 운 흐름','현재 대운이 내 성격, 일, 돈, 관계에 어떤 배경으로 작용하는지 쉽게 설명해줘.'],
     ['올해 전체 흐름','올해 전체 흐름을 일, 돈, 관계로 나눠서 현재 대운과 함께 설명해줘.'],
     ['앞으로 3년','앞으로 3년에서 준비하기 좋은 시기와 조심해서 움직일 시기를 계산된 범위에서 알려줘.'],
     ['귀인·도움 시기','도움, 소개, 협업을 적극적으로 활용해볼 만한 시기를 계산된 범위에서 알려줘.'],
-    ['조심할 시기','앞으로 말실수, 관계 충돌, 과로처럼 조심해서 관리할 시기를 계산된 범위에서 알려줘.']
+    ['조심할 시기','앞으로 말실수, 관계 충돌, 과로처럼 조심해서 관리할 시기를 계산된 범위에서 알려줘.'],
+    ['돈 들어오는 시기','앞으로 3년 안에 돈이 가장 잘 붙는 시기와 돈이 새기 쉬운 시기를 계산된 범위에서 알려줘.'],
+    ['언제 풀릴까','요즘 일이 잘 안 풀리는 이유와 이 흐름이 언제쯤 풀리는지 내 운 흐름으로 알려줘.']
   ]
 };
 const GUIIN_AI_POPULAR=[
-  GUIIN_AI_EXAMPLES.personality[0],GUIIN_AI_EXAMPLES.personality[1],
-  GUIIN_AI_EXAMPLES.career[0],GUIIN_AI_EXAMPLES.career[1],
-  GUIIN_AI_EXAMPLES.relationship[0],GUIIN_AI_EXAMPLES.relationship[1],
-  GUIIN_AI_EXAMPLES.timing[0],GUIIN_AI_EXAMPLES.timing[1]
+  GUIIN_AI_EXAMPLES.relationship[5],GUIIN_AI_EXAMPLES.timing[5],
+  GUIIN_AI_EXAMPLES.relationship[6],GUIIN_AI_EXAMPLES.timing[6],
+  GUIIN_AI_EXAMPLES.personality[0],GUIIN_AI_EXAMPLES.career[2],
+  GUIIN_AI_EXAMPLES.relationship[0],GUIIN_AI_EXAMPLES.timing[1]
 ];
 let guiinExampleCategory='popular',guiinExampleExpanded=false,guiinAIContextWarmPromise=null,guiinResumedConversationContext=null;
 let guiinConsultRows=[],guiinConsultSearchText='',guiinConsultFavOnly=false;
@@ -14356,7 +14360,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
 <link rel="stylesheet" href="guiin-conv-v2.css?v=20261129-tr">
 <script src="guiin-conv-v2.js?v=20261129-tr" defer></script>
-<script src="guiin-y2027-v1.js?v=20261201-m" defer></script>
+<script src="guiin-y2027-v1.js?v=20261201-n" defer></script>
 <script>
 /* 결과 화면 측정: 얼마나 내려 읽는지, 결제 버튼을 실제로 봤는지 (개인정보 없음) */
 (function(){
