@@ -108,7 +108,7 @@ function readingHTML(rd,kind){
     var head=paras.slice(0,SHOW),rest=paras.slice(SHOW);
     var restHTML=rest.length?'<div class="glfRest" hidden>'+rest.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div><button type="button" class="glfMoreBtn" data-glf-more="1">계속 읽기 ▾ ('+rest.length+'문단 더)</button>':'';
     return '<div class="glfSec" id="glf-'+k+'-'+i+'"><span class="glfLabel">'+esc(s.label||'')+'</span><h4><span class="glfNum">'+(i+1)+'/'+secs.length+'</span>'+esc(s.title||s.label||'')+'</h4>'+(s.evidence?'<div class="glfEv">근거 · '+esc(s.evidence)+'</div>':'')+head.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+restHTML+'</div>';
-  }).join('');
+  }).join('')+(typeof root.guiinReviewBoxHTML==='function'?root.guiinReviewBoxHTML(kind==='compat'?'PREMIUM_COMPAT':'LIFETIME_SAJU'):'');
 }
 /* v1.2: 결제 전 '내 사주에서 미리 찾은 것' — 실제 명식으로 계산한 숫자만 보여 주고 풀이는 잠금 */
 var PK_ST='갑을병정무기경신임계',PK_BR='자축인묘진사오미신유술해',PK_EL=['목','목','화','화','토','토','금','금','수','수'],PK_BEL=['수','토','목','목','토','화','화','토','금','금','토','수'],PK_MAIN=[9,5,0,1,4,2,3,5,6,7,4,8];

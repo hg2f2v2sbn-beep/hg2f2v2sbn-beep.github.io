@@ -493,6 +493,7 @@
       if(byId("minute"))byId("minute").value=input.hourUnknown?"":input.minute;
       if(byId("hourUnknown"))byId("hourUnknown").checked=!!input.hourUnknown;
       if(byId("leapMonth"))byId("leapMonth").checked=!!input.leapMonth;
+      try{if(typeof root.guiinCalcOptLoad==="function"&&input&&("trueSolarApply" in input||"dayBoundary" in input))root.guiinCalcOptLoad(input);}catch(_){}
     }
     try{
       if(typeof root.go==="function")root.go("saju");

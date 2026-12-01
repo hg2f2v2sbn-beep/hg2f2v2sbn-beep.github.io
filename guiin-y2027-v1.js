@@ -131,6 +131,13 @@ var CSS=[
 '.y27Br{margin:14px 0;padding:16px;border-radius:16px;background:linear-gradient(160deg,#fffaf0,#fff);border:1.5px solid #c9a35a}.y27BrT{font-weight:900;font-size:15px;color:#1e2147;margin-bottom:6px}.y27Br p{font-size:13.5px;line-height:1.7;color:#333;margin:0}.y27Br ul{margin:8px 0 10px;padding-left:18px;font-size:13px;line-height:1.7;color:#444}.y27Br small{display:block;text-align:center;font-size:11.5px;color:#888;margin-top:6px}',
 '.y27Tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px}.y27Tags span{font-size:11.5px;border-radius:999px;padding:3px 9px;background:#f3f1ec;color:#555}.y27Tags b{font-weight:800}.y27Tags .tg{background:#e9f5ec;color:#1f5a43}.y27Tags .tp{background:#fdeef3;color:#9b2c55}.y27Tags .tb{background:#eaf1fb;color:#244b7a}.y27Tags .tr{background:#fdecea;color:#a3322a}',
 '.y27Dir{margin-top:10px;font-size:12.5px;color:#5b4a1d;background:#fbf3df;border-radius:10px;padding:9px 11px;line-height:1.55}',
+'.gxAcc{margin:14px 0 4px;padding:14px;border-radius:16px;background:#fff;border:1.5px solid #cfe3d3}.gxAccT{font-weight:900;font-size:16px;color:#1f5a43}.gxAccS{font-size:12px;color:#7a7468;margin:3px 0 8px}.gxAccR{padding:9px 0;border-top:1px dashed #e4ddcc;font-size:14px;line-height:1.65;color:#333}.gxAccR b{display:block;color:#1e2147;font-size:13.5px}.gxAccP{font-size:14px;line-height:1.75;color:#333;margin:6px 0 0}',
+'.gxAccV{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#555}.gxAccV button{border:1px solid #cfe3d3;background:#f4faf5;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:#1f5a43}',
+'.gxCalc{margin-top:12px;border-top:1px dashed #e4ddcc;padding-top:8px}.gxCalc summary{cursor:pointer;font-size:13px;font-weight:800;color:#5b4a1d}.gxCalc ul{margin:6px 0 0;padding-left:16px;font-size:12.5px;line-height:1.7;color:#555}',
+'.gxTf{margin-top:6px}.gxTf button{padding:4px 10px;font-size:12px}.gxTf span{font-size:12px;color:#8a8070}',
+'.gxRev{margin:14px 0;padding:14px;border-radius:16px;background:#fffaf0;border:1.5px solid #e9d7ad;text-align:center}.gxRev b{font-size:15px;color:#3b2a00}.gxStars{margin:8px 0}.gxStars button{border:0;background:none;font-size:30px;color:#e0b84a;padding:0 3px}.gxRev textarea{width:100%;box-sizing:border-box;min-height:64px;border:1px solid #e4dccd;border-radius:10px;padding:8px;font-size:14px;font-family:inherit}.gxRevGo{margin-top:8px;width:100%;border:0;border-radius:12px;background:#1f5a43;color:#fff;font-weight:800;font-size:14px;padding:11px}.gxRev small{display:block;margin-top:6px;font-size:11px;color:#8a8070}.gxRevMsg{margin:6px 0 0;font-size:12.5px;color:#a3322a}',
+'.gxRevList{margin:12px 0;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #eadfc8}.gxRevH{font-weight:800;font-size:13.5px;color:#3b2a00;margin-bottom:6px}.gxRevI{font-size:13px;line-height:1.6;color:#444;padding:5px 0;border-top:1px dashed #eee}.gxRevI span{color:#e0b84a;letter-spacing:-1px}',
+'.gxAccTime{display:block;width:100%;margin-top:10px;border:1px dashed #c9a35a;background:#fbf3df;border-radius:12px;padding:10px;font-size:13px;font-weight:800;color:#6b4e12;text-align:left}.gxAccMore{display:block;width:100%;margin-top:8px;border:0;background:#1f5a43;color:#fff;border-radius:12px;padding:11px;font-size:13.5px;font-weight:800}',
 '.y27Mup{margin-top:10px;font-size:12.5px;color:#5b4a1d;background:#fbf3df;border-radius:10px;padding:9px 11px;cursor:pointer}.y27Mup b{color:#1e2147}',
 '.y27Bundle{display:block;margin:12px 0;padding:12px 14px;border-radius:14px;background:#fbf3df;border:1px dashed #c9a35a;cursor:pointer}.y27Bundle b{color:#1e2147}.y27Bundle span{display:block;font-size:12.5px;color:#555;margin-top:3px;line-height:1.5}.y27Bundle em{display:inline-block;margin-top:7px;font-style:normal;font-weight:900;font-size:12.5px;color:#7a5a12}',
 '.y27Up{background:linear-gradient(120deg,#1e2147,#2b2f63);color:#fff;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.5;display:flex;align-items:center;gap:8px;cursor:pointer}',
@@ -250,6 +257,7 @@ function productHTML(c){
   '<div class="y27St">월별 운세 미리보기</div><div class="y27Lk">'+lk+'</div>'+
   '<div class="y27Note">결제하면 내 사주 기준으로 12개월이 모두 열려요</div>'+
   '<a class="y27Sample" href="demo.html#y2027" data-y27-sample="1">📖 예시 리포트 먼저 보기 (무료) ›</a>'+
+  '<div class="gxRevList" data-rv-list="YEAR_2027"></div>'+
   '<div class="y27Buy"><span class="once">1회 결제 · 구독 없음</span><div class="nm">귀인사주 2027년 운세</div><div class="pr">1,900원</div>'+
   '<label><input id="y27PayConsent" type="checkbox" onchange="window.setPaymentReadinessUI&&setPaymentReadinessUI()"><span>결제 후 디지털 콘텐츠 제공을 바로 시작하는 데 동의하며, 제공이 시작되면 청약철회가 제한될 수 있음을 확인했어요. <a href="refund.html" target="_blank" rel="noopener">환불정책</a>에 동의해요.</span></label>'+
   '<div id="y27PayReadiness" class="payReadiness">결제 상태 확인 중…</div>'+
@@ -357,7 +365,7 @@ function hardMonths(d,db,ys){var BRS=['인','묘','진','사','오','미','신',
     if(sc>=2.5)out.push({m:MON[i],sc:sc});}
   return out.sort(function(a,b){return b.sc-a.sc;}).slice(0,2).sort(function(a,b){return (a.m===1?13:a.m)-(b.m===1?13:b.m);}).map(function(x){return x.m+'월';});}
 var PASTM={충:['이사·이직·관계 정리 같은 큰 변동이 있었을 거야','생활의 판이 한 번 크게 흔들렸겠다'],육합:['새 인연이나 협력, 계약이 묶였을 거야','누군가와 손잡고 일이 묶이는 해였어'],반합:['사람을 통해 기회가 들어왔을 거야','사람 덕에 길이 열린 순간이 있었겠다'],형:['말이나 서류, 규칙 때문에 부딪히는 일이 있었을 거야','서류나 규칙 문제로 속을 끓였겠다'],원진:['가까운 사람에게 서운한 일이 쌓여 마음고생을 했을 거야','가까운 사람 말 한마디가 오래 마음에 남았겠다'],파:['세워 둔 계획이 어긋나거나 미뤄졌을 거야','잘 짜 둔 계획이 한 번씩 틀어졌겠다'],해:['믿던 일이 조금씩 틀어져 속상했을 거야','믿었던 일이 슬쩍 어긋나 속이 상했겠다'],'같은 글자':['비슷한 일이 반복되며 내 고집이 세졌을 거야','같은 일이 되풀이되며 고집이 단단해졌겠다']};
-var HARDV=[function(m){return '특히 '+m+'은 힘들었을 거야';},function(m){return m+'엔 유독 버거웠을 거야';},function(m){return m+'이 그해 제일 큰 고비였어';},function(m){return m+'엔 숨 돌릴 틈이 없었겠다';},function(m){return m+'엔 마음이 많이 지쳐 있었을 때야';},function(m){return m+'은 혼자 버티느라 꽤 애썼겠다';}];
+var HARDV=[function(m){return '특히 '+m+'은 힘들었을 거야';},function(m){return m+'엔 유독 버거웠을 거야';},function(m){return m+'이 그해 제일 큰 고비였어';},function(m){return m+'엔 숨 돌릴 틈이 없었겠다';},function(m){return m+'은 마음이 많이 지쳐 있었을 때야';},function(m){return m+'은 혼자 버티느라 꽤 애썼겠다';}];
 var HARDR=[function(m){return '이 해에도 '+m+'이 고비였어';},function(m){return '이번에도 '+m+'엔 또 한 번 버거웠을 거야';},function(m){return '이상하게 '+m+'만 되면 일이 꼬였을 거야';},function(m){return m+'엔 늘 그렇듯 숨이 좀 찼겠다';}];
 var PASTT={비견:'내 힘으로 버텨야 했던 해야',겁재:'경쟁과 지출이 많아 돈이 잘 안 모였던 해야',식신:'재능을 쓸 일이 많았던 해야',상관:'말과 표현이 많아지고 틀을 깨고 싶었던 해야',편재:'큰돈이 들고 나며 바빴던 해야',정재:'수입이 안정되고 실속을 챙긴 해야',편관:'책임과 압박이 커서 많이 지쳤던 해야',정관:'평가받고 자리가 바뀌는 일이 있었던 해야',편인:'생각이 많고 혼자 고민한 시간이 길었던 해야',정인:'도움을 받거나 공부·문서 일이 많았던 해야'};
 function pastRows(P,years){var d=P.day&&P.day.stem,db=P.day&&P.day.branch;if(!d)return [];var mb=P.month&&P.month.branch,yb=P.year&&P.year.branch;
@@ -462,7 +470,7 @@ function reportHTML(rd,c,sel){
   '<div class="y27AiBig"><b>2027년, 지금 내 고민을 직접 물어보세요</b><p>리포트에서 본 내 명식 그대로, 귀인 AI가 "그래서 나는 어떻게 하면 좋은지"를 이어서 답해 줘요.</p><div>'+
   [['💗 이 사람과 잘 될까?','지금 만나는(또는 마음에 둔) 사람과 2027년에 잘 될 수 있을지, 몇 월이 중요한지 내 사주로 봐 주세요.'],['💼 이직 언제?','2027년에 이직이나 퇴사를 해도 괜찮을지, 몇 월이 가장 좋은지 내 사주로 봐 주세요.'],['💰 돈 모으는 법','2027년에 내 사주로 돈을 가장 잘 모으는 방법과 조심할 지출을 알려 주세요.'],['🏠 이사·계약','2027년에 이사나 큰 계약을 한다면 언제가 좋은지 알려 주세요.']].map(function(q){return '<button type="button" data-y27-ai="'+esc(q[1])+'">'+esc(q[0])+'</button>';}).join('')+
   '</div><button type="button" class="y27Btn" data-y27-ai="" style="margin-top:10px">귀인 AI 상담 시작하기 ›</button></div>'+
-  '<div class="y27Up" data-y27-up="bottom"><div><b>2027년 다음이 궁금하다면</b><br>평생사주 14편: 대운 10년 흐름 · 재물 그릇 · 연애·결혼 · 맞는 일</div><span>'+(!rd.demo&&ownsLife()?'이어서 보기 ›':'5,900원 ›')+'</span></div></div>';
+  (rd.demo?'':reviewBoxHTML('YEAR_2027'))+'<div class="y27Up" data-y27-up="bottom"><div><b>2027년 다음이 궁금하다면</b><br>평생사주 14편: 대운 10년 흐름 · 재물 그릇 · 연애·결혼 · 맞는 일</div><span>'+(!rd.demo&&ownsLife()?'이어서 보기 ›':'5,900원 ›')+'</span></div></div>';
 }
 function waitHTML(t){return '<div class="y27Top"><div class="y27Img"></div><small>내 사주 맞춤 리포트</small><h2>2027년 월별 운세</h2></div><div class="y27Wait"><div class="sp"></div>'+t+'</div>';}
 var SEL={};
@@ -523,11 +531,84 @@ function ensureFreeCard(){
   var c=getChart(),f=teaser(c),fk=f?personKey(c):'none';
   if(d.getAttribute('data-k')!==fk){d.setAttribute('data-k',fk);
     d.innerHTML=f?'<b>'+esc(f.who)+'의 2027년</b><ul>'+teaserRows(f)+'</ul><em>내 2027년 열두 달 열기 · 1,900원 ›</em>':'<b>2027년, 연애운·돈은 몇 월에 들어올까?</b><span>내 명식으로 1~12월 재물·인연·일 흐름과 좋은 달 TOP 3를 풀어 드려요.</span><em>2027년 내 운세 · 1,900원 ›</em>';}
-  if(h.nextElementSibling!==d)h.parentNode.insertBefore(d,h.nextSibling);
+  var after=(h.parentNode&&h.parentNode.querySelector(':scope > .glfCard'))||h;
+  if(after.nextElementSibling!==d)after.parentNode.insertBefore(d,after.nextSibling);
+}
+
+/* ---------- 무료 결과: 지난 해 맞히기 + 같은 일주라도 다른 점 ---------- */
+var TGM={비견:'내 방식대로 밀고 가는',겁재:'지기 싫어하고 승부욕이 강한',식신:'재능을 꾸준히 쓰는',상관:'말과 표현이 날카롭고 틀을 깨는',편재:'큰 판을 보고 움직이는',정재:'알뜰하고 계산이 정확한',편관:'책임을 떠안고 버티는',정관:'원칙과 체면을 지키는',편인:'생각이 깊고 혼자 파고드는',정인:'배우고 받아들이는 데 빠른'};
+var ELM={목:['계획하고 키워 가려는 욕구','시작한 일을 끝까지 키워 가는 힘'],화:['표현하고 드러내려는 열정','사람 앞에서 나를 드러내는 힘'],토:['버티고 지키는 힘','중심을 잡고 버티는 힘'],금:['판단하고 끊어 내는 결단','딱 잘라 정리하는 힘'],수:['생각과 감수성','쉬면서 생각을 정리하는 힘']};
+function rs(w){var k=String(w).charCodeAt(String(w).length-1)-0xAC00;return (k>=0&&k%28!==0)?'이':'';}
+function sameIljuHTML(c){var P=c.pillars,d=P.day.stem,db=P.day.branch,el=c.elCount||{},ks=['목','화','토','금','수'];
+  var srt=ks.slice().sort(function(a,b){return (el[b]||0)-(el[a]||0);}),hi=srt[0],lo=srt[4];
+  var mt=P.month&&P.month.stem?tenGod(d,P.month.stem):'',ht=P.hour&&P.hour.stem?tenGod(d,P.hour.stem):'';
+  var st=c.engine2&&c.engine2.strength&&c.engine2.strength.grade;
+  var t='같은 '+d+db+'일주는 많아도 너는 달라. ';
+  if(mt)t+='월주 천간이 '+P.month.stem+'('+mt+')'+rs(mt)+'라서 사회에서는 '+(TGM[mt]||'')+' 모습이 먼저 보이고, ';
+  if(ht&&ht===mt)t+='시주 천간도 '+P.hour.stem+'('+ht+')'+rs(ht)+'라서 그 성향이 나이 들수록 더 짙어져. ';else if(ht)t+='시주 천간이 '+P.hour.stem+'('+ht+')'+rs(ht)+'라서 나이 들수록 '+(TGM[ht]||'')+' 쪽으로 무게가 실려. ';
+  t+='오행은 '+hi+'이(가) 가장 많아서 '+ELM[hi][0]+'이(가) 크고, '+lo+'이(가) 가장 약해서 '+ELM[lo][1]+'을(를) 따로 채워야 해.';
+  if(st==='강')t+=' 일간 힘은 신강 쪽이라 혼자 밀고 나가도 잘 버티는 편이야.';else if(st==='약')t+=' 일간 힘은 신약 쪽이라 혼자보다 사람과 환경의 도움을 받을 때 훨씬 잘 풀려.';else if(st)t+=' 일간 힘은 균형 잡힌 편이라 혼자 할 때와 함께할 때를 잘 골라 움직이면 돼.';
+  t=t.replace(/([가-힣])이\(가\)/g,function(m,ch){var k=ch.charCodeAt(0)-0xAC00;return ch+((k>=0&&k%28!==0)?'이':'가');}).replace(/([가-힣])을\(를\)/g,function(m,ch){var k=ch.charCodeAt(0)-0xAC00;return ch+((k>=0&&k%28!==0)?'을':'를');});
+  return t;}
+function p2(n){return (n<10?'0':'')+n;}
+function ro(t){var d=String(t).slice(-1);return t+('036'.indexOf(d)>=0?'으로':'로');}
+function calcHTML(c){var I=c.input||{},K=c.calculation||{},src=I.sourceDateTime||I,rows=[];
+  rows.push('입력: '+src.year+'.'+p2(src.month)+'.'+p2(src.day)+(I.hourUnknown?' · 시간 모름(대표 시각으로 계산)':' '+p2(src.hour)+':'+p2(src.minute||0))+' · '+(I.calendar||'양력')+(I.leapMonth?'(윤달)':''));
+  var cc=I.clockCorrection;if(cc&&cc.corrected)rows.push(cc.label+' 보정: 태어난 날이 '+cc.label+' 기간이라 '+Math.abs(cc.shiftMinutes)+'분 '+(cc.shiftMinutes<0?'빼서':'더해')+' '+ro(p2(cc.corrected.hour)+':'+p2(cc.corrected.minute))+' 계산했어');
+  var tc=K.trueSolarCorrection;if(tc&&I.effectiveDateTime)rows.push('지역 보정(진태양시): 경도 '+I.longitude+'° 기준 '+Math.abs(Math.round(tc.totalMinutes))+'분 '+(tc.totalMinutes<0?'당겨서':'늦춰서')+' '+ro(p2(I.effectiveDateTime.hour)+':'+p2(I.effectiveDateTime.minute))+' 계산했어');else if(!I.hourUnknown)rows.push('지역 보정: 끔 (한국 표준시 그대로) · 입력 화면에서 켤 수 있어');
+  rows.push('자시 기준: '+(K.dayBoundary||'23:00 다음 일주 적용'));
+  rows.push('연주는 입춘, 월주는 절기(절입 시각) 기준으로 나눴어');
+  if(c.startAgeText)rows.push('대운 시작: '+c.startAgeText+' · '+(c.forward?'순행':'역행'));
+  (K.boundaryDiagnostics||[]).forEach(function(d){if(d&&d.text)rows.push('⚠️ '+d.text);});
+  return '<details class="gxCalc"><summary>🧮 이 사주는 이렇게 계산했어</summary><ul>'+rows.map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ul></details>';}
+function accHTML(c){
+  var nowY=new Date().getFullYear(),rows=pastRows(c.pillars,[nowY-2,nowY-1,nowY]);
+  var pick=rows.filter(function(r){return r.strong;}).slice(-2);if(pick.length<2)pick=rows.slice(-2);pick=pastRows(c.pillars,pick.map(function(r){return r.y;}));
+  var unk=!!(c.input&&c.input.hourUnknown);
+  return '<div class="gxAccT">🔍 지난 해, 이랬을 거야</div><p class="gxAccS">내 사주팔자에 그해 기운을 대 보고 계산했어. 맞는지 확인해 봐.</p>'+
+   pick.map(function(r){return '<div class="gxAccR"><b>'+r.y+' '+esc(r.g)+'년</b><span>'+esc(r.tx)+'</span></div>';}).join('')+
+   '<div class="gxAccV" data-gx-fb="past"><span>맞아?</span><button type="button" data-v="yes">👍 맞아</button><button type="button" data-v="no">🤔 아니야</button></div>'+
+   '<div class="gxAccT" style="margin-top:14px">🧬 같은 일주라도 너는 이래</div><p class="gxAccP">'+esc(sameIljuHTML(c))+'</p>'+
+   (unk?'<button type="button" class="gxAccTime" data-gx-time="1">⏰ 태어난 시간을 넣으면 시주까지 더해져 더 정확해져 ›</button>':'')+
+   calcHTML(c)+'<p class="gxAccS" style="margin-top:10px">지난 5년 전체 흐름과 앞으로 10년은 평생사주에서 이어서 풀어 줘.</p>';
+}
+function ensureTraitFb(){var li=doc.querySelectorAll('#resultView > .gptrCard .gptrList > li:not(.lock)');
+  for(var i=0;i<li.length&&i<4;i++){if(li[i].querySelector('.gxTf'))continue;var d=doc.createElement('div');d.className='gxAccV gxTf';d.setAttribute('data-gx-fb','trait'+(i+1));d.innerHTML='<span>내 얘기 같아?</span><button type="button" data-v="yes">👍 맞아</button><button type="button" data-v="no">🤔 아니야</button>';li[i].appendChild(d);}}
+function ensureAcc(){
+  if(IS_DEMO)return;var c=getChart();var card=doc.querySelector('#resultView > .gptrCard');
+  var boxes=doc.querySelectorAll('.gxAcc'),box=null;for(var i=0;i<boxes.length;i++){if(card&&boxes[i].parentNode===card&&!box)box=boxes[i];else boxes[i].remove();}
+  if(!c||!c.pillars||!c.pillars.day||!card){if(box)box.remove();return;}
+  var k=personKey(c);
+  if(!box){box=doc.createElement('div');box.className='gxAcc';T('gx_acc_show');}
+  if(box.getAttribute('data-k')!==k){box.setAttribute('data-k',k);box.innerHTML=accHTML(c);}
+  var buy=card.querySelector(':scope > .gptrBuy');
+  if(buy){if(buy.previousElementSibling!==box)card.insertBefore(box,buy);}else if(box.parentNode!==card||card.lastElementChild!==box)card.appendChild(box);
+}
+
+/* ---------- 실제 구매자 후기 (작성: 구매 완료자만 · 공개: 운영자 승인분만 · 가짜 후기 없음) ---------- */
+var RV_NAME={YEAR_2027:'2027년 운세',LIFETIME_SAJU:'평생사주',PREMIUM_COMPAT:'궁합'};
+function rvDone(p){try{return localStorage.getItem('guiin_rev_'+p)==='1';}catch(_){return false;}}
+function reviewBoxHTML(p){if(IS_DEMO||!RV_NAME[p]||rvDone(p))return '';
+  return '<div class="gxRev" data-rv-product="'+p+'" data-rating="0"><b>'+RV_NAME[p]+' 풀이, 어땠어요?</b><div class="gxStars">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-rv-star="'+n+'" aria-label="별 '+n+'개">☆</button>';}).join('')+'</div><textarea maxlength="120" placeholder="한 줄 후기를 남겨 주세요 (선택 · 120자)"></textarea><button type="button" class="gxRevGo" data-rv-send="1">후기 남기기</button><small>이름·연락처 없이 별점과 글만 저장돼요. 운영자 확인 후 다른 분들께 보여요.</small><p class="gxRevMsg"></p></div>';}
+root.guiinReviewBoxHTML=reviewBoxHTML;
+var RV_CACHE={};
+function rvLoad(p,el){
+  if(RV_CACHE[p]){rvPaint(el,RV_CACHE[p]);return;}
+  if(RV_CACHE[p+'_busy'])return;RV_CACHE[p+'_busy']=1;
+  var f=typeof root.guiinApi==='function'?root.guiinApi('/api/reviews?product='+encodeURIComponent(p),{method:'GET',headers:{'Accept':'application/json'}}):Promise.reject();
+  f.then(function(r){return r.json();}).then(function(j){RV_CACHE[p]=j&&j.ok?j:{count:0};doc.querySelectorAll('[data-rv-list="'+p+'"]').forEach(function(x){rvPaint(x,RV_CACHE[p]);});}).catch(function(){RV_CACHE[p]={count:0};});
+}
+function rvPaint(el,j){if(el.getAttribute('data-rv-done'))return;el.setAttribute('data-rv-done','1');
+  if(!j||!j.count||!(j.items||[]).length){el.innerHTML='';el.style.display='none';return;}
+  el.style.display='';el.innerHTML='<div class="gxRevH">⭐ '+(j.avg||'')+' · 실제 구매자 후기 '+j.count+'개</div>'+j.items.slice(0,3).map(function(it){return '<div class="gxRevI"><span>'+'★★★★★'.slice(0,it.rating)+'</span> '+esc(it.body)+'</div>';}).join('');}
+function ensureReviews(){
+  var ps=doc.getElementById('premiumSheet'),pp=ps&&ps.querySelector('.premiumPanel');
+  if(pp&&!pp.querySelector('[data-rv-list]')){var d=doc.createElement('div');d.className='gxRevList';d.setAttribute('data-rv-list','LIFETIME_SAJU');var pl=pp.querySelector('.payList');if(pl)pl.parentNode.insertBefore(d,pl.nextSibling);else pp.appendChild(d);}
+  doc.querySelectorAll('[data-rv-list]:not([data-rv-done])').forEach(function(el){if(IS_DEMO){el.style.display='none';return;}rvLoad(el.getAttribute('data-rv-list'),el);});
 }
 var tick=0;
 function shortPh(){var i=doc.getElementById('gjqBirth');if(i&&!IS_DEMO&&/8자리/.test(i.placeholder||''))i.placeholder='생년월일 예) 19980315';}
-function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();}catch(e){console.warn('Y27_SWEEP',e);}}
+function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();ensureAcc();ensureTraitFb();ensureReviews();}catch(e){console.warn('Y27_SWEEP',e);}}
 function schedule(){if(tick)return;tick=setTimeout(sweep,120);}
 
 doc.addEventListener('click',function(e){
@@ -538,6 +619,18 @@ doc.addEventListener('click',function(e){
   if(t.closest('[data-y27-home]')){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}
   var m=t.closest('[data-y27-m]');if(m){var c=getChart(),k=IS_DEMO?'demo':personKey(c);SEL[k]=Number(m.getAttribute('data-y27-m'))||1;var fromNav=!!t.closest('.y27Nav');paint();if(fromNav){var tb=doc.querySelector('#y27Body .y27Tabs');if(tb)tb.scrollIntoView({block:'start',behavior:'smooth'});}try{var on=doc.querySelector('#y27Body .y27Tabs .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}return;}
   var aq=t.closest('[data-y27-ai]');if(aq){var q=aq.getAttribute('data-y27-ai')||'';T('y27_ai_q');if(IS_DEMO){go('ask');}else{go('ask');}setTimeout(function(){try{if(q&&typeof root.guiinFillQuestion==='function')root.guiinFillQuestion(q);else{var i=doc.getElementById('askQ');if(i&&q){i.value=q;i.focus();}}}catch(_){}},350);return;}
+  var sb=t.closest('[data-rv-star]');if(sb){var bx=sb.closest('.gxRev'),n=+sb.getAttribute('data-rv-star');bx.setAttribute('data-rating',n);bx.querySelectorAll('[data-rv-star]').forEach(function(b){b.textContent=(+b.getAttribute('data-rv-star')<=n)?'★':'☆';b.classList.toggle('on',+b.getAttribute('data-rv-star')<=n);});return;}
+  var rs=t.closest('[data-rv-send]');if(rs){var bx2=rs.closest('.gxRev'),pc=bx2.getAttribute('data-rv-product'),rt=+bx2.getAttribute('data-rating'),msg=bx2.querySelector('.gxRevMsg');
+    if(!rt){msg.textContent='별점을 먼저 골라 주세요.';return;}
+    rs.disabled=true;msg.textContent='보내는 중…';
+    var tx=(bx2.querySelector('textarea')||{}).value||'';
+    var go2=typeof root.guiinApi==='function'?root.guiinApi('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({product:pc,rating:rt,text:tx.slice(0,120)})}):Promise.reject(new Error('no_api'));
+    go2.then(function(r){return r.json().then(function(j){return [r.status,j];});}).then(function(a){
+      if(a[0]===200&&a[1]&&a[1].ok){try{localStorage.setItem('guiin_rev_'+pc,'1');}catch(_){}T('gx_review_'+pc+'_'+rt);bx2.innerHTML='<b>고마워요! 후기가 잘 전달됐어요 🙏</b>';}
+      else{rs.disabled=false;msg.textContent=a[0]===403?'구매 확인이 안 돼서 저장하지 못했어요.':(a[0]===404?'후기 기능은 곧 열려요. 잠시 후 다시 시도해 주세요.':'저장하지 못했어요. 잠시 후 다시 시도해 주세요.');}
+    }).catch(function(){rs.disabled=false;msg.textContent='저장하지 못했어요. 잠시 후 다시 시도해 주세요.';});return;}
+  var fb=t.closest('[data-gx-fb] button');if(fb){var w=fb.parentNode;T('gx_fb_'+w.getAttribute('data-gx-fb')+'_'+fb.getAttribute('data-v'));var cu=getChart(),unk=!!(cu&&cu.input&&cu.input.hourUnknown);w.innerHTML='<span>'+(fb.getAttribute('data-v')==='yes'?'고마워! 그 흐름으로 앞으로도 풀어 줄게':(unk?'알려 줘서 고마워. 태어난 시간을 넣으면 더 정확해져':'알려 줘서 고마워. 시 경계 근처라면 입력 화면에서 지역 보정을 켜 봐'))+'</span>';return;}
+  if(t.closest('[data-gx-time]')){T('gx_time_click');go('saju');setTimeout(function(){var h=doc.getElementById('hour');if(h)h.focus();},250);return;}
   if(t.closest('[data-y27-match]')){T('y27_to_match');go('match');try{root.scrollTo(0,0);}catch(_){}return;}
   var up=t.closest('[data-y27-up]');if(up){T('y27_up_'+(up.getAttribute('data-y27-up')||'x'));if(IS_DEMO){go('home');return;}var cc=getChart();if(!cc||!cc.pillars){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}var own=ownsLife();go('result');try{root.scrollTo(0,0);}catch(_){}if(!own)setTimeout(function(){try{root.openPremiumPay&&root.openPremiumPay();}catch(_){}} ,250);return;}
   if(t.closest('[data-y27-buy]')){
