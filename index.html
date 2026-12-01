@@ -2277,6 +2277,7 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
 #guiinJourney .gj27 span{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:#6b5d40}
 #guiinJourney .gj27 em{display:inline-block;margin-top:8px;font-style:normal;font-weight:800;font-size:14px;color:#a0661c}
 </style>
+<style id="guiinCalcOptCss">.guiinCalcOpt{border:1px solid #e4dccd;border-radius:12px;background:#fffefa;padding:10px 11px}.guiinCalcOpt .check{margin:0 0 8px!important}#saju .guiinCalcOpt label.check{margin:0 0 8px!important}.guiinCalcRow select{min-height:40px;border:1px solid #ded7ca;border-radius:10px;background:#fff;font-size:13px;padding:0 8px}.guiinCalcOpt .help{font-size:11px!important;color:#7a7468!important;margin-top:7px}</style>
 </head>
 <body>
 <div class="app">
@@ -2408,8 +2409,12 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
     <label>출생 시간</label><div class="row2"><input id="hour" type="number" min="0" max="23" inputmode="numeric" placeholder="시"><input id="minute" type="number" min="0" max="59" inputmode="numeric" placeholder="분"></div>
     <label class="check"><input id="hourUnknown" type="checkbox">출생시간을 모릅니다.</label>
     <div class="help">출생시간을 정확히 모르더라도 기본 분석은 가능합니다.</div><div class="mobileHint">시간을 모르면 ‘출생시간을 모릅니다’를 체크하세요. 임의의 시간을 넣는 것보다 정확합니다.</div>
-    <label>계산 기준</label><div class="locationRow guiinLocationFixed" role="note"><span>한국 표준시(KST) 기준으로 계산해요 · 출생지 보정은 적용하지 않아요</span></div>
-    <div class="hidden"><select id="dayBoundaryMode"><option value="23" selected>23</option></select><input id="applyTrueSolar" type="checkbox"><input id="birthLongitudeApply" value="126.98"></div>
+    <label>계산 기준 <small style="font-weight:600;color:#8a8070">(잘 모르면 그대로 두세요)</small></label><div class="guiinCalcOpt">
+      <label class="check"><input id="applyTrueSolar" type="checkbox" onchange="guiinCalcOptSave()">태어난 지역 시간 보정(진태양시) 적용</label>
+      <div class="row2 guiinCalcRow"><select id="birthPlace" onchange="guiinCalcOptSave()" aria-label="태어난 지역"><option value="126.98">서울</option><option value="126.7">인천</option><option value="127.01">경기 수원</option><option value="127.04">경기 북부(의정부)</option><option value="127.73">강원 춘천</option><option value="128.9">강원 강릉</option><option value="127.38">대전</option><option value="127.29">세종</option><option value="127.49">충북 청주</option><option value="127.15">충남 천안</option><option value="126.85">광주</option><option value="127.15">전북 전주</option><option value="126.39">전남 목포</option><option value="128.6">대구</option><option value="129.37">경북 포항</option><option value="128.73">경북 안동</option><option value="129.08">부산</option><option value="129.31">울산</option><option value="128.68">경남 창원</option><option value="126.53">제주</option></select><select id="dayBoundaryMode" onchange="guiinCalcOptSave()" aria-label="자시 기준"><option value="23" selected>자시 23시 기준(기본)</option><option value="00">자시 0시(자정) 기준</option></select></div>
+      <input id="birthLongitudeApply" type="hidden" value="126.98">
+      <div class="help">서울 기준으로 실제 해의 위치는 시계보다 약 30분 늦어요. 다른 사주 앱과 시주가 다르게 나오면 지역 보정을 켜 보세요. 서머타임(1948~1960년, 1987~1988년 여름)은 자동으로 보정돼요.</div>
+    </div>
     <div id="sajuFormMsg" class="formMsg error" role="alert" aria-live="polite"></div>
     <button class="ctaGold" onclick="submitSaju()">사주 조회하기 ›</button>
   </div>
@@ -2769,7 +2774,7 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
 <script src="deep-interpretation-v3.js?v=20260918e"></script>
 <script src="guiin-runtime-config.js?v=20261009-isolation-20260920prod1"></script>
 <script src="guiin-production-guard-v6.27.js?v=20261009-isolation"></script>
-<script src="member-data-v1.js?v=20261009-clover-context"></script>
+<script src="member-data-v1.js?v=20261201-p"></script>
 <script>function guiinPayInfoSaved(){var c="";try{c=sessionStorage.getItem("guiin_payinfo_pick")||"";}catch(_e){}return /^(LIFETIME_SAJU|PREMIUM_COMPAT|AI_CHAT_(3|6|9|18))$/.test(c)?c:"LIFETIME_SAJU";}function guiinPayInfoPick(code,fromTap){try{var root=document.getElementById("paymentInfo");if(!root)return;var found=false;root.querySelectorAll("[data-pay-panel]").forEach(function(p){var on=p.getAttribute("data-pay-panel")===code;p.hidden=!on;if(on)found=true;});if(!found)return;root.querySelectorAll("[data-pay-pick]").forEach(function(b){var on=b.getAttribute("data-pay-pick")===code;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});try{sessionStorage.setItem("guiin_payinfo_pick",code);}catch(_e){}if(fromTap){var sel=root.querySelector('[data-pay-panel="'+code+'"]');if(sel){var r=sel.getBoundingClientRect();if(r.top>window.innerHeight-120)sel.scrollIntoView({behavior:"smooth",block:"center"});}}}catch(_e){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){guiinPayInfoPick(guiinPayInfoSaved())},{once:true});else guiinPayInfoPick(guiinPayInfoSaved());</script>
 <section id="terms" class="screen"><div class="topbar"><button class="ghost" onclick="go('appinfo')" data-guiin-nav="appinfo">‹</button><div class="brand"><div class="brandline">이용약관</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>이용약관 안내</h3><p>귀인사주는 무료 명식·운세·궁합·AI 상담과 프리미엄 평생사주·프리미엄 궁합·AI 사주상담 질문 패키지를 제공합니다. 상품별 가격, 제공 시점, 이용기간, 환불 기준을 결제 전에 표시하며 전체 약관 전문은 별도 페이지에서 바로 확인할 수 있습니다.</p><div class="paidDisclaimer">사주·운세·궁합·AI 상담은 참고 정보이며 의료·법률·세무·투자 등 전문 판단을 대신하지 않습니다.</div><p class="utilityHint">전체 약관은 <a href="terms.html" target="_blank" rel="noopener">이용약관 전문</a>에서 확인할 수 있습니다.</p></div></div></section>
 <section id="privacy" class="screen"><div class="topbar"><button class="ghost" onclick="go('appinfo')" data-guiin-nav="appinfo">‹</button><div class="brand"><div class="brandline">개인정보처리방침</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>개인정보 안내</h3><p>사주 입력정보, 카카오 로그인 식별정보, AI 상담 내용, 주문·결제 상태 등은 서비스 제공에 필요한 범위에서 처리될 수 있습니다. 주민등록번호 등 고유식별정보는 서비스 운영을 위해 수집하지 않습니다.</p><p class="utilityHint">수집 항목·이용 목적·보유기간·외부서비스 이용 내용은 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 전문</a>에서 확인할 수 있습니다.</p></div></div></section>
@@ -2967,13 +2972,17 @@ function emptyStateHTML(title,body,buttonHtml=''){
  return `<div class="emptyState"><b>${esc(title)}</b><p>${esc(body)}</p>${buttonHtml}</div>`;
 }
 
+function guiinCalcOptSave(){try{const o={ts:!!$('applyTrueSolar')?.checked,lon:$('birthPlace')?.value||'126.98',db:$('dayBoundaryMode')?.value||'23'};if($('birthLongitudeApply'))$('birthLongitudeApply').value=o.lon;localStorage.setItem('guiin_calc_opt',JSON.stringify(o));}catch(_e){}}
+function guiinCalcOptLoad(inp){try{const o=inp?{ts:!!inp.trueSolarApply,lon:String(inp.longitude??'126.98'),db:inp.dayBoundary==='00'?'00':'23'}:JSON.parse(localStorage.getItem('guiin_calc_opt')||'null');if(!o)return;if($('applyTrueSolar'))$('applyTrueSolar').checked=!!o.ts;const pl=$('birthPlace');if(pl){const v=String(o.lon);if([...pl.options].some(x=>x.value===v))pl.value=v;}if($('dayBoundaryMode'))$('dayBoundaryMode').value=o.db==='00'?'00':'23';if($('birthLongitudeApply'))$('birthLongitudeApply').value=pl?pl.value:'126.98';}catch(_e){}}
+window.guiinCalcOptSave=guiinCalcOptSave;window.guiinCalcOptLoad=guiinCalcOptLoad;
+document.addEventListener('DOMContentLoaded',()=>guiinCalcOptLoad());
 function profileInput(prefix=''){
  const name=$(prefix?prefix+'Name':'name').value||'사용자';
  const gender=segVal(prefix?prefix+'Gender':'genderSeg')||'여';
  const hourEl=$(prefix?prefix+'Hour':'hour');
  const minEl=$(prefix?prefix+'Min':'minute');
  const blankHour=hourEl && String(hourEl.value||'').trim()==='';
- return {name,gender,calendar:prefix?'양력':(segVal('calendarSeg')||'양력'),year:intVal(prefix?prefix+'Year':'year'),month:intVal(prefix?prefix+'Month':'month'),day:intVal(prefix?prefix+'Day':'day'),hour:blankHour?12:intVal(prefix?prefix+'Hour':'hour',12),minute:blankHour?0:intVal(prefix?prefix+'Min':'minute',0),hourUnknown:blankHour,leapMonth:prefix?false:($('leapMonth')?.checked||false),dayBoundary:'23',trueSolarApply:false,longitude:126.98};
+ return {name,gender,calendar:prefix?'양력':(segVal('calendarSeg')||'양력'),year:intVal(prefix?prefix+'Year':'year'),month:intVal(prefix?prefix+'Month':'month'),day:intVal(prefix?prefix+'Day':'day'),hour:blankHour?12:intVal(prefix?prefix+'Hour':'hour',12),minute:blankHour?0:intVal(prefix?prefix+'Min':'minute',0),hourUnknown:blankHour,leapMonth:prefix?false:($('leapMonth')?.checked||false),dayBoundary:prefix?'23':(($('dayBoundaryMode')?.value==='00')?'00':'23'),trueSolarApply:prefix?false:!!$('applyTrueSolar')?.checked,longitude:prefix?126.98:(Number($('birthPlace')?.value)||126.98)};
 }
 const DM={
  '갑':['곧고 성장지향적인','새로운 길을 만드는 힘'],
@@ -14293,7 +14302,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-love-deep-v1.js?v=20261029-ld3"></script>
 <script src="guiin-pair-timing-v1.js?v=20261029-pt2"></script>
 <script src="guiin-chat-extras-v1.js?v=20261120-cx3"></script>
-<script src="guiin-longform-v1.js?v=20261201-g"></script>
+<script src="guiin-longform-v1.js?v=20261201-p"></script>
 <script src="guiin-home-daily-v1.js?v=20261101-hd1"></script>
 <script src="guiin-reading-polish-v1.js?v=20261028-p1"></script>
 <style id="GUIIN_BOTTOM_NAV_PIN">
@@ -14360,7 +14369,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
 <link rel="stylesheet" href="guiin-conv-v2.css?v=20261129-tr">
 <script src="guiin-conv-v2.js?v=20261129-tr" defer></script>
-<script src="guiin-y2027-v1.js?v=20261201-o" defer></script>
+<script src="guiin-y2027-v1.js?v=20261201-p" defer></script>
 <script>
 /* 결과 화면 측정: 얼마나 내려 읽는지, 결제 버튼을 실제로 봤는지 (개인정보 없음) */
 (function(){
