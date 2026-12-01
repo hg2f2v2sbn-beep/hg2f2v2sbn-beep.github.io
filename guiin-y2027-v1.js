@@ -129,6 +129,8 @@ var CSS=[
 '.gfPast li small{color:#8a8070;font-weight:600}',
 '.y27Plan{margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#3d3833}',
 '.y27Br{margin:14px 0;padding:16px;border-radius:16px;background:linear-gradient(160deg,#fffaf0,#fff);border:1.5px solid #c9a35a}.y27BrT{font-weight:900;font-size:15px;color:#1e2147;margin-bottom:6px}.y27Br p{font-size:13.5px;line-height:1.7;color:#333;margin:0}.y27Br ul{margin:8px 0 10px;padding-left:18px;font-size:13px;line-height:1.7;color:#444}.y27Br small{display:block;text-align:center;font-size:11.5px;color:#888;margin-top:6px}',
+'.y27Tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px}.y27Tags span{font-size:11.5px;border-radius:999px;padding:3px 9px;background:#f3f1ec;color:#555}.y27Tags b{font-weight:800}.y27Tags .tg{background:#e9f5ec;color:#1f5a43}.y27Tags .tp{background:#fdeef3;color:#9b2c55}.y27Tags .tb{background:#eaf1fb;color:#244b7a}.y27Tags .tr{background:#fdecea;color:#a3322a}',
+'.y27Dir{margin-top:10px;font-size:12.5px;color:#5b4a1d;background:#fbf3df;border-radius:10px;padding:9px 11px;line-height:1.55}',
 '.y27Mup{margin-top:10px;font-size:12.5px;color:#5b4a1d;background:#fbf3df;border-radius:10px;padding:9px 11px;cursor:pointer}.y27Mup b{color:#1e2147}',
 '.y27Bundle{display:block;margin:12px 0;padding:12px 14px;border-radius:14px;background:#fbf3df;border:1px dashed #c9a35a;cursor:pointer}.y27Bundle b{color:#1e2147}.y27Bundle span{display:block;font-size:12.5px;color:#555;margin-top:3px;line-height:1.5}.y27Bundle em{display:inline-block;margin-top:7px;font-style:normal;font-weight:900;font-size:12.5px;color:#7a5a12}',
 '.y27Up{background:linear-gradient(120deg,#1e2147,#2b2f63);color:#fff;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.5;display:flex;align-items:center;gap:8px;cursor:pointer}',
@@ -281,6 +283,22 @@ function samjaeC(yb){if(!TTI[yb])return null;var G=[['해묘미','now','날삼�
   var g=G.filter(function(x){return x[0].indexOf(yb)>=0;})[0];return {branch:yb,tti:TTI[yb]+'띠',group:g[0].split('').map(function(b){return TTI[b];}).join('·')+'띠',status:g[1],label:g[2],period:g[3],note:g[4]};}
 var SAMJ_TXT={now:'2027년은 삼재가 빠져나가는 마지막 해야. 들어올 때보다 부담은 덜하지만 끝나기 직전에 마무리가 흐트러지기 쉬우니, 조심할 달에는 이사·이직·큰 계약을 서두르지 말고 빌려준 돈이나 미뤄 둔 일을 올해 안에 정리해 둬. 입춘이 지나면 가볍게 새로 시작할 수 있어.',next:'2027년은 삼재가 아니지만 2028년 입춘부터 들삼재가 시작돼. 큰 이사·계약·사업 확장은 가능하면 2027년 안에 마무리해 두면 삼재 3년을 훨씬 편하게 보낼 수 있어.',ended:'2024년에 삼재가 끝나서 2027년은 삼재 부담이 없는 해야. 미뤄 둔 도전이나 큰 결정을 하기에 마음이 가벼운 시기야.',none:'2027년은 삼재와 상관없는 해야. 삼재보다 월별 흐름과 조심할 달을 기준으로 움직이면 돼.'};
 var DEMO_CHART={input:{name:'예시',year:1995,hourUnknown:false},pillars:{year:{stem:'을',branch:'해'},month:{stem:'신',branch:'사'},day:{stem:'신',branch:'해'},hour:{stem:'갑',branch:'오'}},elCount:{목:2.6,화:1.3,토:0.4,금:2.3,수:1.4},engine2:{strength:{grade:'약',label:'환경·계절의 영향을 크게 받는 편'}},luck:[{ko:'갑신',god:'정재',fromAge:26,toAge:35}]};
+var X_ST=['갑','을','병','정','무','기','경','신','임','계'],X_BR=['자','축','인','묘','진','사','오','미','신','유','술','해'];
+var X_SAENG={갑:'해',을:'오',병:'인',정:'유',무:'인',기:'유',경:'사',신:'자',임:'신',계:'묘'},X_STAGE=['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
+var X_MEAN={장생:'새로 시작하는 힘이 붙는 때',목욕:'감정과 관심이 바깥으로 흔들리는 때',관대:'자신감이 커지고 자리를 넓히는 때',건록:'내 힘으로 자리를 잡는 때',제왕:'힘이 가장 센 때(과욕 주의)',쇠:'힘을 노련하게 아껴 쓰는 때',병:'속도를 줄이고 몸과 일을 돌보는 때',사:'한 흐름을 마무리하고 정리하는 때',묘:'모아 두고 저장하는 때',절:'끊을 것을 끊고 새 판을 준비하는 때',태:'새 계획의 씨앗이 생기는 때',양:'준비한 것을 키우는 때'};
+var X_YM={인:'신',오:'신',술:'신',신:'인',자:'인',진:'인',사:'해',유:'해',축:'해',해:'사',묘:'사',미:'사'},X_MC={갑:'사',을:'오',병:'신',정:'유',무:'신',기:'유',경:'해',신:'자',임:'인',계:'묘'},X_DH={인:'묘',오:'묘',술:'묘',사:'오',유:'오',축:'오',신:'유',자:'유',진:'유',해:'자',묘:'자',미:'자'};
+function xStage(d,b){var s=X_SAENG[d];if(!s)return '';var si=X_BR.indexOf(s),bi=X_BR.indexOf(b),y=X_ST.indexOf(d)%2===0;return X_STAGE[y?(bi-si+12)%12:(si-bi+12)%12];}
+function xGong(d,db){var i=X_ST.indexOf(d),j=X_BR.indexOf(db);if(i<0||j<0)return [];var st=(j-i+12)%12;return [X_BR[(st+10)%12],X_BR[(st+11)%12]];}
+function monthTags(c,mo){var P=c&&c.pillars;if(!P||!P.day)return [];var d=P.day.stem,db=P.day.branch,mb=MONTHS[mo-1][1].charAt(1),t=[];
+  if((GUIIN[d]||'').indexOf(mb)>=0)t.push(['g','🍀 천을귀인','도와주는 사람']);
+  if(X_DH[db]===mb)t.push(['p','🌸 도화','매력·인연']);
+  if(X_YM[db]===mb)t.push(['b','🏃 역마','이동·이사·변화']);
+  if(X_MC[d]===mb)t.push(['b','📚 문창','시험·공부·서류']);
+  var r=relC(db,mb);if(r.indexOf('충')>=0)t.push(['r','⚡ 일지 충','변동·부딪힘']);else if(r.indexOf('원진')>=0)t.push(['r','💢 일지 원진','서운함']);else if(r.indexOf('육합')>=0||r.indexOf('반합')>=0)t.push(['g','🤝 일지 합','사람과 손잡음']);
+  if(xGong(d,db).indexOf(mb)>=0)t.push(['n','🌫 공망','결과는 한 번 더 확인']);
+  var sg=xStage(d,mb);t.push(['n','12운성 '+sg+'('+({장생:'長生',목욕:'沐浴',관대:'冠帶',건록:'建祿',제왕:'帝旺',쇠:'衰',병:'病',사:'死',묘:'墓',절:'絶',태:'胎',양:'養'}[sg]||'')+')',({장생:'새 시작',목욕:'마음이 들뜸',관대:'자신감',건록:'자리 잡기',제왕:'힘 최고조',쇠:'노련하게',병:'속도 조절',사:'마무리·정리',묘:'모아 두기',절:'새 판 준비',태:'계획의 씨앗',양:'키우는 때'}[sg]||'')]);
+  return t;}
+function tagsHTML(t){return t.length?'<div class="y27Tags">'+t.map(function(x){return '<span class="t'+x[0]+'"><b>'+esc(x[1])+'</b>'+(x[2]?' '+esc(x[2]):'')+'</span>';}).join('')+'</div>':'';}
 function chartHTML(c,rd){
   if(!c||!c.pillars||!c.pillars.day)return '';
   var P=c.pillars,ds=P.day.stem;
@@ -305,6 +323,10 @@ function chartHTML(c,rd){
    '<div class="y27Sub">2027 정미년과 내 네 기둥이 만나는 곳</div>'+
    (hits.length?'<ul class="y27Hits">'+hits.map(function(h){return '<li>'+esc(h)+'</li>';}).join('')+'</ul>':'<p class="y27Mut">일지 외에는 크게 부딪히거나 합하는 자리가 없어요. 흐름이 비교적 고른 해예요.</p>')+
    '<div class="y27Kv"><span>천을귀인</span><b>'+(gi?'2027년 미토가 내 귀인 글자예요 · 올해 도와주는 사람이 확실히 있어요':'2027년 미토는 내 귀인 글자는 아니에요')+(gm.length?' · 귀인 글자가 들어오는 달: <u>'+gm.join('·')+'</u>':'')+'</b></div>'+
+   (function(){var d=P.day.stem,db=P.day.branch,sg=xStage(d,'미'),gm2=xGong(d,db),ym=X_YM[db],mc=X_MC[d],mo=function(b){return MONTHS.filter(function(m){return m[1].charAt(1)===b;}).map(function(m){return m[0]+'월';}).join('·');};
+     return '<div class="y27Kv"><span>12운성</span><b>2027년은 내 일간에게 \''+sg+'\' · '+esc(X_MEAN[sg]||'')+'</b></div>'+
+     '<div class="y27Kv"><span>공망</span><b>일주 공망 '+gm2.join('·')+(gm2.indexOf('미')>=0?' · 2027년이 공망 해예요(기대만큼 채워지는 데 시간이 걸려요)':' · 2027년은 공망 해가 아니에요')+(mo(gm2[0])||mo(gm2[1])?' · 공망 달: '+[mo(gm2[0]),mo(gm2[1])].filter(Boolean).join('·'):'')+'</b></div>'+
+     '<div class="y27Kv"><span>역마·문창</span><b>이동·이사 달(역마): '+(mo(ym)||'없음')+' · 시험·서류 달(문창): '+(mo(mc)||'없음')+'</b></div>';})()+
    (rd&&rd.chartText?paras(rd.chartText):'')+
    (sj?'<div class="y27Sam y27Sam-'+esc(sj.status)+'"><div class="y27SamTop"><b>🌀 삼재</b> <span class="y27SamBadge">'+esc(sj.label)+'</span></div><div class="y27SamWhy">태어난 해 글자 <b>'+esc(sj.branch)+'</b>('+esc(sj.tti)+') → '+esc(sj.group)+'의 삼재는 <b>'+esc(sj.period)+'</b> · '+esc(sj.note)+'</div><p>'+esc(sj.text||SAMJ_TXT[sj.status]||'')+'</p></div>':'')+
    '</div>';
@@ -423,11 +445,11 @@ function reportHTML(rd,c,sel){
   (ct?'<div class="y27Ct">⚠️ 조심할 달<br>'+ct+'</div>':'')+'</div>'+
   bridgeHTML(rd.demo?DEMO_CHART:c,rd.demo)+
   ((rd.samjae&&!((rd.demo?DEMO_CHART:c)&&(rd.demo?DEMO_CHART:c).pillars))?'<div class="y27Card"><h4>🌀 2027년 삼재</h4><p>'+esc(rd.samjae.label+' · '+(rd.samjae.text||''))+'</p></div>':'')+
-  ((A.money||A.love||A.work||A.doc)?'<div class="y27Card"><h4>🔎 2027년 분야별 흐름</h4>'+area('💰','재물운',A.money)+area('💗','연애·인연운',A.love)+(rd.demo?'':'<div class="y27Mup" data-y27-match="1">💞 마음에 둔 사람이 있다면, <b>두 사람 궁합</b>으로 2027년 둘의 흐름까지 확인해 봐요 ›</div>')+area('💼','일·직장운',A.work)+area('📄','문서·계약운',A.doc)+'</div>':'')+
+  ((A.money||A.love||A.work||A.doc)?'<div class="y27Card"><h4>🔎 2027년 분야별 흐름</h4>'+area('💰','재물운',A.money)+area('💗','연애·인연운',A.love)+(rd.demo?'':'<div class="y27Mup" data-y27-match="1">💞 마음에 둔 사람이 있다면, <b>두 사람 궁합</b>으로 2027년 둘의 흐름까지 확인해 봐요 ›</div>')+area('💼','일·직장운',A.work)+area('📄','문서·계약운',A.doc)+'<div class="y27Dir">🧭 2027년 이사 방위 참고 · 대장군 <b>동쪽</b> · 삼살 <b>서쪽</b> (전통적으로 이 방향으로 큰 이사·공사는 피한다고 봐요)</div></div>':'')+
   '<div class="y27St" style="margin:14px 0 8px">📅 달마다 자세히 보기</div>'+
   '<div class="y27Tabs" role="tablist">'+tabs+'</div>'+
   '<div class="y27Card"><div class="y27Mh"><h3>'+cur.month+'월 운세</h3><span>'+esc(cur.pillar)+'월 · '+esc(cur.range)+'</span></div>'+
-  '<div class="y27Q">“'+esc(cur.title)+'”</div><p>'+esc(cur.body)+'</p>'+
+  tagsHTML(monthTags(rd.demo?DEMO_CHART:c,cur.month))+'<div class="y27Q">“'+esc(cur.title)+'”</div><p>'+esc(cur.body)+'</p>'+
   '<div class="y27Rows">'+row('💰','재물운',cur.money)+row('💗','연애·인연운',cur.love)+row('💼','일·직장운',cur.work)+row('📄','문서·계약운',cur.doc)+'</div>'+
   (cur.people?'<div class="y27Ppl"><b>🤝 사람·관계</b> '+esc(cur.people)+'</div>':'')+
   (cur.caution?'<div class="y27Warn"><b>⚠️ 이 달 꼭 조심할 것</b><br>'+esc(cur.caution)+'</div>':'')+
