@@ -383,6 +383,21 @@ var FIRSTF2={비겁:'처음엔 "혼자서도 잘하는 사람이구나" 하고 �
 var CLOSEF2={비겁:'시간이 지나면 "한번 친구면 끝까지 가는 사람"이라는 믿음이 생겨.',식상:'시간이 지나면 "얘랑 있으면 지루할 틈이 없다"는 말을 들어.',재성:'시간이 지나면 "필요할 때 현실적인 해결책을 주는 사람"으로 기대게 돼.',관성:'시간이 지나면 "말한 건 꼭 지키는 사람"이라는 신뢰가 쌓여.',인성:'시간이 지나면 "고민을 털어놓고 싶은 사람"이 돼.'};
 var BRGOOD={자:'눈치 빠르고 머리 회전이 빠른 순발력',축:'묵묵히 끝까지 해내는 끈기',인:'새로운 걸 먼저 시작하는 개척 정신',묘:'사람을 편하게 해 주는 다정함',진:'여러 일을 한꺼번에 품는 포용력',사:'계산이 빠르고 상황 판단이 정확한 머리',오:'사람을 움직이는 열정과 표현력',미:'정 많고 사람을 잘 챙기는 따뜻함',신:'문제를 빠르게 정리하는 해결력',유:'깔끔하고 정확한 일 처리',술:'한번 맺은 인연을 지키는 의리',해:'넓게 품어 주는 너그러움'};
 var ELGOOD={목:'계획을 세우고 키워 가는 성장력',화:'분위기를 살리는 밝은 에너지',토:'흔들림 없이 버티는 안정감',금:'옳고 그름을 가르는 판단력',수:'깊이 생각하는 통찰력'};
+/* 12/2: 마음이 지칠 때 — 병명 없이 기분이 흐르는 패턴과 회복법 (사주마다 다르게) */
+function moodLines(m,elc,st){
+  var tot=0,k;for(k in elc)tot+=(+elc[k]||0);tot=tot||1;var ep=function(e){return (+elc[e]||0)/tot*100;};
+  var out=[],pc=m.pct||{};
+  if(ep('수')>=30||ep('화')<=8)out.push(['밤이나 혼자 있는 시간에 생각이 꼬리를 물면서 마음이 가라앉기 쉬워. 특히 겨울이나 비 오는 날 더 그래.','그럴 땐 오래 누워 생각하지 말고 일찍 불 끄고 자거나, 낮에 햇빛 보며 20분이라도 걸어. 너한텐 그게 제일 빨리 듣는 약이야.']);
+  if(ep('화')>=35)out.push(['기분이 확 올라갔다가 확 꺼지는 편이라, 신나게 달린 다음 날 갑자기 허무하고 처질 수 있어.','들뜬 날일수록 약속과 일정을 덜 잡고, 다음 날 쉴 틈을 미리 비워 둬.']);
+  if((pc['인성']||0)>=30||st==='화개')out.push(['혼자 파고드는 시간이 길어지면 "내가 잘하고 있나" 하는 생각에 빠져서 우울해지기 쉬워.','생각이 많아지는 밤엔 결론 내리지 말고, 다음 날 아침에 믿는 사람 한 명에게 말로 꺼내 봐.']);
+  if((pc['관성']||0)>=30)out.push(['책임이 몰리면 겉으론 잘 버티는데 속으로 지쳐서, 주말이나 일이 끝난 뒤 갑자기 무기력해질 수 있어.','일이 끝난 날엔 아무것도 안 해도 되는 시간을 일부러 정해 둬. 쉬는 것도 할 일이라고 생각해.']);
+  if((pc['비겁']||0)>=30)out.push(['힘들어도 도와 달라는 말을 잘 못 해서 혼자 끙끙 앓다가 한 번에 무너지는 편이야.','힘든 날엔 "나 오늘 좀 힘들어" 한마디만 먼저 꺼내 봐. 그 말이 생각보다 큰 숨구멍이 돼.']);
+  if((pc['식상']||0)>=35)out.push(['말과 에너지를 다 쏟고 나면 갑자기 공허해지는 때가 있어.','사람 만난 날 밤엔 혼자 조용히 정리하는 시간을 꼭 남겨 둬.']);
+  if((pc['재성']||0)>=35)out.push(['돈·현실 걱정이 밤에 몰려와서 잠을 설치기 쉬워.','걱정은 밤에 머릿속으로 굴리지 말고 낮에 종이에 숫자로 적어 봐. 적고 나면 생각보다 작아져.']);
+  if(st==='고신'||st==='과숙')out.push(['사람들 속에 있어도 문득 혼자인 것 같은 외로움을 타는 편이야.','연락할 사람 두세 명을 정해 두고, 외로운 날엔 먼저 연락해.']);
+  if(!out.length)out.push(['평소엔 잘 버티는 편인데, 피곤이 쌓이면 이유 없이 예민해지고 기분이 가라앉을 수 있어.','기분이 처지는 날은 "피곤해서 그래" 하고 일찍 쉬어. 너는 몸이 풀리면 마음도 금방 돌아와.']);
+  return out.slice(0,2);
+}
 function hsh(t){var h=0;t=String(t||'');for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h;}
 var STEMIMG={갑:'곧게 뻗는 큰 나무',을:'덩굴처럼 유연한 풀',병:'세상을 비추는 태양',정:'한 곳을 밝히는 촛불',무:'넓고 단단한 산',기:'곡식을 키우는 밭',경:'단단한 바위와 쇠',신:'잘 다듬은 보석',임:'큰 강과 바다',계:'스며드는 비와 이슬'};
 var STEMWORK={갑:'방향을 정하고 앞에 서는 방식',을:'사람 사이를 잇고 조율하는 방식',병:'드러내고 알리는 방식',정:'세심하게 다듬는 방식',무:'버티고 지키는 방식',기:'키우고 관리하는 방식',경:'결단하고 정리하는 방식',신:'정밀하게 완성하는 방식',임:'넓게 판을 읽는 방식',계:'조용히 스며들어 바꾸는 방식'};
@@ -540,6 +555,7 @@ var CSS='#resultView .expertSection p,#resultView .guiinIntegratedStars p{font-s
 '#resultView.gR1Sec .expertSection p strong{font-weight:700}'+
 '.gR1Note{font-size:15px!important;background:#fff8e6;border-radius:10px;padding:10px 12px}'+
 '.gR1Blk{background:#f7f5ef;border-radius:16px;padding:14px 16px;margin:0 0 10px}.gR1Blk h4{margin:0 0 6px;font-size:15px;color:#0b6b4f;font-weight:900}.gR1Blk p{margin:0;font-size:16px;line-height:1.8;color:#24302a;word-break:keep-all}.gR1Blk ul{margin:0;padding-left:20px}.gR1Blk li{font-size:16px;line-height:1.8;color:#24302a;font-weight:600}'+
+'.gR1Blk p+p{margin-top:8px}.gR1Tip{color:#0b6b4f;font-weight:600}.gR1Blk p.gR1Care{font-size:12.5px;color:#8a8070;line-height:1.6}'+
 '.gR1Glance .gR1Who{font-size:17px;line-height:1.75;color:#24302a;font-weight:600;margin:6px 0 14px;word-break:keep-all}.gR1Me{display:grid;gap:8px;margin:0 0 10px}.gR1Me>div{display:flex;gap:10px;align-items:flex-start;background:#f7f5ef;border-radius:14px;padding:12px 14px}.gR1Me i{font-style:normal;font-size:20px;line-height:1.4}.gR1Me p{margin:0;font-size:15.5px;line-height:1.65;color:#2a312b;word-break:keep-all}.gR1Me b{display:block;font-size:13px;color:#0b6b4f;margin-bottom:2px}.gR1Basis{font-size:12px;color:#8a8070;margin:4px 0 10px}'+
 '.gR1More{background:#f7f5ef;border-radius:16px;padding:14px 16px;margin:6px 0 12px}.gR1More button{width:100%;min-height:48px;border:1px solid #d8cfba;background:#fff;border-radius:12px;font-size:15px;font-weight:800;color:#3c4a3f}'+
 '#resultView.gR1:not(.gR1Open)>.r28People,#resultView.gR1:not(.gR1Open)>.r23Evidence,#resultView.gR1:not(.gR1Open)>.guiinVisualHero,#resultView.gR1:not(.gR1Open)>.gdv,#resultView.gR1:not(.gR1Open)>.easyIntro,#resultView.gR1:not(.gR1Open)>.guiinReadingTOC{display:none!important}'+
@@ -581,9 +597,11 @@ function enhanceResult(){
   var feel=[f1,st?PSTAR[st][1]:'',c1,'그래서 사람들은 너한테 '+J(ft[0],'를','을')+' 느껴. 다만 '+ft[1]+'.'].filter(Boolean).join(' ');
   var pool=[gs[hv%2],BRGOOD[db],GTOP[m.top],ELGOOD[maxEl],st?PSTAR[st][2]:null,sec,GTIER[m.tier],gs[(hv+1)%2]];
   var goods=pool.filter(function(x,k,a){return x&&a.indexOf(x)===k;}).slice(0,5);
+  var stAll=(m.P&&m.P.stars||[]).map(function(x){return x&&x.name});var md=moodLines(m,elc,stAll.indexOf('화개')>=0?'화개':stAll.indexOf('고신')>=0?'고신':stAll.indexOf('과숙')>=0?'과숙':'');
   g.innerHTML='<p class="gR1Eyebrow">한눈에 보는 나</p><h2>'+esc(nm)+', 너는 이런 사람이야</h2>'+
    '<div class="gR1Blk"><h4>🌱 성격</h4><p>'+esc(pers)+'</p></div>'+
    '<div class="gR1Blk"><h4>🤝 사람들이 너한테 느끼는 감정</h4><p>'+esc(feel)+'</p></div>'+
+   '<div class="gR1Blk"><h4>🌙 마음이 지칠 때</h4>'+md.map(function(x){return '<p>'+esc(x[0])+' <span class="gR1Tip">'+esc(x[1])+'</span></p>'}).join('')+'<p class="gR1Care">기분이 2주 넘게 계속 가라앉으면 혼자 견디지 말고 가까운 사람이나 전문 상담과 이야기해 봐.</p></div>'+
    '<div class="gR1Blk"><h4>✨ '+esc(nm)+'의 장점</h4><ul>'+goods.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'+
    '<p class="gR1Basis">근거 · '+esc(m.stem+m.el+' 일간')+' · '+esc(tierText(m))+' · 가장 큰 힘 '+esc(m.top+' '+m.pct[m.top]+'%')+' · 첫인상 '+esc(m.face)+' · 가까운 자리 '+esc(m.dayG)+'</p>'+
    '<details class="gR1Ev gR1Per"><summary>성격을 11가지로 나눠 보기 (근거 포함)</summary><ol>'+m.persona.map(function(x){return '<li><b>'+esc(x.k)+'</b> '+esc(x.t)+'<small>'+esc(x.ev.join(' · '))+'</small></li>'}).join('')+'</ol></details>'+(m.conflicts.length?'<details class="gR1Ev gR1Per"><summary>서로 다른 신호 '+m.conflicts.length+'개 — 어떤 조건에서 어떻게 나오는지</summary><ul class="gR1Cf">'+m.conflicts.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></details>':'')+'<p class="gR1Lbl">풀이 목차 — 누르면 바로 가</p><ul class="gR1Map">'+[].map.call(secs,function(s,i){var id=s.dataset.humanSection;return '<li><a href="#'+s.id+'" data-gr1-go="'+s.id+'"><i>'+(ICON[id]||'•')+'</i><b>'+(i+1)+'. '+(AREA[id]||'')+'</b></a></li>'}).join('')+'</ul>';
