@@ -5,7 +5,7 @@
  */
 (function(root){
 'use strict';
-var SAJU_TOC=['한마디로','오행으로 본 나','일주와 십성','쓴소리 좀 할게요','나만의 매력','나라는 사람','나에게 맞는 일','재물운','연애·결혼운','가족과 인연','곁에 두면 좋은 사람','지난 몇 년, 힘들었지','지금 대운과 앞으로','나를 살리는 습관','마지막 한마디'];
+var SAJU_TOC=['한마디로','오행으로 본 나','일주와 십성','쓴소리 좀 할게요','나만의 매력','나라는 사람','나에게 맞는 일','재물운','연애·결혼운','가족과 인연','곁에 두면 좋은 사람','지난 몇 년, 이랬을 거야','지금 대운과 앞으로','나를 살리는 습관','마지막 한마디'];
 var COMPAT_TOC=['한마디로','오행의 조화','잘 맞는 부분','부딪히는 부분','연애 궁합','결혼·생활 궁합','돈 궁합','서로가 보는 나','앞으로의 시기','관계를 위한 한 줄'];
 var CSS='.glfCard{margin:14px 0;padding:18px 16px;border-radius:18px;background:#fffdf8;border:1px solid #efe3cf;color:#2d261d}'+
 '.glfCard .glfMini{font-size:12px;font-weight:700;color:#9a7440;margin-bottom:6px}'+
@@ -101,7 +101,7 @@ async function load(kind,key,generate){
 }
 /* v1.1: 목차 바로가기 + 긴 섹션은 앞 3문단만 보이고 '계속 읽기'로 펼침 */
 function readingHTML(rd,kind){
-  var secs=(rd&&rd.sections)||[],k=kind||'x',SHOW=3;
+  var secs=((rd&&rd.sections)||[]).map(function(x){return x&&/힘들었지/.test(String(x.label||''))?Object.assign({},x,{label:'지난 몇 년, 이랬을 거야'}):x;}),k=kind||'x',SHOW=3;
   var nav=secs.length>3?'<div class="glfNav" role="navigation" aria-label="해설 목차">'+secs.map(function(s,i){return '<button type="button" data-glf-jump="glf-'+k+'-'+i+'"><b>'+(i+1)+'</b>'+esc(s.label||s.title||'')+'</button>';}).join('')+'</div>':'';
   return nav+secs.map(function(s,i){
     var paras=String(s.body||'').split(/\n{2,}|\n/).map(function(x){return x.trim();}).filter(Boolean);
