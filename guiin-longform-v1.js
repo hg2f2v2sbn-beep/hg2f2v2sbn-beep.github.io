@@ -101,7 +101,7 @@ async function load(kind,key,generate){
 }
 /* v1.1: 목차 바로가기 + 긴 섹션은 앞 3문단만 보이고 '계속 읽기'로 펼침 */
 function readingHTML(rd,kind){
-  var secs=((rd&&rd.sections)||[]).map(function(x){return x&&/힘들었지/.test(String(x.label||''))?Object.assign({},x,{label:'지난 몇 년, 이랬을 거야'}):x;}),k=kind||'x',SHOW=3;
+  var secs=((rd&&rd.sections)||[]).map(function(x){return x&&/^지난 몇 년/.test(String(x.label||''))?Object.assign({},x,{label:(typeof root.guiinPastLabel==='function'&&root.guiinPastLabel())||'지난 몇 년, 이랬을 거야'}):x;}),k=kind||'x',SHOW=3;
   var nav=secs.length>3?'<div class="glfNav" role="navigation" aria-label="해설 목차">'+secs.map(function(s,i){return '<button type="button" data-glf-jump="glf-'+k+'-'+i+'"><b>'+(i+1)+'</b>'+esc(s.label||s.title||'')+'</button>';}).join('')+'</div>':'';
   return nav+secs.map(function(s,i){
     var paras=String(s.body||'').split(/\n{2,}|\n/).map(function(x){return x.trim();}).filter(Boolean);
