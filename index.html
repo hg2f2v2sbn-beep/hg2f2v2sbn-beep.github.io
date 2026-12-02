@@ -14302,7 +14302,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-love-deep-v1.js?v=20261029-ld3"></script>
 <script src="guiin-pair-timing-v1.js?v=20261029-pt2"></script>
 <script src="guiin-chat-extras-v1.js?v=20261120-cx3"></script>
-<script src="guiin-longform-v1.js?v=20261201-p"></script>
+<script src="guiin-longform-v1.js?v=20261202-a"></script>
 <script src="guiin-home-daily-v1.js?v=20261101-hd1"></script>
 <script src="guiin-reading-polish-v1.js?v=20261028-p1"></script>
 <style id="GUIIN_BOTTOM_NAV_PIN">
@@ -14368,8 +14368,8 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-invite-v1.js?v=20261120-i1" defer></script>
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
 <link rel="stylesheet" href="guiin-conv-v2.css?v=20261129-tr">
-<script src="guiin-conv-v2.js?v=20261129-tr" defer></script>
-<script src="guiin-y2027-v1.js?v=20261201-s" defer></script>
+<script src="guiin-conv-v2.js?v=20261202-a" defer></script>
+<script src="guiin-y2027-v1.js?v=20261202-a" defer></script>
 <script>
 /* 결과 화면 측정: 얼마나 내려 읽는지, 결제 버튼을 실제로 봤는지 (개인정보 없음) */
 (function(){
@@ -14407,7 +14407,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
   if(n)return;
   var ref=document.getElementById('askContextCard');if(!ref)return;
   n=document.createElement('div');n.id='askPremNudge';
-  n.innerHTML='<div class="t"><b>상담 전에 내 사주 전체부터 읽어 볼래?</b>평생사주 14개 이야기 · 돈·연애 들어오는 해와 달까지</div><button type="button" class="go">5,900원 ›</button><button type="button" class="x" aria-label="닫기">×</button>';
+  n.innerHTML='<div class="t"><b>상담 전에 내 사주 전체부터 읽어 볼래?</b>평생사주 15개 이야기 · 돈·연애 들어오는 해와 달까지</div><button type="button" class="go">5,900원 ›</button><button type="button" class="x" aria-label="닫기">×</button>';
   ref.parentNode.insertBefore(n,ref.nextSibling);
   try{window.__guiinTrack&&__guiinTrack.once('screen','ask_nudge_seen')}catch(_){}
   n.querySelector('.go').onclick=function(){try{window.__guiinTrack&&__guiinTrack.send('screen','ask_nudge_click')}catch(_){}if(typeof openPremiumPay==='function')openPremiumPay()};

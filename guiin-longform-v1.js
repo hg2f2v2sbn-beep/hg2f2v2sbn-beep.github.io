@@ -5,7 +5,7 @@
  */
 (function(root){
 'use strict';
-var SAJU_TOC=['한마디로','오행으로 본 나','일주와 십성','쓴소리 좀 할게요','나만의 매력','나라는 사람','나에게 맞는 일','재물운','연애·결혼운','가족과 인연','곁에 두면 좋은 사람','지금 대운과 앞으로','나를 살리는 습관','마지막 한마디'];
+var SAJU_TOC=['한마디로','오행으로 본 나','일주와 십성','쓴소리 좀 할게요','나만의 매력','나라는 사람','나에게 맞는 일','재물운','연애·결혼운','가족과 인연','곁에 두면 좋은 사람','지난 몇 년, 힘들었지','지금 대운과 앞으로','나를 살리는 습관','마지막 한마디'];
 var COMPAT_TOC=['한마디로','오행의 조화','잘 맞는 부분','부딪히는 부분','연애 궁합','결혼·생활 궁합','돈 궁합','서로가 보는 나','앞으로의 시기','관계를 위한 한 줄'];
 var CSS='.glfCard{margin:14px 0;padding:18px 16px;border-radius:18px;background:#fffdf8;border:1px solid #efe3cf;color:#2d261d}'+
 '.glfCard .glfMini{font-size:12px;font-weight:700;color:#9a7440;margin-bottom:6px}'+
