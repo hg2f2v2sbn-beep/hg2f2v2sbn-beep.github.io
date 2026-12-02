@@ -366,6 +366,8 @@ function hardMonths(d,db,ys){var BRS=['인','묘','진','사','오','미','신',
   return out.sort(function(a,b){return b.sc-a.sc;}).slice(0,2).sort(function(a,b){return (a.m===1?13:a.m)-(b.m===1?13:b.m);}).map(function(x){return x.m+'월';});}
 var PASTM={충:['이사·이직·관계 정리 같은 큰 변동이 있었을 거야','생활의 판이 한 번 크게 흔들렸겠다'],육합:['새 인연이나 협력, 계약이 묶였을 거야','누군가와 손잡고 일이 묶이는 해였어'],반합:['사람을 통해 기회가 들어왔을 거야','사람 덕에 길이 열린 순간이 있었겠다'],형:['말이나 서류, 규칙 때문에 부딪히는 일이 있었을 거야','서류나 규칙 문제로 속을 끓였겠다'],원진:['가까운 사람에게 서운한 일이 쌓여 마음고생을 했을 거야','가까운 사람 말 한마디가 오래 마음에 남았겠다'],파:['세워 둔 계획이 어긋나거나 미뤄졌을 거야','잘 짜 둔 계획이 한 번씩 틀어졌겠다'],해:['믿던 일이 조금씩 틀어져 속상했을 거야','믿었던 일이 슬쩍 어긋나 속이 상했겠다'],'같은 글자':['비슷한 일이 반복되며 내 고집이 세졌을 거야','같은 일이 되풀이되며 고집이 단단해졌겠다']};
 var HARDV=[function(m){return '특히 '+m+'은 힘들었을 거야';},function(m){return m+'엔 유독 버거웠을 거야';},function(m){return m+'이 그해 제일 큰 고비였어';},function(m){return m+'엔 숨 돌릴 틈이 없었겠다';},function(m){return m+'은 마음이 많이 지쳐 있었을 때야';},function(m){return m+'은 혼자 버티느라 꽤 애썼겠다';}];
+var GOODV=[function(m){return '그래도 '+m+'엔 한 번 삐끗했을 수 있는데 금방 회복했을 거야';},function(m){return m+'만 조금 숨이 찼고 나머지는 무난했을 거야';},function(m){return '좋은 흐름 속에서도 '+m+'엔 잠깐 마음이 흔들렸겠다';}];
+var GOODW=['좋은 쪽 운이 받쳐 줘서 사람 덕을 봤을 거야','돈이나 일에서 숨통이 좀 트였겠다','노력한 만큼 인정받는 일이 있었을 거야','좋은 인연이나 도와주는 사람이 들어왔을 해야'];
 var HARDR=[function(m){return '이 해에도 '+m+'이 고비였어';},function(m){return '이번에도 '+m+'엔 또 한 번 버거웠을 거야';},function(m){return '이상하게 '+m+'만 되면 일이 꼬였을 거야';},function(m){return m+'엔 늘 그렇듯 숨이 좀 찼겠다';}];
 var PASTT={비견:'내 힘으로 버텨야 했던 해야',겁재:'경쟁과 지출이 많아 돈이 잘 안 모였던 해야',식신:'재능을 쓸 일이 많았던 해야',상관:'말과 표현이 많아지고 틀을 깨고 싶었던 해야',편재:'큰돈이 들고 나며 바빴던 해야',정재:'수입이 안정되고 실속을 챙긴 해야',편관:'책임과 압박이 커서 많이 지쳤던 해야',정관:'평가받고 자리가 바뀌는 일이 있었던 해야',편인:'생각이 많고 혼자 고민한 시간이 길었던 해야',정인:'도움을 받거나 공부·문서 일이 많았던 해야'};
 function pastRows(P,years){var d=P.day&&P.day.stem,db=P.day&&P.day.branch;if(!d)return [];var mb=P.month&&P.month.branch,yb=P.year&&P.year.branch;
@@ -373,11 +375,17 @@ function pastRows(P,years){var d=P.day&&P.day.stem,db=P.day&&P.day.branch;if(!d)
   return years.map(function(y,i){var g=ganjiOf(y),st=g.charAt(0),br=g.charAt(1),t1=tenGod(d,st),t2=tenGod(d,MAINQ[br]),rel=[];
     relC(db,br).forEach(function(r){rel.push(['일지',r]);});if(mb)relC(mb,br).forEach(function(r){rel.push(['월지',r]);});if(yb)relC(yb,br).forEach(function(r){rel.push(['년지',r]);});
     var pick=rel.filter(function(x){return ['충','원진','형'].indexOf(x[1])>=0;})[0]||rel[0],hm=hardMonths(d,db,st),hs=hm.join('·');
+    var hard=!!(pick&&['충','원진','형'].indexOf(pick[1])>=0)||t1==='편관'||t1==='겁재';
+    var good=!hard&&(['정재','편재','정관','정인','식신'].indexOf(t1)>=0||rel.some(function(x){return /합/.test(x[1]);}));
     var parts=[];if(PASTT[t1])parts.push(PASTT[t1]);
     if(pick&&PASTM[pick[1]])parts.push(pick[0]+'와 '+jo(pick[1],'이','가')+' 걸려 '+PASTM[pick[1]][(i+seed)%2]);
-    if(hm.length){if(hs===prev){parts.push(HARDR[(seed+r)%HARDR.length](hs));r++;}else{parts.push(HARDV[(seed+k)%HARDV.length](hs));k++;}}
+    else if(good)parts.push(GOODW[(seed+i)%GOODW.length]);
+    if(hm.length){if(good)parts.push(GOODV[(seed+i)%GOODV.length](hs));else if(hs===prev){parts.push(HARDR[(seed+r)%HARDR.length](hs));r++;}else{parts.push(HARDV[(seed+k)%HARDV.length](hs));k++;}}
     prev=hs;
-    return {y:y,g:g,t1:t1,t2:t2,rel:rel,tx:parts.join('. ')+'.',strong:!!(pick&&['충','원진','형'].indexOf(pick[1])>=0)||t1==='편관'};});}
+    return {y:y,g:g,t1:t1,t2:t2,rel:rel,tx:parts.join('. ')+'.',strong:hard,good:good};});}
+root.guiinPastLabel=function(){try{var c=getChart();if(!c||!c.pillars||!c.pillars.day)return '';var y=new Date().getFullYear(),rows=pastRows(c.pillars,[y-5,y-4,y-3,y-2,y-1,y]);
+  var h=rows.filter(function(r){return r.strong;}).length,g=rows.filter(function(r){return r.good;}).length;
+  return h>=g+2?'지난 몇 년, 버티느라 애썼지':g>=h+2?'지난 몇 년, 흐름이 꽤 좋았어':'오르막과 내리막이 같이 온 몇 년';}catch(_){return '';}};
 function pillarTable(c,label){var P=c.pillars||{};return (label?'<div class="y27Sub">'+esc(label)+'</div>':'')+'<div class="y27Pc">'+[['hour','시주'],['day','일주'],['month','월주'],['year','년주']].map(function(x){var p=P[x[0]];
   if(!p||!p.stem)return '<div class="pc"><small>'+x[1]+'</small><b>?</b><b>?</b><em>시간 모름</em></div>';
   var tg=x[0]==='day'?'나(일간)':tenGod(P.day.stem,p.stem);
