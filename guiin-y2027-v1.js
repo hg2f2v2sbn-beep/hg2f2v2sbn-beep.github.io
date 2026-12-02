@@ -470,7 +470,7 @@ function reportHTML(rd,c,sel){
   '<div class="y27AiBig"><b>2027년, 지금 내 고민을 직접 물어보세요</b><p>리포트에서 본 내 명식 그대로, 귀인 AI가 "그래서 나는 어떻게 하면 좋은지"를 이어서 답해 줘요.</p><div>'+
   [['💗 이 사람과 잘 될까?','지금 만나는(또는 마음에 둔) 사람과 2027년에 잘 될 수 있을지, 몇 월이 중요한지 내 사주로 봐 주세요.'],['💼 이직 언제?','2027년에 이직이나 퇴사를 해도 괜찮을지, 몇 월이 가장 좋은지 내 사주로 봐 주세요.'],['💰 돈 모으는 법','2027년에 내 사주로 돈을 가장 잘 모으는 방법과 조심할 지출을 알려 주세요.'],['🏠 이사·계약','2027년에 이사나 큰 계약을 한다면 언제가 좋은지 알려 주세요.']].map(function(q){return '<button type="button" data-y27-ai="'+esc(q[1])+'">'+esc(q[0])+'</button>';}).join('')+
   '</div><button type="button" class="y27Btn" data-y27-ai="" style="margin-top:10px">귀인 AI 상담 시작하기 ›</button></div>'+
-  (rd.demo?'':reviewBoxHTML('YEAR_2027'))+'<div class="y27Up" data-y27-up="bottom"><div><b>2027년 다음이 궁금하다면</b><br>평생사주 14편: 대운 10년 흐름 · 재물 그릇 · 연애·결혼 · 맞는 일</div><span>'+(!rd.demo&&ownsLife()?'이어서 보기 ›':'5,900원 ›')+'</span></div></div>';
+  (rd.demo?'':reviewBoxHTML('YEAR_2027'))+'<div class="y27Up" data-y27-up="bottom"><div><b>2027년 다음이 궁금하다면</b><br>평생사주 15편: 대운 10년 흐름 · 재물 그릇 · 연애·결혼 · 맞는 일</div><span>'+(!rd.demo&&ownsLife()?'이어서 보기 ›':'5,900원 ›')+'</span></div></div>';
 }
 function waitHTML(t){return '<div class="y27Top"><div class="y27Img"></div><small>내 사주 맞춤 리포트</small><h2>2027년 월별 운세</h2></div><div class="y27Wait"><div class="sp"></div>'+t+'</div>';}
 var SEL={};

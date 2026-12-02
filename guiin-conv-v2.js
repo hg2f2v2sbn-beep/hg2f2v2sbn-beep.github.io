@@ -216,7 +216,7 @@
     if(ps.length<2)return;
     var nm=nameOf();
     var box=doc.createElement('section');box.className='gcvSample';
-    var k=doc.createElement('p');k.className='gcvSK';k.textContent='🎁 평생사주 14개 이야기 중 1편 무료로 열어 드려요';box.appendChild(k);
+    var k=doc.createElement('p');k.className='gcvSK';k.textContent='🎁 평생사주 15개 이야기 중 1편 무료로 열어 드려요';box.appendChild(k);
     var h=doc.createElement('h3');h.className='gcvSH';h.textContent=(nm?nm+'님에게':'나에게')+' 맞는 일';box.appendChild(h);
     if(w.answer){var a=doc.createElement('p');a.className='gcvSA';a.textContent=String(w.answer);box.appendChild(a);}
     var body=doc.createElement('div');body.className='gcvSB';
