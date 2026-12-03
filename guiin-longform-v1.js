@@ -96,7 +96,7 @@ async function load(kind,key,generate){
   }catch(e){
     var m=String(e&&e.message||e);
     st.status=st.reading?'done':'idle';
-    if(!/not_ready|paid_resource_input_required/.test(m))st.error=m==='entitlement_required'?'결제 확인이 아직 안 끝났어요. 잠시 후 다시 눌러 주세요.':'해설을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+    if(!/not_ready|paid_resource_input_required/.test(m))st.error=m==='entitlement_required'?'결제 확인이 아직 안 끝났어요. 잠시 후 다시 눌러 주세요.':'잠시 점검 중이에요. 결제하신 해설은 안전하게 보관돼 있으니 잠시 후 다시 열어 주세요.';
   }finally{st.busy=false;rerender();}
 }
 /* v1.1: 목차 바로가기 + 긴 섹션은 앞 3문단만 보이고 '계속 읽기'로 펼침 */
