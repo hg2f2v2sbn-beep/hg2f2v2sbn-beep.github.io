@@ -14387,34 +14387,5 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
  setInterval(tick,3000);
 })();
 </script>
-<style>
-#askPremNudge{display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:12px 12px 12px 14px;border-radius:16px;background:linear-gradient(135deg,#fff7e2,#fdeec8);border:1px solid #f0d9a0}
-#askPremNudge .t{flex:1;font-size:13px;line-height:1.5;color:#5b4416;word-break:keep-all}#askPremNudge .t b{display:block;font-size:14.5px;color:#3d2c08}
-#askPremNudge .go{border:0;border-radius:12px;padding:10px 12px;background:#2f7d55;color:#fff;font-size:13px;font-weight:800;white-space:nowrap}
-#askPremNudge .x{border:0;background:transparent;color:#a08a5a;font-size:18px;width:26px}
-</style>
-<script>
-/* AI 상담 화면: 평생사주를 아직 안 연 사람에게 한 줄 안내 */
-(function(){
- if(/demo\.html$/.test(location.pathname))return;
- function paid(){try{var e=typeof GUIIN_VERIFIED_ENTITLEMENTS!=='undefined'?GUIIN_VERIFIED_ENTITLEMENTS:(window.GUIIN_VERIFIED_ENTITLEMENTS||{});return e&&e.lifetimeSaju===true}catch(_){return false}}
- function hasC(){try{return typeof chart!=='undefined'&&chart&&chart.pillars}catch(_){return false}}
- function closed(){try{return sessionStorage.getItem('askNudgeX')==='1'}catch(_){return false}}
- function tick(){
-  var a=document.getElementById('ask'),n=document.getElementById('askPremNudge');
-  var show=a&&a.classList.contains('active')&&hasC()&&!paid()&&!closed();
-  if(!show){if(n)n.remove();return}
-  if(n)return;
-  var ref=document.getElementById('askContextCard');if(!ref)return;
-  n=document.createElement('div');n.id='askPremNudge';
-  n.innerHTML='<div class="t"><b>상담 전에 내 사주 전체부터 읽어 볼래?</b>평생사주 15개 이야기 · 돈·연애 들어오는 해와 달까지</div><button type="button" class="go">5,900원 ›</button><button type="button" class="x" aria-label="닫기">×</button>';
-  ref.parentNode.insertBefore(n,ref.nextSibling);
-  try{window.__guiinTrack&&__guiinTrack.once('screen','ask_nudge_seen')}catch(_){}
-  n.querySelector('.go').onclick=function(){try{window.__guiinTrack&&__guiinTrack.send('screen','ask_nudge_click')}catch(_){}if(typeof openPremiumPay==='function')openPremiumPay()};
-  n.querySelector('.x').onclick=function(){try{sessionStorage.setItem('askNudgeX','1')}catch(_){}n.remove()};
- }
- setInterval(tick,1000);
-})();
-</script>
 </body>
 </html>
