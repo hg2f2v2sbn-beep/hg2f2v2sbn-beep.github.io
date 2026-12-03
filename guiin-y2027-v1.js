@@ -226,7 +226,7 @@ async function load(key){
   }catch(e){
     var m=String(e&&e.message||e);
     if(/paid_resource_input_required|chart_missing/.test(m)){st.status='nochart';}
-    else{st.status=st.reading?'done':'error';st.error='리포트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';}
+    else{st.status=st.reading?'done':'error';st.error='잠시 점검 중이에요. 결제하신 리포트는 안전하게 보관돼 있으니 잠시 후 다시 열어 주세요.';}
   }finally{st.busy=false;paint();}
 }
 
