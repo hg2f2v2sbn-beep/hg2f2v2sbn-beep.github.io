@@ -225,6 +225,9 @@
   const BRANCH_HARM = {0:7,7:0,1:6,6:1,2:5,5:2,3:4,4:3,8:11,11:8,9:10,10:9};
   const BRANCH_BREAK = {0:9,9:0,1:4,4:1,2:11,11:2,3:6,6:3,5:8,8:5,7:10,10:7};
   const STEM_COMBINE = {0:5,5:0,1:6,6:1,2:7,7:2,3:8,8:3,4:9,9:4};
+  const STEM_CLASH_PAIRS=[[0,6],[1,7],[2,8],[3,9],[2,6],[3,7]]; // 甲庚 乙辛 丙壬 丁癸 + 丙庚 丁辛
+  const WONJIN_PAIRS=[[0,7],[1,6],[2,9],[3,8],[4,11],[5,10]];
+  const GUIMUN_PAIRS=[[0,9],[1,6],[2,7],[3,8],[4,11],[5,10]];
 
   function enrichHidden(p, dayStem) {
     p.hidden = HIDDEN_STEMS[p.branchIndex].map(([si,w],idx)=>({
@@ -234,6 +237,20 @@
     return p;
   }
 
+  // 월령(사령): 절입 후 지난 날수로 그 달을 맡은 천간. 통용 월률분야 일수표.
+  const MONTH_COMMANDER={0:[[8,10],[9,20]],1:[[9,9],[7,3],[5,18]],2:[[4,7],[2,7],[0,16]],3:[[0,10],[1,20]],4:[[1,9],[9,3],[4,18]],5:[[4,7],[6,7],[2,16]],6:[[2,10],[5,9],[3,11]],7:[[3,9],[1,3],[5,18]],8:[[4,7],[8,7],[6,16]],9:[[6,10],[7,20]],10:[[7,9],[3,3],[4,18]],11:[[4,7],[0,7],[8,16]]};
+  function monthCommander(branchIndex,elapsedDays){
+    const t=MONTH_COMMANDER[branchIndex];if(!t||!Number.isFinite(elapsedDays))return null;
+    let acc=0,pick=t[t.length-1];
+    for(const row of t){acc+=row[1];if(elapsedDays<acc){pick=row;break;}}
+    return {stem:STEMS[pick[0]],stemH:STEMS_H[pick[0]],stemIndex:pick[0],daysFromTerm:Math.round(elapsedDays*10)/10};
+  }
+  // 오행 갯수: 여덟 글자(천간·지지 본래 오행)를 단순히 센 값. 비율(지장간 가중)과 별도 표시용.
+  function simpleElementCount(ps){
+    const out={목:0,화:0,토:0,금:0,수:0};
+    ps.filter(Boolean).forEach(p=>{out[STEM_EL[p.stemIndex]]++;out[BRANCH_EL[p.branchIndex]]++;});
+    return out;
+  }
   function chartRelations(ps) {
     const keys=["year","month","day","hour"];
     const labels={year:"년주",month:"월주",day:"일주",hour:"시주"};
@@ -249,6 +266,10 @@
       if(BRANCH_CLASH[a.branchIndex]===b.branchIndex) push("충",x,y,"지지");
       if(BRANCH_HARM[a.branchIndex]===b.branchIndex) push("해",x,y,"지지");
       if(BRANCH_BREAK[a.branchIndex]===b.branchIndex) push("파",x,y,"지지");
+      // 12/04 추가: 천간충(甲庚 乙辛 丙壬 丁癸 丙庚 丁辛), 원진, 귀문
+      if(STEM_CLASH_PAIRS.some(([u,v])=>(a.stemIndex===u&&b.stemIndex===v)||(a.stemIndex===v&&b.stemIndex===u))) push("천간충",x,y,"천간");
+      if(WONJIN_PAIRS.some(([u,v])=>(a.branchIndex===u&&b.branchIndex===v)||(a.branchIndex===v&&b.branchIndex===u))) push("원진",x,y,"지지");
+      if(GUIMUN_PAIRS.some(([u,v])=>(a.branchIndex===u&&b.branchIndex===v)||(a.branchIndex===v&&b.branchIndex===u))) push("귀문",x,y,"지지");
     }
     // 대표적인 지지 형 관계. 자형(辰辰·午午·酉酉·亥亥)도 포함.
     const punishPairs=[[2,5],[5,8],[8,2],[1,10],[10,7],[7,1],[0,3]];
@@ -261,8 +282,23 @@
     const triads=[{b:[8,0,4],name:"신자진 수국"},{b:[2,6,10],name:"인오술 화국"},{b:[5,9,1],name:"사유축 금국"},{b:[11,3,7],name:"해묘미 목국"}];
     triads.forEach(t=>{
       const found=arr.filter(x=>t.b.includes(x.p.branchIndex));
-      if(new Set(found.map(x=>x.p.branchIndex)).size===3) out.push({
+      const uniq=new Set(found.map(x=>x.p.branchIndex));
+      if(uniq.size===3) out.push({
         type:"삼합",layer:"지지",name:t.name,
+        members:found.map(x=>({key:x.key,label:x.label,branch:x.p.branch}))
+      });
+      // 반합: 삼합 세 글자 중 두 글자만 있을 때 (일반 만세력 앱처럼 왕지 없는 조합도 표시)
+      else if(uniq.size===2) out.push({
+        type:"반합",layer:"지지",name:t.name.replace(/국$/,"국 반합"),
+        members:found.map(x=>({key:x.key,label:x.label,branch:x.p.branch}))
+      });
+    });
+    // 방합: 같은 계절 세 지지(寅卯辰 巳午未 申酉戌 亥子丑). 둘만 있으면 반방합.
+    const seasons=[{b:[2,3,4],name:"인묘진 목방"},{b:[5,6,7],name:"사오미 화방"},{b:[8,9,10],name:"신유술 금방"},{b:[11,0,1],name:"해자축 수방"}];
+    seasons.forEach(t=>{
+      const found=arr.filter(x=>t.b.includes(x.p.branchIndex)),uniq=new Set(found.map(x=>x.p.branchIndex));
+      if(uniq.size>=2) out.push({
+        type:"방합",layer:"지지",name:uniq.size===3?t.name+" 방합":t.name+" 반방합",
         members:found.map(x=>({key:x.key,label:x.label,branch:x.p.branch}))
       });
     });
@@ -475,6 +511,7 @@ function foundationalExtras(pillars){
     }
     startAgeExact=startGapDays/3;
     const startAge=Math.max(0,Math.round(startAgeExact));
+    let monthElapsedDays=null;try{monthElapsedDays=(birth-monthStartMs(yearForPillar,monthIndex))/86400000;}catch(_e){}
     const startY=Math.floor(startAgeExact);
     const startM=Math.floor((startAgeExact-startY)*12);
     const startD=Math.round((((startAgeExact-startY)*12)-startM)*30.44);
@@ -522,7 +559,7 @@ function foundationalExtras(pillars){
       },
       yearForPillar,
       pillars: { year: yearP, month: monthP, day: dayP, hour: hourP },
-      extras: foundationalExtras({ year: yearP, month: monthP, day: dayP, hour: hourP }),
+      extras: Object.assign(foundationalExtras({ year: yearP, month: monthP, day: dayP, hour: hourP }),{monthCommander:monthCommander(monthP.branchIndex,monthElapsedDays),simpleElementCount:simpleElementCount([yearP,monthP,dayP,hourP])}),
       dayMaster: {
         stem: STEMS[dayStem],
         hanja: STEMS_H[dayStem],
@@ -899,6 +936,8 @@ function foundationalExtras(pillars){
     solarTermInfo,
     apparentSolarLongitude,
     foundationalExtras,
+    monthCommander,
+    simpleElementCount,
     nayinForPillar,
     voidBranchesForPillar,
     chartRelations,
