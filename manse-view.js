@@ -57,6 +57,14 @@
     return p.hidden.map(x=>`${x.stemH}${x.stem}·${x.god}`).join(" ");
   }
   function stage(c,key){ return (c.twelveStages||{})[key]||"-"; }
+  /* 자좌 12운성: 각 기둥의 천간을 기준으로 그 기둥 지지를 본 값 (다른 만세력 앱의 괄호 값) */
+  function selfStage(p){
+    try{
+      const E=(typeof self!=="undefined"&&self.GuiinSaju)||(typeof window!=="undefined"&&window.GuiinSaju);
+      if(!p||!E||typeof E.twelveStage!=="function")return "";
+      return E.twelveStage(p.stemIndex,p.branchIndex)||"";
+    }catch(_e){return "";}
+  }
 
   function pillarStars(c,key){
     const hits=(c&&c.stars&&Array.isArray(c.stars.hits))?c.stars.hits.filter(h=>h&&h.pillar===key):[];
@@ -152,7 +160,11 @@
         </div>
         <div class="manseRow slim" role="row">
           <div class="manseLabel" role="rowheader">12운성</div>
-          ${cols.map(([k])=>`<div class="manseCell ${k==="day"?"dayCol":""}"><b>${esc(stage(c,k))}</b></div>`).join("")}
+          ${cols.map(([k,label,p])=>{const own=selfStage(p);return `<div class="manseCell ${k==="day"?"dayCol":""}"><b>${esc(stage(c,k))}</b>${own?`<small title="각 기둥 천간 기준(자좌)">(${esc(own)})</small>`:""}</div>`;}).join("")}
+        </div>
+        <div class="manseRow slim" role="row">
+          <div class="manseLabel" role="rowheader">납음</div>
+          ${cols.map(([k,label,p])=>{const n=p&&c.extras&&c.extras.nayin&&c.extras.nayin[k];return `<div class="manseCell ${k==="day"?"dayCol":""}"><small>${esc(n||"-")}</small></div>`;}).join("")}
         </div>
         <div class="manseRow hiddenStemRow" role="row">
           <div class="manseLabel" role="rowheader">지장간</div>
@@ -163,7 +175,7 @@
           ${cols.map(([k])=>`<div class="manseCell ${k==="day"?"dayCol":""}">${pillarStarsHTML(c,k)}</div>`).join("")}
         </div>
       </div>
-      <div class="manseStarNote">※ 현재 공식화한 ${(c.stars&&c.stars.supportedCount)||38}/50종 중 원국에서 실제 성립한 신살·귀인을 기둥별로 모두 표시합니다. 같은 별이 같은 기둥에서 다른 기준으로 겹치면 ×2처럼 표시합니다.</div>
+      <div class="manseStarNote">※ 현재 공식화한 ${(c.stars&&c.stars.supportedCount)||38}/${(c.stars&&c.stars.catalogCount)||50}종 중 원국에서 실제 성립한 신살·귀인을 기둥별로 모두 표시합니다. 같은 별이 같은 기둥에서 다른 기준으로 겹치면 ×2처럼 표시합니다.</div>
     </div>`;
   }
 
