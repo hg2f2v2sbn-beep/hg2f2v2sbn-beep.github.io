@@ -287,20 +287,19 @@
     if(trc&&pt&&pt.nextElementSibling!==trc)v.insertBefore(trc,pt.nextSibling);
     if(hook&&anchor&&anchor.nextElementSibling!==hook)v.insertBefore(hook,anchor.nextSibling);
     var glf=v.querySelector(':scope > .glfCard');if(hook&&glf&&hook.nextElementSibling!==glf)v.insertBefore(glf,hook.nextSibling);
-    if(ms&&!ms.getAttribute('data-gcv-fold')&&ms.scrollHeight>760){
-      ms.setAttribute('data-gcv-fold','1');ms.style.position='relative';ms.classList.add('gfFold','gfShut');
-      var b=doc.createElement('button');b.type='button';b.className='gfMore gcvManseMore';b.textContent='내 만세력 전체 보기 ⌄';
-      b.addEventListener('click',function(){var shut=ms.classList.toggle('gfShut');b.textContent=shut?'내 만세력 전체 보기 ⌄':'접기 ⌃';if(shut)ms.scrollIntoView({block:'start',behavior:'smooth'});T(shut?'manse_fold':'manse_open');});
-      ms.parentNode.insertBefore(b,ms.nextSibling);
+    /* 12/04: 사주 조회하면 만세력 표가 맨 먼저 보이게 — 접지 않고 '읽는 방식' 바로 아래(한눈에 보는 나 위)로 */
+    if(ms){
+      ms.classList.remove('gfFold','gfShut');ms.removeAttribute('data-gcv-fold');
+      var omb=v.querySelector(':scope > .gcvManseMore');if(omb)omb.remove();
+      var rt=v.querySelector(':scope > .guiinReadingTools');
+      var top=rt?rt.nextElementSibling:v.firstElementChild;
+      if(top!==ms)v.insertBefore(ms,top);
     }
     /* D단계: AI 추천 질문(기존 '조금 더 물어보고 싶다면' 카드)을 맨 아래에서 무료 맛보기 바로 뒤로.
        버튼은 기존 openTailQuestion으로 입력창만 채우고, 보내기는 사용자가 직접 눌러야 해서 이용권이 차감되지 않음 */
     var tq=v.querySelector(':scope > .tailQuestions'),sm0=v.querySelector(':scope > .gcvSample');
     if(tq&&sm0&&sm0.nextElementSibling!==tq)v.insertBefore(tq,sm0.nextSibling);
     if(tq&&!tq.getAttribute('data-gcv-t')){tq.setAttribute('data-gcv-t','1');tq.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button'))T('ai_q_result');});}
-    /* 만세력은 무료 맛보기 1편 뒤로 (위쪽은 '나 얘기'와 평생사주 미리 보기가 이어지게) */
-    var sm=v.querySelector(':scope > .gcvSample'),mb=v.querySelector(':scope > .gcvManseMore');
-    var anc=(tq&&sm&&sm.nextElementSibling===tq)?tq:sm;if(ms&&anc&&(anc.compareDocumentPosition(ms)&2)){v.insertBefore(ms,anc.nextSibling);if(mb)v.insertBefore(mb,ms.nextSibling);}
   }
   function freeTidy(v){
     var li=v.querySelectorAll('.gptrCard .gptrList > li:not(.lock)');
