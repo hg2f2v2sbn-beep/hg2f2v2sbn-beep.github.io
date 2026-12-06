@@ -2512,6 +2512,7 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
     <button type="button" onclick="openCustomerCenter()">문의하기 <span class="arr">›</span></button>
     <button onclick="go('customer')" data-guiin-nav="customer">고객센터 · 자주 묻는 질문 <span class="arr">›</span></button>
     <button onclick="go('appinfo')" data-guiin-nav="appinfo">앱 정보 <span class="arr">›</span></button>
+    <button id="mypageWithdrawBtn" type="button" onclick="withdrawGuiin()" style="display:none;color:#b4534b">회원 탈퇴 <span class="arr">›</span></button>
   </div>
   <div class="slogan card"><b>좋은 인연이, 좋은 하루를 만듭니다.</b><br>귀인사주와 함께할게요.</div>
   <div class="footerArt"><img loading="lazy" decoding="async" src="guiin-guide-dog.webp" alt=""></div>
@@ -8375,6 +8376,8 @@ function syncAuthUI(){
   }
   const myLogout=$('mypageLogoutBtn');
   if(myLogout)myLogout.style.display=s?'flex':'none';
+  const myWithdraw=$('mypageWithdrawBtn');
+  if(myWithdraw)myWithdraw.style.display=s?'flex':'none';
 
   const guestUI=$('loginGuestUI');
   const signedUI=$('loginSignedIn');
@@ -8433,6 +8436,31 @@ function logoutGuiin(){
   if(!s?.token){finish();return;}
   guiinApi('/api/auth/logout',{method:'POST',cache:'no-store',headers:{'Accept':'application/json','Content-Type':'application/json'},body:'{}'})
     .catch(()=>{}).finally(finish);
+}
+// 회원 탈퇴: 서버 POST /api/me/delete({confirm:'탈퇴'}) 호출 후 이 기기의 로그인 정보도 지웁니다.
+let guiinWithdrawBusy=false;
+async function withdrawGuiin(){
+  if(guiinWithdrawBusy)return;
+  const s=guiinAuthSession();
+  if(!s?.token){showGuiinPopup('로그인한 상태에서만 탈퇴할 수 있어요.','회원 탈퇴');return;}
+  const typed=window.prompt(
+    '탈퇴하면 저장한 프로필, 사주 기록, AI 상담 내용이 삭제되고 같은 계정으로 다시 볼 수 없어요.\n'+
+    '남은 이용권도 함께 사라지며, 결제 기록은 전자상거래법에 따라 5년간 보관돼요.\n\n'+
+    '정말 탈퇴하려면 아래에 "탈퇴"라고 입력해 주세요.'
+  );
+  if(typed===null)return;
+  if(String(typed).trim()!=='탈퇴'){showGuiinPopup('"탈퇴"라고 정확히 입력해야 탈퇴가 진행돼요.','회원 탈퇴');return;}
+  guiinWithdrawBusy=true;
+  try{
+    const res=await guiinApi('/api/me/delete',{method:'POST',cache:'no-store',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({confirm:'탈퇴'})});
+    let d=null;try{d=await res.json();}catch(_e){}
+    if(res.status===401){showGuiinPopup('로그인이 만료됐어요. 다시 로그인한 뒤 탈퇴해 주세요.','회원 탈퇴');return;}
+    if(!res.ok||!d?.ok){showGuiinPopup('탈퇴 처리 중 문제가 생겼어요. 잠시 후 다시 시도하거나 문의하기로 알려 주세요.','회원 탈퇴');return;}
+    logoutGuiin();
+    setTimeout(()=>showGuiinPopup('탈퇴가 완료됐어요. 그동안 귀인사주를 이용해 주셔서 감사합니다.','회원 탈퇴 완료'),300);
+  }catch(_e){
+    showGuiinPopup('네트워크 문제로 탈퇴하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.','회원 탈퇴');
+  }finally{guiinWithdrawBusy=false;}
 }
 function guiinAuthErrorMessage(code,stage,authProvider){
   const map={
@@ -8882,6 +8910,8 @@ document.addEventListener('visibilitychange',()=>{
           try{window.GuiinMemberData?.afterLogin?.().catch(function(){});}catch(_e){}
           var lo=document.getElementById('mypageLogoutBtn');
           if(lo)lo.style.display='flex';
+          var wd=document.getElementById('mypageWithdrawBtn');
+          if(wd)wd.style.display='flex';
           document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
           var mp=document.getElementById('mypage');
           if(mp)mp.classList.add('active');
