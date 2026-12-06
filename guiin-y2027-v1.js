@@ -616,14 +616,25 @@ function ensureReviews(){
   if(pp&&!pp.querySelector('[data-rv-list]')){var d=doc.createElement('div');d.className='gxRevList';d.setAttribute('data-rv-list','LIFETIME_SAJU');var pl=pp.querySelector('.payList');if(pl)pl.parentNode.insertBefore(d,pl.nextSibling);else pp.appendChild(d);}
   doc.querySelectorAll('[data-rv-list]:not([data-rv-done])').forEach(function(el){if(IS_DEMO){el.style.display='none';return;}rvLoad(el.getAttribute('data-rv-list'),el);});
 }
+/* 2026-12-06: 평생사주 결제창에서 바로 나가는 사람용 — 1,900원 2027 운세 안내 (이미 산 사람·데모엔 숨김) */
+function ensureDownsell(){
+  var ps=doc.getElementById('premiumSheet'),btn=ps&&doc.getElementById('premiumPayBtn');if(!btn)return;
+  var box=ps.querySelector('.y27Down'),c=getChart(),st=c&&c.pillars?ST[personKey(c)]:null,hide=IS_DEMO||(st&&st.status==='done');
+  if(hide){if(box)box.remove();return;}
+  if(!box){box=doc.createElement('button');box.type='button';box.className='y27Down';box.setAttribute('data-y27-open','psheet');
+    box.style.cssText='display:block;width:100%;margin:10px 0 2px;padding:12px 14px;border:1.5px dashed #c9a85a;border-radius:14px;background:#fffaf0;color:#5a4320;font-size:14px;line-height:1.5;text-align:left;cursor:pointer';
+    box.innerHTML='<b style="font-size:14.5px">부담된다면 2027년 운세만 1,900원 ›</b><br><span style="font-size:12.5px;color:#7a6440">내년 연애운·돈 들어오는 달 · 조심할 달 · 1~12월 월별 운세</span>';}
+  if(box.previousElementSibling!==btn)btn.parentNode.insertBefore(box,btn.nextSibling);
+  if(ps.classList.contains('on'))T('psheet_y27_show');
+}
 var tick=0;
 function shortPh(){var i=doc.getElementById('gjqBirth');if(i&&!IS_DEMO&&/8자리/.test(i.placeholder||''))i.placeholder='생년월일 예) 19980315';}
-function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();ensureAcc();ensureReviews();doc.querySelectorAll('.gxTf').forEach(function(x){x.remove();});}catch(e){console.warn('Y27_SWEEP',e);}}
+function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();ensureAcc();ensureReviews();ensureDownsell();doc.querySelectorAll('.gxTf').forEach(function(x){x.remove();});}catch(e){console.warn('Y27_SWEEP',e);}}
 function schedule(){if(tick)return;tick=setTimeout(sweep,120);}
 
 doc.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null;if(!t)return;
-  var o=t.closest('[data-y27-open]');if(o){e.preventDefault();T('y27_open_'+o.getAttribute('data-y27-open'));ensureScreen();go('y2027');try{root.scrollTo(0,0);}catch(_){}return;}
+  var o=t.closest('[data-y27-open]');if(o){e.preventDefault();if(o.classList.contains('y27Down')){try{root.closePremiumPay&&root.closePremiumPay();}catch(_){}}T('y27_open_'+o.getAttribute('data-y27-open'));ensureScreen();go('y2027');try{root.scrollTo(0,0);}catch(_){}return;}
   if(t.closest('[data-y27-back]')){go('home');return;}
   if(t.closest('[data-y27-sample]')){T('y27_sample_click');return;}
   if(t.closest('[data-y27-home]')){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}
