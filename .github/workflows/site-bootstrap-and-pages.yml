@@ -164,6 +164,9 @@ jobs:
           sitemap.xml
           terms.html
           today.html
+          x-love.html
+          x-xmas.html
+          x-2027.html
           toss-payment.js
           SITE_ALLOWLIST
           # strip accidental leading spaces from indented heredoc lines
