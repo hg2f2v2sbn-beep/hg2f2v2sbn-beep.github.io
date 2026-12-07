@@ -293,6 +293,7 @@
     const back=el("paymentResultBack");if(back)back.style.display="none";
     const rows=[productLabel(productCode),testMode?"테스트 결제":"",opts.orderId?"주문번호: "+opts.orderId:"",opts.code?"응답코드: "+opts.code:""].filter(Boolean);
     if(meta){meta.textContent=rows.join(" · ");meta.style.display=rows.length?"block":"none";}
+    try{const box=el("paymentRestoreBox");if(box)box.remove();if(kind==="success"&&!testMode&&opts.orderId&&["LIFETIME_SAJU","PREMIUM_COMPAT","YEAR_2027"].includes(String(productCode))&&meta)root.guiinShowRestoreCode?.(meta,opts.orderId,productCode);}catch(_e){}
     if(!testMode&&(kind==="cancel"||opts.retryable)&&productCode){
       ensureBackButton(productCode);
       primary.onclick=function(){start(productCode,"paymentResultCopy","paymentResultPrimary");};
@@ -355,6 +356,7 @@
       if(String(productCode).startsWith("AI_CHAT_"))root.guiinSaveConsultReturn?.();
       const order=await timed(createOrder(productCode,mode),10000,"order_create_timeout");
       saveLast(productCode,order.id,mode);
+      if(!testMode){try{root.guiinStageLongform?.(productCode);}catch(_e){}}
       const tossPayments=root.TossPayments(cfg.clientKey);
       const widgets=tossPayments.widgets({customerKey:root.TossPayments.ANONYMOUS});
       await timed(widgets.setAmount({value:Number(order.amount),currency:String(order.currency||"KRW")}),8000,"toss_amount_timeout");

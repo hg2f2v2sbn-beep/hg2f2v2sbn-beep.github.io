@@ -251,5 +251,17 @@ if(root.document&&root.MutationObserver){
   var start=function(){try{mo.observe(root.document.body,{childList:true,subtree:true});root.document.addEventListener('click',onClick);enhance(false);}catch(_){}};
   if(root.document.body)start();else root.document.addEventListener('DOMContentLoaded',start);
 }
-root.GuiinLongform={version:'longform-v1.2',sajuPeek:sajuPeek,compatPeek:compatPeek,readingHTML:readingHTML,refresh:function(){enhance(true);}};
+/* 2026-12-07: 결제 버튼을 누를 때 명식 데이터를 서버에 미리 맡겨 둔다. 결제 직후 화면을 닫아도 서버가 장문을 만든다(결제 전에는 만들지 않음). */
+root.guiinStageLongform=function(productCode){
+  var kind={LIFETIME_SAJU:'saju',PREMIUM_COMPAT:'compat',YEAR_2027:'y2027'}[String(productCode||'')];
+  if(!kind||typeof root.guiinEnsurePaidResourceSnapshot!=='function'||typeof root.guiinApi!=='function')return Promise.resolve(false);
+  return (async function(){
+    var ctx=await root.guiinEnsurePaidResourceSnapshot(productCode);
+    var p=payload(kind==='compat'?'compat':'saju');
+    if(!p||!ctx||!ctx.chartSnapshotId)return false;
+    var res=await root.guiinApi('/api/reading/longform/stage',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({kind:kind,chartSnapshotId:ctx.chartSnapshotId,chart:p.chart,name:p.name})});
+    return !!(res&&res.ok);
+  })().catch(function(){return false;});
+};
+root.GuiinLongform={version:'longform-v1.3',sajuPeek:sajuPeek,compatPeek:compatPeek,readingHTML:readingHTML,refresh:function(){enhance(true);}};
 })(typeof globalThis!=='undefined'?globalThis:this);
