@@ -331,6 +331,15 @@
       const current=await refreshPaymentReadiness();
       if(!isCheckoutReady(current)){message(messageId,"토스페이먼츠 결제 연결이 아직 열리지 않았어요.");return;}
       if(!productCode){message(messageId,"상품 정보를 확인하지 못했어요.");return;}
+      /* 2026-12-07: 같은 명식으로 이미 결제한 평생사주면 새 주문을 만들지 않고 바로 열어 준다 */
+      if(productCode==="LIFETIME_SAJU"&&typeof root.guiinRefreshPurchaseAccess==="function"&&typeof root.hasPremiumLifetime==="function"){
+        try{await timed(root.guiinRefreshPurchaseAccess({scope:"lifetime",silent:true}),8000,"owned_check_timeout");}catch(_e){}
+        if(root.hasPremiumLifetime()){
+          message(messageId,"이미 결제한 평생사주예요. 추가 결제 없이 바로 열어 드릴게요.");
+          try{if(typeof root.guiinShowOwnedLifetime==="function")root.guiinShowOwnedLifetime();}catch(_e){}
+          return;
+        }
+      }
       try{root.__guiinTrack&&root.__guiinTrack.send("pay_start",String(productCode))}catch(_e){}
       if(typeof root.TossPayments!=="function")await timed(loadTossSdk(),10000,"toss_sdk_timeout");
       if(typeof root.TossPayments!=="function")throw new Error("toss_sdk_missing");

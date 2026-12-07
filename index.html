@@ -50,7 +50,7 @@
 <link rel="preload" as="script" href="expert-interpreter.js?v=guiin-v63-20261011">
 <link rel="preload" as="script" href="deep-interpretation-v3.js?v=20260918e">
 <script async id="tossSdk" src="https://js.tosspayments.com/v2/standard"></script>
-<script defer src="toss-payment.js?v=20261201-y27"></script>
+<script defer src="toss-payment.js?v=20261207-owned"></script>
 <style>
 :root{
  --bg:#fffaf1;--paper:#fffefa;--ink:#203128;--sub:#7c837d;--line:#ece5d7;
@@ -3014,7 +3014,17 @@ function restoreProfile(){
   if($('myName'))$('myName').textContent=(v.name||'사용자')+'님'; if($('myBirth'))$('myBirth').textContent=`${v.year}년 ${v.month}월 ${v.day}일 (${v.calendar||'양력'})`;
   if($('manageName')){$('manageName').textContent=(v.name||'사용자');$('manageBirth').textContent=`${v.year}년 ${v.month}월 ${v.day}일 (${v.calendar||'양력'})`;}
   if(window.GuiinSaju){try{chart=GuiinSaju.calculate(v);}catch(_e){}}
+  /* 2026-12-07: 앱이 튕기거나 새로고침되어 저장된 명식으로 다시 열릴 때도 서버 결제 내역을 다시 확인해 평생사주를 열어 준다 */
+  if(chart?.pillars)guiinScheduleLifetimeRestore();
  }catch(e){}
+}
+function guiinScheduleLifetimeRestore(){
+ try{
+  clearTimeout(window.__guiinLifetimeRestoreTimer);
+  window.__guiinLifetimeRestoreTimer=setTimeout(function(){
+   try{if(chart?.pillars&&typeof guiinRefreshPurchaseAccess==='function')guiinRefreshPurchaseAccess({scope:'lifetime',silent:true});}catch(_e){}
+  },60);
+ }catch(_e){}
 }
 function submitSaju(){
  if(!guiinSafeActionReady('사주'))return;
@@ -6843,7 +6853,17 @@ function openPaySheet(uses,price){
 /* 구버전 호출 호환용: 신규 구매에는 AI_CHAT_* 상품코드만 사용합니다. */
 function guiinCloverProductCode(base,bonus,price){return guiinAiPassProductCode(Number(base||0)+Number(bonus||0),price);}
 function closePaySheet(){const s=$('paySheet');if(s)s.classList.remove('on');}
-function openPremiumPay(){if($('premiumPayMsg'))$('premiumPayMsg').textContent='';$('premiumSheet')?.classList.add('on');refreshPaymentReadiness();}
+function openPremiumPay(){
+ if(hasPremiumLifetime()){guiinShowOwnedLifetime();return;}
+ if($('premiumPayMsg'))$('premiumPayMsg').textContent='';$('premiumSheet')?.classList.add('on');refreshPaymentReadiness();
+ /* 2026-12-07: 이미 결제한 명식이면 결제창 대신 바로 평생사주를 연다 (튕긴 뒤 중복 결제 방지) */
+ if(chart?.pillars)guiinRefreshPurchaseAccess({scope:'lifetime',silent:true}).then(function(){if(hasPremiumLifetime())guiinShowOwnedLifetime();}).catch(function(){});
+}
+function guiinShowOwnedLifetime(){
+ try{closePremiumPay();}catch(_e){}
+ try{currentTab='summary';renderResult();go('result');}catch(_e){}
+ try{showGuiinPopup('이미 결제한 평생사주예요. 추가 결제 없이 바로 열어 드렸어요.','결제 내역을 찾았어요');}catch(_e){}
+}
 function closePremiumPay(){$('premiumSheet')?.classList.remove('on');}
 function openCompatPay(){if($('compatPayMsg'))$('compatPayMsg').textContent='';$('compatSheet')?.classList.add('on');refreshPaymentReadiness();}
 function closeCompatPay(){$('compatSheet')?.classList.remove('on');}
