@@ -4350,6 +4350,16 @@ function guiinPaidResourceDescriptor(productCode){
  }
  return null;
 }
+/* 2026-12-08: 결제 전에 원국이 비어 있지 않은지 확인(서버도 같은 기준으로 다시 막음). 키 계산·저장 내용은 바꾸지 않는다. */
+function guiinPaidResourceComplete(desc){
+ const P=/^[갑을병정무기경신임계][자축인묘진사오미신유술해]$/;
+ const person=p=>!!p&&[p.year,p.month,p.day].every(v=>Number.isInteger(v))&&p.month>=1&&p.month<=12&&p.day>=1&&p.day<=31;
+ const pillars=f=>!!f&&['year','month','day'].every(k=>P.test(String(f[k]||'')));
+ const ni=desc?.normalized_input,cf=desc?.chart_facts;
+ if(ni?.kind==='lifetime_saju')return person(ni.person)&&pillars(cf?.pillars);
+ if(ni?.kind==='premium_compat')return Array.isArray(ni.pair)&&ni.pair.length===2&&ni.pair.every(person)&&Array.isArray(cf?.pair)&&cf.pair.length===2&&cf.pair.every(pillars);
+ return false;
+}
 async function guiinSha256Hex(value){
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(value)));
  return Array.from(new Uint8Array(buf),x=>x.toString(16).padStart(2,'0')).join('');
@@ -4362,7 +4372,7 @@ async function guiinEnsurePaidResourceSnapshot(productCode){
  /* 2026-12-01: 2027년 운세(YEAR_2027)는 평생사주와 같은 명식 키를 쓴다 → 열람 권한은 서버가 fortune_2027 이용권으로만 확인 */
  const code=String(productCode||'')==='YEAR_2027'?'LIFETIME_SAJU':String(productCode||'');
  if(!['LIFETIME_SAJU','PREMIUM_COMPAT'].includes(code))return null;
- const desc=guiinPaidResourceDescriptor(code);if(!desc)throw new Error('paid_resource_input_required');
+ const desc=guiinPaidResourceDescriptor(code);if(!desc||!guiinPaidResourceComplete(desc))throw new Error('paid_resource_input_required');
  try{await window.GuiinMemberData?.ensureServerGuest?.();}catch(_e){}
  const subjectKey=guiinPaidSubjectKey();
  const signature=subjectKey+'|'+desc.rule+'|'+JSON.stringify(desc.normalized_input);
