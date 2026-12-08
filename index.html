@@ -2763,7 +2763,7 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
 <section id="payments" class="screen"><div class="topbar"><button class="ghost" onclick="go('mypage')" data-guiin-nav="mypage">‹</button><div class="brand"><div class="brandline">결제 내역</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>결제 내역</h3><div id="paymentHistoryView"></div><p class="utilityHint">승인된 결제와 구매 내역만 표시됩니다.</p></div></div></section>
 <section id="profiles" class="screen"><div class="topbar"><button class="ghost" onclick="go('mypage')" data-guiin-nav="mypage">‹</button><div class="brand"><div class="brandline">저장한 프로필</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>내 사주 프로필</h3><div id="savedProfileView"></div><button class="ctaGold" onclick="go('saju')" data-guiin-nav="saju">새 사주 입력하기 ›</button></div></div></section>
 <section id="favorites" class="screen"><div class="topbar"><button class="ghost" onclick="go('mypage')" data-guiin-nav="mypage">‹</button><div class="brand"><div class="brandline">자주 보는 서비스</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>자주 보는 서비스</h3><p class="guiinFavNote">서비스로 바로 가는 바로가기야. 콘텐츠를 개별로 저장하는 찜 기능은 아직 없어. AI 상담 기록의 ★ 즐겨찾기는 로그인 후 AI 상담 › 상담 기록에서 볼 수 있어.</p><div class="serviceGrid"><button class="serviceLink" onclick="openResultTab('summary')"><b>평생사주</b><span>장문 심층 리포트</span></button><button class="serviceLink" onclick="goToday()" data-guiin-nav="today"><b>오늘의 운세</b><span>오늘·주간·월간</span></button><button class="serviceLink" onclick="go('match')" data-guiin-nav="match"><b>우리 궁합</b><span>장점·갈등·장기관계</span></button><button class="serviceLink" onclick="go('ask')" data-guiin-nav="ask"><b>AI 사주상담</b><span>내 명식으로 질문</span></button></div></div></div></section>
-<section id="notifications" class="screen"><div class="topbar"><button class="ghost" onclick="go('mypage')" data-guiin-nav="mypage">‹</button><div class="brand"><div class="brandline">알림 설정</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>받고 싶은 소식</h3><label class="settingRow"><span><b>오늘의 운세</b><small>매일 운세 알림</small></span><input type="checkbox" data-notify="daily"></label><label class="settingRow"><span><b>운의 변화</b><small>월운·세운 변화 안내</small></span><input type="checkbox" data-notify="flow"></label><label class="settingRow"><span><b>혜택 알림</b><small>쿠폰·이벤트</small></span><input type="checkbox" data-notify="promo"></label><p class="utilityHint">지금은 알림을 보내는 기능이 준비 중이라 실제 알림은 오지 않아요. 선택한 설정은 이 기기에 저장해 두고, 알림 기능이 열리면 그대로 적용할게요.</p></div></div></section>
+<section id="notifications" class="screen"><div class="topbar"><button class="ghost" onclick="go('mypage')" data-guiin-nav="mypage">‹</button><div class="brand"><div class="brandline">알림 설정</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>받고 싶은 소식</h3><label class="settingRow"><span><b>오늘의 운세</b><small>매일 운세 알림</small></span><input type="checkbox" id="notify_daily" name="notify_daily" data-notify="daily"></label><label class="settingRow"><span><b>운의 변화</b><small>월운·세운 변화 안내</small></span><input type="checkbox" id="notify_flow" name="notify_flow" data-notify="flow"></label><label class="settingRow"><span><b>혜택 알림</b><small>쿠폰·이벤트</small></span><input type="checkbox" id="notify_promo" name="notify_promo" data-notify="promo"></label><p class="utilityHint">지금은 알림을 보내는 기능이 준비 중이라 실제 알림은 오지 않아요. 선택한 설정은 이 기기에 저장해 두고, 알림 기능이 열리면 그대로 적용할게요.</p></div></div></section>
 <section id="coupons" class="screen"><div class="topbar"><button class="ghost" onclick="go('mypage')" data-guiin-nav="mypage">‹</button><div class="brand"><div class="brandline">쿠폰함</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>쿠폰 · 혜택</h3><p>현재 발급된 쿠폰은 없습니다.</p><div class="trustBox">쿠폰이 발급되면 사용 가능 여부와 최종 결제금액을 결제 단계에서 확인할 수 있습니다.</div></div></div></section>
 <section id="customer" class="screen"><div class="topbar"><button class="ghost" onclick="go('mypage')" data-guiin-nav="mypage">‹</button><div class="brand"><div class="brandline">고객센터 · FAQ</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>무엇을 도와드릴까요?</h3><p><b>전화 상담은 제공하지 않습니다.</b><br>결제·이용·환불·사주 결과 관련 문의는 문의게시판을 이용해 주세요.<br>고객센터 대표번호 0507-1464-3343은 사업자 연락처로 안내됩니다.</p><button class="kakaoSupport" onclick="openCustomerCenter()">문의게시판 이용하기 ›</button><button class="softBtn" onclick="window.open('http://pf.kakao.com/_TLTrX','_blank','noopener')">카카오톡 채널 문의 ›</button><div class="faq"><details><summary>결제했는데 내용이 열리지 않아요</summary><p>결제 승인 후에도 구매한 내용이 열리지 않으면 결제 내역을 다시 확인한 뒤 고객센터로 문의해 주세요.</p></details><details><summary>출생시간을 모르면 어떻게 하나요?</summary><p>시주 관련 해석의 강도를 낮추고, 출생시간 없이 확인 가능한 부분과 구분해서 설명합니다.</p></details><details><summary>신살이 많으면 안 좋은 사주인가요?</summary><p>아니요. 신살은 보조 정보입니다. 귀인사주는 신살 하나로 사건을 단정하지 않고 원국·오행·십신·대운과 함께 읽습니다.</p></details><details><summary>AI는 무엇을 기준으로 답하나요?</summary><p>귀인사주 엔진이 계산한 명식을 그대로 Worker에 전달하고, AI가 명식을 임의로 다시 계산하지 않도록 구성되어 있습니다.</p></details></div></div></div></section>
 <section id="appinfo" class="screen"><div class="topbar"><button class="ghost" onclick="go('mypage')" data-guiin-nav="mypage">‹</button><div class="brand"><div class="brandline">서비스 정보</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>☘ 귀인사주</h3><p>좋은 인연이, 좋은 운을 만듭니다.</p><div class="paidDisclaimer"><b>사업자 정보</b><br>상호: 귀인사주 · 대표자: 강진아<br>사업자등록번호: 584-69-00863<br>통신판매업 신고번호: 제 2026-서울중랑-1239 호<br>사업장 주소: 서울특별시 중랑구 용마산로139나길 23<br>고객센터 0507-1464-3343<br>이메일 blue_wls@naver.com<br>호스팅 서비스 제공자 Cloudflare, Inc.<br><a href="company.html" target="_blank" rel="noopener">회사소개·사업자정보</a><br><a href="inquiry.html" target="_blank" rel="noopener">문의게시판</a><br><a href="http://pf.kakao.com/_TLTrX" target="_blank" rel="noopener">카카오톡 채널 문의</a></div><div class="infoRows"><div><span>평생사주</span><b>5,900원</b></div><div><span>프리미엄 궁합</span><b>7,900원</b></div><div><span>AI 상담</span><b>처음 3회 무료</b></div><div><span>AI 사주 분석 질문 이용권</span><b>3회 1,100원부터</b></div></div><button class="softBtn" onclick="go('paymentInfo')" data-guiin-nav="paymentInfo">결제·상품 안내 ›</button><button class="softBtn" onclick="go('terms')" data-guiin-nav="terms">이용약관 ›</button><button class="softBtn" onclick="go('privacy')" data-guiin-nav="privacy">개인정보처리방침 ›</button><button class="softBtn" onclick="go('refund')" data-guiin-nav="refund">환불정책 ›</button></div></div></section>
@@ -2776,7 +2776,7 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
 <script src="deep-interpretation-v3.js?v=20260918e"></script>
 <script src="guiin-runtime-config.js?v=20261009-isolation-20260920prod1"></script>
 <script src="guiin-production-guard-v6.27.js?v=20261009-isolation"></script>
-<script src="member-data-v1.js?v=20261201-p"></script>
+<script src="member-data-v1.js?v=20261208-e02"></script>
 <script>function guiinPayInfoSaved(){var c="";try{c=sessionStorage.getItem("guiin_payinfo_pick")||"";}catch(_e){}return /^(LIFETIME_SAJU|PREMIUM_COMPAT|AI_CHAT_(3|6|9|18))$/.test(c)?c:"LIFETIME_SAJU";}function guiinPayInfoPick(code,fromTap){try{var root=document.getElementById("paymentInfo");if(!root)return;var found=false;root.querySelectorAll("[data-pay-panel]").forEach(function(p){var on=p.getAttribute("data-pay-panel")===code;p.hidden=!on;if(on)found=true;});if(!found)return;root.querySelectorAll("[data-pay-pick]").forEach(function(b){var on=b.getAttribute("data-pay-pick")===code;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});try{sessionStorage.setItem("guiin_payinfo_pick",code);}catch(_e){}if(fromTap){var sel=root.querySelector('[data-pay-panel="'+code+'"]');if(sel){var r=sel.getBoundingClientRect();if(r.top>window.innerHeight-120)sel.scrollIntoView({behavior:"smooth",block:"center"});}}}catch(_e){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){guiinPayInfoPick(guiinPayInfoSaved())},{once:true});else guiinPayInfoPick(guiinPayInfoSaved());</script>
 <section id="terms" class="screen"><div class="topbar"><button class="ghost" onclick="go('appinfo')" data-guiin-nav="appinfo">‹</button><div class="brand"><div class="brandline">이용약관</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>이용약관 안내</h3><p>귀인사주는 무료 명식·운세·궁합·AI 상담과 프리미엄 평생사주·프리미엄 궁합·AI 사주상담 질문 패키지를 제공합니다. 상품별 가격, 제공 시점, 이용기간, 환불 기준을 결제 전에 표시하며 전체 약관 전문은 별도 페이지에서 바로 확인할 수 있습니다.</p><div class="paidDisclaimer">사주·운세·궁합·AI 상담은 참고 정보이며 의료·법률·세무·투자 등 전문 판단을 대신하지 않습니다.</div><p class="utilityHint">전체 약관은 <a href="terms.html" target="_blank" rel="noopener">이용약관 전문</a>에서 확인할 수 있습니다.</p></div></div></section>
 <section id="privacy" class="screen"><div class="topbar"><button class="ghost" onclick="go('appinfo')" data-guiin-nav="appinfo">‹</button><div class="brand"><div class="brandline">개인정보처리방침</div></div><span></span></div><div class="pagePad"><div class="card utilityCard"><h3>개인정보 안내</h3><p>사주 입력정보, 카카오 로그인 식별정보, AI 상담 내용, 주문·결제 상태 등은 서비스 제공에 필요한 범위에서 처리될 수 있습니다. 주민등록번호 등 고유식별정보는 서비스 운영을 위해 수집하지 않습니다.</p><p class="utilityHint">수집 항목·이용 목적·보유기간·외부서비스 이용 내용은 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 전문</a>에서 확인할 수 있습니다.</p></div></div></section>
@@ -7059,14 +7059,34 @@ function guiinRememberClientError(kind,message){
     localStorage.setItem(key,JSON.stringify(arr.slice(-10)));
   }catch(_e){}
 }
+/* 2026-12-08 E-10: 화면 오류를 운영 서버로도 보낸다(같은 오류는 한 번, 페이지당 최대 5건).
+   보내는 값: 오류 문장·파일·줄·스택·화면 이름뿐. 입력값(이름·생년월일·상담 내용)은 보내지 않고, 서버가 한 번 더 개인정보를 지운다. */
+const guiinErrReport={sent:0,seen:new Set()};
+function guiinReportClientError(kind,message,ev){
+  try{
+    const msg=String(message||'').slice(0,300);
+    const src=String(ev?.filename||'');
+    if(!msg||/^Script error\.?$/i.test(msg))return;            /* 다른 도메인 스크립트: 내용을 알 수 없음 */
+    if(/^(chrome|moz|safari|safari-web)-extension:/i.test(src))return; /* 브라우저 확장 프로그램 오류 */
+    const k=kind+'|'+msg+'|'+src+'|'+(ev?.lineno||0);
+    if(guiinErrReport.seen.has(k)||guiinErrReport.sent>=5)return;
+    guiinErrReport.seen.add(k);guiinErrReport.sent++;
+    const stack=String((ev?.error||ev?.reason)?.stack||'').slice(0,1200);
+    fetch(guiinStableApiBase()+'/api/client-error',{method:'POST',keepalive:true,credentials:'omit',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({kind:kind==='promise'?'unhandledrejection':'error',message:msg,source:src.split('?')[0],line:ev?.lineno||0,col:ev?.colno||0,stack,
+        page:location.pathname,screen:String(location.hash||'#home').slice(1,40),release:'20261208-e10'})}).catch(()=>{});
+  }catch(_e){}
+}
 window.addEventListener('error',e=>{
   const msg=e?.message||'unknown_error';
   if(/ResizeObserver loop/i.test(msg))return;
   guiinRememberClientError('error',msg);
+  guiinReportClientError('error',msg,e);
 });
 window.addEventListener('unhandledrejection',e=>{
   const msg=e?.reason?.message||String(e?.reason||'unhandled_rejection');
   guiinRememberClientError('promise',msg);
+  guiinReportClientError('promise',msg,e);
 });
 
 function showNetNotice(msg,ms=3200){
@@ -8485,19 +8505,19 @@ async function withdrawGuiin(){
 }
 function guiinAuthErrorMessage(code,stage,authProvider){
   const map={
-    login_state_required:'로그인 상태값이 없어 인증을 완료하지 못했어요.',
+    login_state_required:'로그인 요청 정보가 없어 인증을 완료하지 못했어요. 다시 시도해 주세요.',
     login_state_not_found:'로그인 요청 정보를 찾지 못했어요. 카카오 로그인을 처음부터 다시 시도해 주세요.',
     login_state_expired:'로그인 시간이 만료됐어요. 카카오 로그인을 다시 시도해 주세요.',
     login_state_already_used:'이미 처리된 로그인 요청이에요. 카카오 로그인을 새로 시작해 주세요.',
     kakao_access_denied:'카카오 동의가 취소됐어요.',
     kakao_authorization_failed:'카카오 인증이 완료되지 않았어요.',
     kakao_authorization_code_missing:'카카오 인증 코드가 전달되지 않았어요.',
-    kakao_token_exchange_failed:'카카오 토큰 발급에 실패했어요. Redirect URI·Client Secret 설정을 확인해 주세요.',
+    kakao_token_exchange_failed:'카카오 로그인을 마치지 못했어요. 잠시 후 다시 시도해 주세요.',
     kakao_userinfo_failed:'카카오 사용자 정보를 불러오지 못했어요.',
     naver_access_denied:'네이버 동의가 취소됐어요.',
     naver_authorization_failed:'네이버 인증이 완료되지 않았어요.',
     naver_authorization_code_missing:'네이버 인증 코드가 전달되지 않았어요.',
-    naver_token_exchange_failed:'네이버 토큰 발급에 실패했어요. Callback URL·Client Secret 설정을 확인해 주세요.',
+    naver_token_exchange_failed:'네이버 로그인을 마치지 못했어요. 잠시 후 다시 시도해 주세요.',
     naver_userinfo_failed:'네이버 사용자 정보를 불러오지 못했어요.',
     user_not_active:'사용할 수 없는 계정 상태예요.',
     auth_fragment_missing:'로그인 결과가 브라우저에서 유실됐어요. Safari에서 다시 로그인해 주세요.'
@@ -8505,7 +8525,8 @@ function guiinAuthErrorMessage(code,stage,authProvider){
   const isNaver=authProvider==='naver'||String(code||'').indexOf('naver_')===0;
   let base=map[code]||'카카오 로그인 처리 중 오류가 발생했어요.';
   if(isNaver)base=base.replace(/카카오/g,'네이버');
-  return `${base} (${code}${stage?' · '+stage:''})`;
+  /* 2026-12-08 E-14: 고객 화면에는 개발 단계명을 빼고 문의용 오류 번호만 붙인다 */
+  return `${base} (오류 번호: ${code})`;
 }
 function handleGuiinAuthCallback(){
   const raw=location.hash.startsWith('#')?location.hash.slice(1):'';
@@ -8548,6 +8569,13 @@ function handleGuiinAuthCallback(){
 
   if(err){
     if(provider==='naver')window.guiinPendingAuthProvider='naver';
+    /* 2026-12-08 E-08: 인앱 브라우저 재요청·뒤로가기로 같은 로그인 콜백이 두 번 열리면 두 번째가 'already_used'로 돌아온다.
+       이미 로그인이 끝난 상태라면 오류를 띄우지 않고 로그인 완료 화면으로 보낸다. */
+    if((err==='login_state_already_used'||err==='login_state_not_found')&&String(guiinAuthSession()?.token||'').indexOf('usr_')===0){
+      try{history.replaceState(null,'',location.pathname+'#loginComplete');}catch(_e){}
+      syncAuthUI();go('loginComplete');
+      return true;
+    }
     const msg=guiinAuthErrorMessage(err,stage,provider);
     history.replaceState(null,'',location.pathname+'#login');
     const m=$('loginMsg');if(m)m.textContent=msg;

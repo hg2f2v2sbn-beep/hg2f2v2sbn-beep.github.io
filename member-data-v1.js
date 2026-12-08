@@ -156,13 +156,42 @@
     return h;
   }
 
-  async function request(path,opt={}){
+  /* 2026-12-08 E-02: 화면을 오갈 때마다 같은 목록을 다시 받아 서버 요청 한도(429)에 걸리던 문제.
+     - 목록(GET /api/profiles, /api/conversations)은 15초 동안 재사용하고, 같은 요청이 동시에 나가면 하나로 합친다.
+     - 저장·삭제 등 쓰기 요청이 성공하거나 실패하면 목록 캐시를 바로 비운다(오래된 목록을 보여 주지 않게).
+     - GET이 429를 받으면 Retry-After(최대 4초)만큼 기다렸다가 한 번만 다시 시도한다. 쓰기 요청은 다시 보내지 않는다. */
+  const LIST_TTL_MS=15000,listCache=new Map(),listInflight=new Map();
+  function clearListCache(){listCache.clear();listInflight.clear();}
+  function sleep(ms){return new Promise(res=>setTimeout(res,ms));}
+  async function rawRequest(path,opt={}){
     const headers=await sessionHeaders(opt.headers||{});
     if(opt.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
-    const r=await root.fetch(apiBase()+path,{
-      ...opt,headers,mode:"cors",cache:"no-store"
-    });
+    return root.fetch(apiBase()+path,{...opt,headers,mode:"cors",cache:"no-store"});
+  }
+  async function request(path,opt={}){
+    const method=String(opt.method||"GET").toUpperCase();
+    if(method!=="GET"){
+      try{return await readJsonResponse(await rawRequest(path,opt));}
+      finally{clearListCache();}
+    }
+    let r=await rawRequest(path,opt);
+    if(r.status===429){
+      const ra=Number(r.headers&&r.headers.get&&r.headers.get("Retry-After"));
+      await sleep(Math.min(4000,Math.max(800,(Number.isFinite(ra)&&ra>0?ra:2)*1000)));
+      r=await rawRequest(path,opt);
+    }
     return readJsonResponse(r);
+  }
+  async function cachedList(path){
+    const key=subjectKey()+"|"+path,now=Date.now();
+    const hit=listCache.get(key);
+    if(hit&&now-hit.at<LIST_TTL_MS)return hit.data;
+    if(listInflight.has(key))return listInflight.get(key);
+    const job=request(path,{method:"GET",headers:{"Accept":"application/json"}})
+      .then(d=>{listCache.set(key,{at:Date.now(),data:d});return d;})
+      .finally(()=>listInflight.delete(key));
+    listInflight.set(key,job);
+    return job;
   }
 
   function civilInput(input={}){
@@ -223,7 +252,7 @@
 
   async function listProfiles(){
     const owner=subjectKey();
-    const d=await request("/api/profiles",{method:"GET",headers:{"Accept":"application/json"}});
+    const d=await cachedList("/api/profiles");
     if(subjectKey()!==owner)throw new Error("context_session_changed");
     const rows=Array.isArray(d?.profiles)?d.profiles:[];
     try{set(ls(),PROFILE_CACHE_KEY,JSON.stringify(rows));}catch(_){}
@@ -425,7 +454,7 @@
     return ctx;
   }
   async function listConversations(){
-    const d=await request("/api/conversations",{method:"GET",headers:{"Accept":"application/json"}});
+    const d=await cachedList("/api/conversations");
     return Array.isArray(d?.conversations)?d.conversations:[];
   }
   async function listMessages(id){
