@@ -115,6 +115,15 @@ const popup=p=>p.evaluate(()=>{const l=document.getElementById('guiinToastLayer'
     ok(toss.some(t=>t[0]==='amount'&&t[1]===price&&t[2]==='KRW')&&toss.some(t=>t[0]==='window'),`결제(${code}): 토스 결제창에 ${price}원 전달`);
     ok(!T.calls.some(c=>/\/api\/kcp\//.test(c.k)),`결제(${code}): 옛 KCP 경로 호출 없음`);
     ok(T.errs.length===0,`결제(${code}): JS 오류 없음 `+JSON.stringify(T.errs.slice(0,3)));await T.close();}
+  // 12/8: 원국이 비어 있으면(예: 기둥 값 없음) 결제 전에 멈춘다 — 원국 저장·주문·토스 창 모두 없음, 안내 문구
+  {const T=await open({session:SESSION,pay:true});await freeSaju(T.p);await T.p.waitForTimeout(800);
+   await T.p.evaluate(()=>{chart.pillars.day.ko='';});
+   await T.p.evaluate(()=>openPremiumPay());await T.p.waitForTimeout(800);await T.p.check('#premiumPayConsent');await T.p.waitForTimeout(200);
+   await T.p.click('#premiumPayBtn');await T.p.waitForTimeout(2000);
+   const msg=await T.p.textContent('#premiumPayMsg'),toss=await T.p.evaluate(()=>window.__toss||[]);
+   ok(!T.calls.some(c=>c.k==='POST /api/chart-snapshots'||c.k==='POST /api/orders')&&!toss.some(t=>t[0]==='window'),'빈 원국: 원국 저장·주문·결제창 없음');
+   ok(/결제되지 않았어요/.test(msg||'')&&T.errs.length===0,'빈 원국: 다시 보고 결제하라는 안내 ('+(msg||'').slice(0,40)+') '+JSON.stringify(T.errs.slice(0,2)));
+   await T.close();}
   // 결제 모듈(toss-payment.js)을 못 받았을 때: 오류 없이 안내만 하고 주문을 만들지 않는다
   {const T=await open({session:SESSION,pay:true,blockFile:'toss-payment.js'});await T.p.waitForTimeout(800);
    await T.p.evaluate(()=>openPaySheet(3,1100));await T.p.waitForTimeout(800);await T.p.check('#walletPayConsent');

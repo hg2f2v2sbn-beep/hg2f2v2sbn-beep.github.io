@@ -446,7 +446,12 @@
       });
     }catch(err){
       console.warn("GUIIN_TOSS_START_FAILED",err);
-      message(messageId,"토스페이먼츠 결제창을 열지 못했어요. 잠시 후 다시 시도해 주세요.");
+      /* 2026-12-08: 원국이 비었거나 맞지 않으면 결제창을 열지 않는다(결제 안 됨). 다시 보고 결제하도록 안내 */
+      if(/^paid_resource_(input_required|snapshot_invalid|key_mismatch)$/.test(String(err?.message||""))){
+        message(messageId,productCode==="PREMIUM_COMPAT"?"궁합 정보가 비어 있어서 결제를 멈췄어요(결제되지 않았어요). 두 사람 정보를 넣고 궁합을 다시 본 뒤 결제해 주세요."
+          :"사주 정보가 비어 있어서 결제를 멈췄어요(결제되지 않았어요). 생년월일을 넣고 사주를 다시 본 뒤 결제해 주세요.");
+        try{root.__guiinTrack&&root.__guiinTrack.send("pay_blocked_empty_chart",String(productCode))}catch(_e){}
+      }else message(messageId,"토스페이먼츠 결제창을 열지 못했어요. 잠시 후 다시 시도해 주세요.");
     }finally{
       if(!keepBusy){activePaymentWindow=null;setBusy(false);if(btn)btn.disabled=false;}
     }
