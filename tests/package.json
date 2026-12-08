@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "귀인사주 사이트 자동 테스트 (운영 서버 호출 없음)",
+  "scripts": {
+    "test": "node syntax.test.js && node engine.test.js && node member-data.test.js && node browser.test.js",
+    "test:fast": "node syntax.test.js && node engine.test.js && node member-data.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

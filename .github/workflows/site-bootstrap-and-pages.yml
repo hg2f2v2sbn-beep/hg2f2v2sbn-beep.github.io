@@ -9,7 +9,11 @@ concurrency:
   group: guiin-pages
   cancel-in-progress: false
 jobs:
+  # 테스트가 실패하면 build·deploy가 실행되지 않아 운영 사이트가 바뀌지 않는다.
+  test:
+    uses: ./.github/workflows/site-tests.yml
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout public site only
