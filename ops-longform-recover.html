@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>귀인사주 운영 · 장문 리포트 복구</title>
+<style>
+body{margin:0;background:#FBF7EE;color:#1B221E;font:15px/1.6 system-ui,"Noto Sans KR",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;color:#123F30;margin:0 0 6px}
+p.note{color:#5B635E;font-size:13px;margin:4px 0}
+.box{background:#fff;border:1px solid #E4DCCB;border-radius:12px;padding:14px 16px;margin:14px 0}
+label{font-weight:600;font-size:13px;display:block;margin:6px 0 2px}
+input,select{font:inherit;padding:8px 10px;border:1px solid #cfc6b3;border-radius:8px;width:100%;box-sizing:border-box;background:#fff}
+button{font:inherit;font-weight:700;padding:9px 14px;border-radius:9px;border:0;background:#123F30;color:#fff;cursor:pointer;min-height:40px}
+button.sub{background:#fff;color:#123F30;border:1.5px solid #123F30}
+button:disabled{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+th,td{border-bottom:1px solid #E4DCCB;padding:8px;text-align:left;vertical-align:top}
+th{background:#F3EDDF}
+.ok{color:#2E7D4F;font-weight:700}.bad{color:#B4412B;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+code{font-size:12px;overflow-wrap:anywhere}
+#frameHost{position:absolute;left:-9999px;top:0;width:420px;height:800px;overflow:hidden}
+</style>
+</head>
+<body>
+<main>
+<h1>장문 리포트 복구 (결제했는데 리포트가 없는 주문)</h1>
+<p class="note">관리자 전용. 서버에 <code>/api/support/admin/longform/missing</code>, <code>/seed</code>가 배포된 뒤에만 동작합니다. 결제·주문·이용 권한은 바꾸지 않고, 리포트 생성 대기 행만 만듭니다. 생성은 서버 크론이 5분 안에 합니다(건당 AI 비용 약 130원).</p>
+<p class="note">관리자 토큰과 고객 생년월일은 이 화면에만 보이고 브라우저에 저장하지 않습니다. 작업이 끝나면 탭을 닫아 주세요.</p>
+
+<div class="box">
+ <div class="row">
+  <div><label for="api">API 주소</label><input id="api" value="https://guiin-saju-api.blue-wls.workers.dev"></div>
+  <div><label for="tok">관리자 토큰 (SUPPORT_ADMIN_TOKEN)</label><input id="tok" type="password" autocomplete="off"></div>
+ </div>
+ <p style="margin:10px 0 0"><button id="load" type="button">목록 불러오기</button> <span id="status" class="note"></span></p>
+</div>
+
+<div class="box">
+ <table><thead><tr><th>#</th><th>종류</th><th>권한 지급</th><th>대상</th><th>이름</th><th>기둥 확인</th><th>처리</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="note">목록을 불러오세요.</td></tr></tbody></table>
+</div>
+<p class="note">“차트 계산”은 사이트의 실제 계산 코드를 숨은 화면에서 그대로 실행해 고객이 결제 화면에서 보냈을 자료와 같은 자료를 만듭니다. 서버가 저장된 기둥과 다시 비교해 다르면 거절합니다.</p>
+</main>
+<div id="frameHost" aria-hidden="true"></div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var ITEMS=[],FRAME=null,FRAME_READY=null;
+var KIND={saju:"평생사주",compat:"프리미엄 궁합",y2027:"2027 운세"};
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function say(t){$("status").textContent=t||""}
+function api(path,init){
+  init=init||{};init.headers=Object.assign({"Accept":"application/json","Authorization":"Bearer "+$("tok").value.trim()},init.headers||{});
+  init.cache="no-store";
+  return fetch($("api").value.replace(/\/+$/,"")+path,init).then(function(r){return r.json().catch(function(){return {}}).then(function(j){j.__status=r.status;return j})});
+}
+function frame(){
+  if(FRAME_READY)return FRAME_READY;
+  FRAME_READY=new Promise(function(res,rej){
+    FRAME=document.createElement("iframe");FRAME.src="index.html#home";FRAME.title="계산용";
+    FRAME.onload=function(){
+      var w=FRAME.contentWindow,t0=Date.now();
+      (function wait(){
+        try{
+          if(w.GuiinSaju&&typeof w.guiinChartPayload==="function"&&typeof w.submitMatch==="function"&&w.GuiinCompat&&w.GuiinExpert){
+            /* 계산만 쓰고 서버 저장·측정은 하지 않게 막는다 */
+            try{if(w.GuiinMemberData)w.GuiinMemberData.syncProfile=function(){return Promise.resolve(null)}}catch(_){}
+            try{w.__guiinTrack={send:function(){}}}catch(_){}
+            return res(w);
+          }
+        }catch(e){return rej(e)}
+        if(Date.now()-t0>20000)return rej(new Error("계산 화면을 불러오지 못했어요"));
+        setTimeout(wait,200);
+      })();
+    };
+    $("frameHost").appendChild(FRAME);
+  });
+  return FRAME_READY;
+}
+function pillStr(p){if(!p)return "";return ["year","month","day","hour"].map(function(k){return p[k]||""}).filter(Boolean).join(" ")}
+function computeSaju(w,person,name){
+  var inp=Object.assign({},person,{name:name});
+  var c=w.GuiinSaju.calculate(inp);
+  if(!c||!c.pillars)throw new Error("계산 실패");
+  var p=w.guiinChartPayload(c);if(!p)throw new Error("자료 생성 실패");
+  p.consultation_kind="personal";
+  return {chart:p,name:name};
+}
+function computeCompat(w,pair,names){
+  var A=Object.assign({},pair[0],{name:names[0]}),B=Object.assign({},pair[1],{name:names[1]});
+  var orig=w.profileInput;
+  w.profileInput=function(side){return Object.assign({},side==="b"?B:A)};
+  try{w.eval("matchMeta=null");w.submitMatch();}finally{w.profileInput=orig}
+  var m=w.eval("matchMeta");
+  if(!m||!m.a||!m.b||!m.a.pillars||!m.b.pillars)throw new Error("궁합 계산 실패");
+  var a=w.guiinChartPayload(m.a),b=w.guiinChartPayload(m.b);
+  var cp=Object.assign({},a);cp.consultation_kind="compatibility";cp.compatibility_requested=true;
+  var rel=null;try{rel=typeof w.guiinAIRelationshipPayload==="function"?w.guiinAIRelationshipPayload(m):null}catch(_){}
+  cp.compatibility={a:a,b:b,metrics:{score:m.score,love:m.love,personality:m.personality,money:m.money,future:m.future},relationship:rel};
+  return {chart:cp,name:a.name||""};
+}
+function storedText(it){
+  if(it.kind==="compat"&&Array.isArray(it.storedPillars))return it.storedPillars.map(pillStr).join(" / ");
+  return pillStr(it.storedPillars);
+}
+function render(){
+  var tb=$("rows");
+  if(!ITEMS.length){tb.innerHTML='<tr><td colspan="7" class="note">대상 없음. 결제 후 30분이 지났는데 리포트 행이 없는 이용 권한이 없습니다.</td></tr>';return}
+  tb.innerHTML=ITEMS.map(function(it,i){
+    var people=(it.people||[]).map(function(p,k){
+      var opts=(it.names&&it.names[k])||[];
+      var v=it.chosen&&it.chosen[k]!=null?it.chosen[k]:(opts[0]||"");
+      return '<div>'+esc(p.year+"."+p.month+"."+p.day+(p.hourUnknown?" 시간모름":" "+p.hour+":"+String(p.minute==null?0:p.minute).padStart(2,"0"))+" "+(p.calendar||"")+" "+(p.gender||""))+'</div>'+
+        '<input data-i="'+i+'" data-k="'+k+'" class="nm" maxlength="12" placeholder="이름" value="'+esc(v)+'" list="nl'+i+'_'+k+'"><datalist id="nl'+i+'_'+k+'">'+opts.map(function(n){return '<option value="'+esc(n)+'">'}).join("")+'</datalist>';
+    }).join("");
+    var check=it.computed?('<div>저장: '+esc(storedText(it))+'</div><div>계산: '+esc(it.computedText)+'</div>'+(it.match?'<div class="ok">일치</div>':'<div class="bad">불일치</div>')):(it.err?'<div class="bad">'+esc(it.err)+'</div>':'<div class="note">저장: '+esc(storedText(it))+'</div>');
+    var act=it.done?('<span class="ok">'+esc(it.done)+'</span>'):
+      '<button type="button" class="sub" data-calc="'+i+'"'+(it.hasSnapshot?'':' disabled')+'>차트 계산</button> '+
+      '<button type="button" data-seed="'+i+'"'+(it.computed&&it.match?'':' disabled')+'>생성 요청</button>';
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(KIND[it.kind]||it.kind)+'</td><td>'+esc(String(it.grantedAt||"").replace("T"," ").slice(0,16))+'</td><td>'+(it.subjectType==="user"?"회원":"비회원")+'</td><td>'+people+'</td><td>'+check+'</td><td>'+act+'</td></tr>';
+  }).join("");
+}
+/* 사이트가 보내는 자료는 기둥을 pillars{} 또는 year/month/day 필드로 담는다(서버 normalizeChart와 같은 규칙) */
+function payloadPillars(c){
+  if(!c)return null;
+  if(c.pillars&&["year","month","day"].every(function(k){return typeof c.pillars[k]==="string"&&c.pillars[k].trim()}))return c.pillars;
+  if(["year","month","day"].every(function(k){return typeof c[k]==="string"&&c[k].trim()}))return {year:c.year,month:c.month,day:c.day,hour:c.hourUnknown?null:(c.hour||null)};
+  return null;
+}
+function samePillars(it,payload){
+  var key=function(x){return ["year","month","day"].map(function(k){return String((x&&x[k])||"")}).join("|")};
+  var full=function(x){return !!x&&["year","month","day"].every(function(k){return String(x[k]||"").trim()})};
+  if(it.kind==="compat"){
+    var cc=payload.chart.compatibility||{},pa=payloadPillars(cc.a),pb=payloadPillars(cc.b),st=it.storedPillars||[];
+    it.computedText=[pa,pb].map(pillStr).join(" / ");
+    if(!full(pa)||!full(pb)||st.length!==2||!full(st[0])||!full(st[1]))return false;
+    return st.map(key).sort().join("#")===[pa,pb].map(key).sort().join("#");
+  }
+  var pp=payloadPillars(payload.chart);
+  it.computedText=pillStr(pp);
+  if(!full(pp)||!full(it.storedPillars))return false;
+  return key(it.storedPillars)===key(pp);
+}
+document.addEventListener("input",function(e){
+  var t=e.target;if(!t.classList||!t.classList.contains("nm"))return;
+  var it=ITEMS[+t.dataset.i];it.chosen=it.chosen||[];it.chosen[+t.dataset.k]=t.value.trim();it.computed=null;it.match=false;
+});
+document.addEventListener("click",function(e){
+  var c=e.target.closest&&e.target.closest("[data-calc]"),s=e.target.closest&&e.target.closest("[data-seed]");
+  if(c){
+    var it=ITEMS[+c.dataset.calc];c.disabled=true;say("계산 중…");
+    frame().then(function(w){
+      var names=(it.people||[]).map(function(_,k){var v=(it.chosen&&it.chosen[k]!=null)?it.chosen[k]:(((it.names||[])[k]||[])[0]||"");return String(v||"").trim()});
+      if(names.some(function(n){return !n}))throw new Error("이름을 넣어 주세요");
+      var p=it.kind==="compat"?computeCompat(w,it.people,names):computeSaju(w,it.people[0],names[0]);
+      it.computed=p;it.match=samePillars(it,p);it.err=null;say("");
+    }).catch(function(err){it.err=String(err&&err.message||err);it.computed=null;say("")}).then(render);
+  }
+  if(s){
+    var it2=ITEMS[+s.dataset.seed];if(!it2.computed||!it2.match)return;
+    if(!confirm((KIND[it2.kind]||it2.kind)+" 리포트 생성을 요청할까요? 서버가 5분 안에 만듭니다."))return;
+    s.disabled=true;say("요청 중…");
+    api("/api/support/admin/longform/seed",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entitlementId:it2.entitlementId,chart:it2.computed.chart,name:it2.computed.name})})
+      .then(function(j){
+        if(j.ok&&j.seeded)it2.done="요청됨 · 5분 안에 생성";
+        else if(j.ok)it2.done="이미 있음("+(j.state||"")+")";
+        else{it2.err="서버 거절: "+(j.error||j.__status);it2.computed=null}
+        say("");render();
+      }).catch(function(){say("연결 실패");s.disabled=false});
+  }
+});
+$("load").addEventListener("click",function(){
+  if(!$("tok").value.trim()){say("토큰을 넣어 주세요.");return}
+  say("불러오는 중…");
+  api("/api/support/admin/longform/missing").then(function(j){
+    if(!j.ok){say(j.error==="support_admin_unauthorized"?"토큰이 맞지 않아요.":(j.error==="session_required"||j.__status===404?"서버에 기능이 아직 배포되지 않았어요.":"불러오지 못했어요 ("+(j.error||j.__status)+")"));return}
+    ITEMS=j.items||[];say(ITEMS.length+"건");render();
+  }).catch(function(){say("연결 실패")});
+});
+})();
+</script>
+</body>
+</html>
