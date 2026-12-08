@@ -55,6 +55,7 @@ jobs:
           guiin-track-v1.js
           guiin-invite-v1.js
           ops-longform-recover.html
+          ops-errors.html
           guiin-funnel-v1.css
           guiin-funnel-v1.js
           guiin-home-daily-v1.js

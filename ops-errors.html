@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>귀인사주 운영 · 오류 감시</title>
+<style>
+body{margin:0;background:#FBF7EE;color:#1B221E;font:15px/1.6 system-ui,"Noto Sans KR",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;color:#123F30;margin:0 0 6px}h2{font-size:17px;color:#123F30;margin:22px 0 6px}
+p.note{color:#5B635E;font-size:13px;margin:4px 0}
+.box{background:#fff;border:1px solid #E4DCCB;border-radius:12px;padding:14px 16px;margin:14px 0}
+label{font-weight:600;font-size:13px;display:block;margin:6px 0 2px}
+input,select{font:inherit;padding:8px 10px;border:1px solid #cfc6b3;border-radius:8px;width:100%;box-sizing:border-box;background:#fff}
+button{font:inherit;font-weight:700;padding:8px 13px;border-radius:9px;border:0;background:#123F30;color:#fff;cursor:pointer;min-height:38px}
+button.sub{background:#fff;color:#123F30;border:1.5px solid #123F30}
+button:disabled{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+th,td{border-bottom:1px solid #E4DCCB;padding:8px;text-align:left;vertical-align:top}
+th{background:#F3EDDF}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crit{color:#B4412B;font-weight:700}.warn{color:#9A6A00;font-weight:700}.good{color:#2E7D4F;font-weight:700}
+code,pre{font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+details summary{cursor:pointer;color:#123F30}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>오류 감시</h1>
+<p class="note">관리자 전용. 서버 점검(5분마다)과 사이트 화면 오류를 보여 줍니다. 저장된 오류 문장은 서버에서 이메일·전화·긴 숫자·토큰을 지운 값입니다.</p>
+<p class="note">관리자 토큰은 이 화면에만 쓰고 브라우저에 저장하지 않습니다.</p>
+<div class="box">
+ <div class="row">
+  <div><label for="api">API 주소</label><input id="api" value="https://guiin-saju-api.blue-wls.workers.dev"></div>
+  <div><label for="tok">관리자 토큰 (SUPPORT_ADMIN_TOKEN)</label><input id="tok" type="password" autocomplete="off"></div>
+ </div>
+ <p style="margin:10px 0 0"><button id="load" type="button">불러오기</button> <button id="check" class="sub" type="button">지금 점검</button>
+  <label style="display:inline;font-weight:400;margin-left:8px"><input id="showAll" type="checkbox" style="width:auto"> 해결된 오류도 보기</label>
+  <span id="status" class="note"></span></p>
+ <p id="mail" class="note"></p>
+</div>
+<h2>업무 규칙 점검</h2>
+<table><thead><tr><th>항목</th><th>건수</th><th>참고(내부 ID)</th><th>마지막 점검 · 메일</th></tr></thead><tbody id="inv"><tr><td colspan="4" class="note">불러오기를 눌러 주세요.</td></tr></tbody></table>
+<h2>사이트 화면 오류</h2>
+<table><thead><tr><th>오류</th><th>횟수</th><th>처음 · 마지막</th><th>상태</th></tr></thead><tbody id="grp"><tr><td colspan="4" class="note">-</td></tr></tbody></table>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=v=>v?new Date(v).toLocaleString('ko-KR',{hour12:false}):'-';
+function api(path,opt={}){
+  const base=$('api').value.replace(/\/+$/,''),tok=$('tok').value.trim();
+  if(!tok)return Promise.reject(new Error('관리자 토큰을 입력해 주세요.'));
+  return fetch(base+path,{...opt,headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'}}).then(async r=>{
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401)throw new Error('토큰이 맞지 않아요.');
+    if(r.status===404)throw new Error('서버에 오류 감시 기능이 아직 배포되지 않았어요.');
+    if(!r.ok||!j.ok)throw new Error('서버 오류: '+(j.error||r.status));
+    return j;
+  });
+}
+function renderInv(list){
+  $('inv').innerHTML=list.length?list.map(a=>{
+    const v=Number(a.value||0),cls=v>0||/check_error/.test(a.detail||'')?(a.severity==='critical'?'crit':'warn'):'good';
+    return `<tr><td class="${cls}">${v>0?(a.severity==='critical'?'긴급':'주의'):'정상'} · ${esc(a.title||a.key)}</td><td class="${cls}">${v}</td>
+      <td><code>${esc(a.detail||'')}</code>${a.since?`<div class="note">문제 시작: ${t(a.since)}</div>`:''}</td>
+      <td class="note">${t(a.last_checked_at)}<br>메일: ${t(a.last_sent_at)}</td></tr>`;}).join('')
+    :'<tr><td colspan="4" class="note">아직 점검 기록이 없어요. 배포 후 5분 안에 첫 점검이 돌아요. "지금 점검"을 눌러도 됩니다.</td></tr>';
+}
+function renderGroups(gs){
+  $('grp').innerHTML=gs.length?gs.map(g=>`<tr><td><b>${esc(g.message)}</b><div class="note">${esc(g.kind)} · ${esc(g.location||'')} · 화면 ${esc(g.page||'')} · 배포 ${esc(g.release||'')}</div>
+      ${g.sample_stack?`<details><summary>스택</summary><pre>${esc(g.sample_stack)}</pre></details>`:''}</td>
+    <td>${g.count}</td><td class="note">${t(g.first_seen)}<br>${t(g.last_seen)}</td>
+    <td>${g.state==='RESOLVED'?'<span class="good">해결</span>':`<span class="${g.state==='REOPENED'?'crit':'warn'}">${g.state==='REOPENED'?'재발':'미해결'}</span><br><button class="sub" data-fp="${esc(g.fingerprint)}">해결 처리</button>`}</td></tr>`).join('')
+    :'<tr><td colspan="4" class="note">기록된 화면 오류가 없어요.</td></tr>';
+}
+async function load(){
+  $('status').textContent='불러오는 중…';
+  try{
+    const j=await api('/api/support/admin/errors'+($('showAll').checked?'?state=all':''));
+    renderInv(j.invariants||[]);renderGroups(j.groups||[]);
+    $('mail').textContent=j.mail?.configured&&j.mail?.notify?'알림 메일: 설정됨 (같은 항목은 1시간에 한 번)':'알림 메일: 설정 안 됨 — RESEND_API_KEY, SUPPORT_FROM_EMAIL, SUPPORT_NOTIFY_EMAIL을 확인해 주세요.';
+    $('status').textContent='불러옴 '+t(new Date());
+  }catch(e){$('status').textContent=e.message;}
+}
+$('load').onclick=load;$('showAll').onchange=load;
+$('check').onclick=async()=>{
+  $('status').textContent='점검 중…';
+  try{await api('/api/support/admin/errors/check',{method:'POST',body:'{}'});await load();}catch(e){$('status').textContent=e.message;}
+};
+$('grp').addEventListener('click',async e=>{
+  const fp=e.target?.dataset?.fp;if(!fp)return;
+  e.target.disabled=true;
+  try{await api('/api/support/admin/errors/resolve',{method:'POST',body:JSON.stringify({fingerprint:fp})});await load();}catch(err){$('status').textContent=err.message;e.target.disabled=false;}
+});
+</script>
+</body>
+</html>
