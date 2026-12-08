@@ -32,6 +32,66 @@
   let paymentBusy=false;
   let activePaymentWindow=null;
   function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+
+  /* 2026-12-08 결제 전 로그인 권유
+   * 비회원 결제는 그 브라우저에만 묶여서, 다른 브라우저(카톡·인스타 앱 안 → 크롬 등)에서 로그인하면 구매내역이 안 보인다.
+   * 비로그인 상태로 결제 버튼을 누르면 '로그인하고 결제 / 그냥 결제'를 고르게 한다. 그냥 결제를 고르면 이 탭에서는 다시 묻지 않는다. */
+  const NUDGE_SKIP_KEY="guiin_pay_guest_ok_v1",RESUME_KEY="guiin_pay_resume_v1";
+  function signedIn(){
+    try{if(typeof root.guiinAuthSession==="function")return !!root.guiinAuthSession()?.token;}catch(_e){}
+    try{return !!root.GuiinMemberData?.authSession?.();}catch(_e){return false;}
+  }
+  function nudgeTrack(name){try{root.__guiinTrack&&root.__guiinTrack.send("signup_open","paynudge_"+name)}catch(_e){}}
+  function loginNudge(productCode){
+    if(signedIn())return Promise.resolve(true);
+    try{if(sessionStorage.getItem(NUDGE_SKIP_KEY)==="1")return Promise.resolve(true);}catch(_e){}
+    if(typeof root.go!=="function"||!document.getElementById("login"))return Promise.resolve(true);
+    return new Promise(function(resolve){
+      const d=document;
+      const wrap=d.createElement("div");
+      wrap.setAttribute("role","dialog");wrap.setAttribute("aria-modal","true");
+      wrap.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(20,24,22,.45);display:flex;align-items:flex-end;justify-content:center";
+      const box=d.createElement("div");
+      box.style.cssText="width:100%;max-width:480px;background:#fffefa;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.15);font-family:inherit;color:#252b2a";
+      const h=d.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:8px";h.textContent="로그인하고 결제하면 더 안전해요";
+      const p=d.createElement("div");p.style.cssText="font-size:14px;line-height:1.65;color:#5f6762";
+      p.textContent="로그인하지 않고 결제하면 지금 쓰는 브라우저에서만 볼 수 있어요. 카카오톡·인스타 안에서 열었거나 나중에 다른 폰·브라우저로 들어오면 결제한 "+productLabel(productCode)+"이(가) 안 보일 수 있어요.";
+      const b1=d.createElement("button");b1.type="button";
+      b1.style.cssText="width:100%;border:0;border-radius:15px;padding:14px;font-weight:900;font-size:16px;margin-top:16px;background:#FEE500;color:#191919;cursor:pointer";
+      b1.textContent="로그인하고 결제하기";
+      const b2=d.createElement("button");b2.type="button";
+      b2.style.cssText="width:100%;border:0;border-radius:15px;padding:13px;font-weight:800;font-size:15px;margin-top:9px;background:#f3efe5;color:#3e4944;cursor:pointer";
+      b2.textContent="로그인 없이 결제하기";
+      box.append(h,p,b1,b2);wrap.appendChild(box);
+      let done=false;
+      function close(v){if(done)return;done=true;try{wrap.remove();}catch(_e){}resolve(v);}
+      b1.addEventListener("click",function(){
+        nudgeTrack("login");
+        try{localStorage.setItem(RESUME_KEY,JSON.stringify({productCode:String(productCode||""),at:Date.now()}));}catch(_e){}
+        close(false);
+        watchResume();
+        try{root.go("login");root.scrollTo&&root.scrollTo(0,0);}catch(_e){}
+      });
+      b2.addEventListener("click",function(){
+        nudgeTrack("guest");
+        try{sessionStorage.setItem(NUDGE_SKIP_KEY,"1");}catch(_e){}
+        close(true);
+      });
+      wrap.addEventListener("click",function(e){if(e.target===wrap){nudgeTrack("dismiss");close(false);}});
+      d.body.appendChild(wrap);
+      nudgeTrack("shown");
+    });
+  }
+  /* 로그인하고 돌아오면(카카오는 페이지가 새로 열림) 결제를 이어가도록 안내 */
+  function resumeAfterLogin(){
+    let r=null;try{r=JSON.parse(localStorage.getItem(RESUME_KEY)||"null");}catch(_e){}
+    if(!r)return;
+    if(!r.at||Date.now()-Number(r.at)>3600000){try{localStorage.removeItem(RESUME_KEY);}catch(_e){}return;}
+    if(!signedIn())return;
+    try{localStorage.removeItem(RESUME_KEY);}catch(_e){}
+    const msg="로그인됐어요. 이제 결제하면 어느 기기에서 로그인해도 "+productLabel(r.productCode)+"을(를) 볼 수 있어요. 방금 보던 사주를 다시 열고 결제 버튼을 눌러 주세요.";
+    try{if(typeof root.showGuiinPopup==="function")root.showGuiinPopup(msg,"로그인 완료");}catch(_e){}
+  }
   function setBusy(v){
     paymentBusy=!!v;
     try{setPaymentReadinessUI();}catch(_e){}
@@ -341,6 +401,7 @@
           return;
         }
       }
+      if(!(await loginNudge(productCode))){message(messageId,"로그인 후 결제 버튼을 다시 눌러 주세요.");return;}
       try{root.__guiinTrack&&root.__guiinTrack.send("pay_start",String(productCode))}catch(_e){}
       if(typeof root.TossPayments!=="function")await timed(loadTossSdk(),10000,"toss_sdk_timeout");
       if(typeof root.TossPayments!=="function")throw new Error("toss_sdk_missing");
@@ -464,6 +525,17 @@
   root.payNotReady=function(){return start(typeof guiinPaySelection!=="undefined"?guiinPaySelection.productCode:"","payMsg","walletPayBtn");};
   root.premiumPayNotReady=function(){return start("LIFETIME_SAJU","premiumPayMsg","premiumPayBtn");};
   root.compatPayNotReady=function(){return start("PREMIUM_COMPAT","compatPayMsg","compatPayBtn");};
+
+  let resumeTimer=null;
+  function watchResume(){
+    if(resumeTimer)return;
+    let n=0;const t=resumeTimer=setInterval(function(){
+      n++;let has=false;try{has=!!localStorage.getItem(RESUME_KEY);}catch(_e){}
+      if(!has||n>300){clearInterval(t);resumeTimer=null;return;}
+      resumeAfterLogin();
+    },2000);
+  }
+  watchResume();
 
   if(document.readyState==="loading"){
     document.addEventListener("DOMContentLoaded",function(){setButtonLabels();refreshPaymentReadiness();handleReturn();},{once:true});
