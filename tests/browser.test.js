@@ -7,15 +7,15 @@ const MIME={html:'text/html',js:'application/javascript',css:'text/css',webp:'im
 const SESSION=JSON.stringify({token:'usr_mockSESSIONtokenabcdefghijklmnopqrstuvwxyz0123',userId:'user_mock',provider:'kakao'});
 let fail=0;const ok=(c,m)=>{console.log((c?'PASS':'FAIL')+'  '+m);if(!c)fail++;};
 let browser;
-async function open({device='iPhone 13',session=null,apiDown=false,hash='#home',page='/'}={}){
+async function open({device='iPhone 13',session=null,apiDown=false,hash='#home',page='/',pay=false,blockFile=null}={}){
   const ctx=await browser.newContext(device==='Desktop'?{viewport:{width:1280,height:900}}:devices[device]);
-  const calls=[],reports=[];
+  const calls=[],reports=[],mock={chartKey:'ck_mock'};
   await ctx.route('**/*',async r=>{const req=r.request(),u=new URL(req.url()),M=req.method(),P=u.pathname;
     if(u.host===API){
       const H={'access-control-allow-origin':ORIGIN,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,DELETE,OPTIONS','access-control-expose-headers':'Retry-After'};
       if(M==='OPTIONS')return r.fulfill({status:204,headers:H});
       if(apiDown)return r.abort('connectionrefused');
-      calls.push({t:Date.now(),k:M+' '+P});
+      calls.push({t:Date.now(),k:M+' '+P,body:req.postData()||''});
       const j=(o,s=200,h={})=>r.fulfill({status:s,headers:{...H,...h},contentType:'application/json',body:JSON.stringify(o)});
       if(P==='/api/client-error'){reports.push(JSON.parse(req.postData()||'{}'));return j({ok:true},202);}
       if(P==='/api/session/guest')return j({ok:true,guestId:'guest_mock',guestToken:'gst_mockTOKENabcdefghijklmnopqrstuvwxyz0123456789',expiresAt:'2027-06-01T00:00:00Z'},201);
@@ -23,23 +23,31 @@ async function open({device='iPhone 13',session=null,apiDown=false,hash='#home',
       if(P==='/api/profiles'&&M==='POST')return j({ok:true,profile:{id:'profile_1'}},201);
       if(P==='/api/conversations'&&M==='GET')return j({ok:true,conversations:[]});
       if(P==='/api/conversations'&&M==='POST')return j({ok:true,conversation:{id:'conv_1',title:'t'}},201);
-      if(P==='/api/chart-snapshots')return j({ok:true,chartSnapshotId:'cs_mock',chartKey:'ck_mock',verificationState:'CLIENT_FACTS_UNVERIFIED'},201);
+      if(P==='/api/chart-snapshots')return j({ok:true,chartSnapshotId:'cs_mock',chartKey:mock.chartKey,verificationState:'CLIENT_FACTS_UNVERIFIED'},201);
       if(P==='/api/me')return j({ok:true,user:{id:'user_mock',display_name:'테스트',status:'active'},identities:[{provider:'kakao'}]});
       if(P==='/api/me/restore-summary')return j({ok:true,restore:{fulfilledOrders:0,activeEntitlements:[],wallet:{balance:0}}});
       if(P==='/api/me/usage')return j({ok:true,usage:{free:{remaining:3,limit:3},wallet:{balance:0}}});
       if(P==='/api/me/purchases')return j({ok:true,purchases:{orders:[],entitlements:[]}});
       if(P==='/api/reviews')return j({ok:true,count:0,items:[]});
+      if(pay&&P==='/health')return j({ok:true,paymentsEnabled:true,liveCheckoutReady:true,tossPaymentsReady:true,tossKeyMode:'live',tossTestCheckoutReady:false,kcpSandboxReady:false,serverAccountingReady:true,productCatalogReady:true});
+      if(pay&&P==='/api/toss/config')return j({ok:true,mode:'live',clientKey:'live_gck_mock',liveCheckoutReady:true});
+      if(pay&&P==='/api/orders'&&M==='POST'){const b=JSON.parse(req.postData()||'{}');return j({ok:true,order:{id:'ord_mock_1',amount:{AI_CHAT_3:1100,LIFETIME_SAJU:5900,PREMIUM_COMPAT:7900}[b.product_code]||0,currency:'KRW'}},201);}
       return j({ok:true});
     }
     if(u.origin!==ORIGIN)return r.abort();
+    if(blockFile&&P==='/'+blockFile)return r.abort('connectionrefused');
     let p=decodeURIComponent(P);if(p.endsWith('/'))p+='index.html';const f=path.join(ROOT,p);
     if(!f.startsWith(ROOT)||!fs.existsSync(f))return r.fulfill({status:404,body:''});
     r.fulfill({status:200,body:fs.readFileSync(f),contentType:MIME[f.split('.').pop()]||'application/octet-stream'});});
+  if(pay)await ctx.addInitScript(()=>{window.__toss=[];window.TossPayments=function(key){window.__toss.push(['init',key]);return{widgets(o){return{
+    setAmount(a){window.__toss.push(['amount',a.value,a.currency]);return Promise.resolve()},
+    renderPaymentWindow(o){window.__toss.push(['window',o.orderName]);return Promise.resolve({on(){},destroy(){}})},
+    requestPayment(){return Promise.resolve()}}}}};window.TossPayments.ANONYMOUS='ANON';});
   if(session)await ctx.addInitScript(s=>{try{localStorage.setItem('guiin_user_session_v1',s)}catch(_){}},session);
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,200)));p.on('dialog',d=>{errs.push('DIALOG '+d.message().slice(0,80));d.dismiss().catch(()=>{})});
   await p.goto(ORIGIN+page+hash,{waitUntil:'load'});await p.waitForTimeout(1200);
   const count=(since=0)=>{const o={};for(const c of calls)if(c.t>=since)o[c.k]=(o[c.k]||0)+1;return o};
-  return {ctx,p,errs,calls,reports,count,close:()=>ctx.close()};
+  return {ctx,p,errs,calls,reports,mock,count,close:()=>ctx.close()};
 }
 async function freeSaju(p,birth='19950520'){
   await p.fill('#gjqName','테스트');await p.fill('#gjqBirth',birth);await p.click('.gjMain');
@@ -93,6 +101,31 @@ const popup=p=>p.evaluate(()=>{const l=document.getElementById('guiinToastLayer'
    ok(!T.reports.some(r=>/ext|Script error/.test(r.message)),'E-10 확장 프로그램·Script error 제외');
    ok([...new Set(T.reports.flatMap(Object.keys))].sort().join(',')==='col,kind,line,message,page,release,screen,source,stack'&&!JSON.stringify(T.reports).includes('usr_'),'E-10 보내는 항목 제한·세션 토큰 미포함');
    await T.close();}
+  // J. 결제 회귀(E-18): 결제 버튼 → 토스 결제 흐름만 쓰인다. 실제 토스 SDK·결제 없음(가짜 SDK).
+  for(const [code,open_,consent,btn,price] of [['AI_CHAT_3',"openPaySheet(3,1100)",'walletPayConsent','walletPayBtn',1100],['LIFETIME_SAJU','openPremiumPay()','premiumPayConsent','premiumPayBtn',5900]]){
+    const T=await open({session:SESSION,pay:true});if(code==='LIFETIME_SAJU'){await freeSaju(T.p);T.mock.chartKey=await T.p.evaluate(()=>guiinPaidResourceKey('LIFETIME_SAJU'));}await T.p.waitForTimeout(800);
+    await T.p.evaluate(x=>eval(x),open_);await T.p.waitForTimeout(800);
+    await T.p.check('#'+consent);await T.p.waitForTimeout(200);
+    const enabled=await T.p.evaluate(id=>!document.getElementById(id).disabled,btn);
+    await T.p.click('#'+btn);await T.p.waitForTimeout(2500);
+    const orders=T.calls.filter(c=>c.k==='POST /api/orders').map(c=>JSON.parse(c.body||'{}').product_code);
+    const toss=await T.p.evaluate(()=>window.__toss);
+    ok(enabled,`결제(${code}): 동의 후 결제 버튼 활성`);
+    ok(orders.length===1&&orders[0]===code,`결제(${code}): 주문 1건만 생성 (${JSON.stringify(orders)})`);
+    ok(toss.some(t=>t[0]==='amount'&&t[1]===price&&t[2]==='KRW')&&toss.some(t=>t[0]==='window'),`결제(${code}): 토스 결제창에 ${price}원 전달`);
+    ok(!T.calls.some(c=>/\/api\/kcp\//.test(c.k)),`결제(${code}): 옛 KCP 경로 호출 없음`);
+    ok(T.errs.length===0,`결제(${code}): JS 오류 없음 `+JSON.stringify(T.errs.slice(0,3)));await T.close();}
+  // 결제 모듈(toss-payment.js)을 못 받았을 때: 오류 없이 안내만 하고 주문을 만들지 않는다
+  {const T=await open({session:SESSION,pay:true,blockFile:'toss-payment.js'});await T.p.waitForTimeout(800);
+   await T.p.evaluate(()=>openPaySheet(3,1100));await T.p.waitForTimeout(800);await T.p.check('#walletPayConsent');
+   await T.p.evaluate(()=>{const b=document.getElementById('walletPayBtn');b.disabled=false;b.click();});await T.p.waitForTimeout(800);
+   const msg=await T.p.textContent('#payMsg');
+   ok(!T.calls.some(c=>c.k==='POST /api/orders'||/\/api\/kcp\//.test(c.k)),'결제 모듈 없음: 주문·KCP 요청 없음');
+   ok(T.errs.length===0&&/결제/.test(msg||''),'결제 모듈 없음: JS 오류 없이 안내 문구 ('+(msg||'').slice(0,40)+') '+JSON.stringify(T.errs.slice(0,2)));await T.close();}
+  // 옛 KCP 복귀 주소로 들어와도 가짜 '결제 완료' 화면이 뜨지 않는다
+  {const T=await open({page:'/?kcpTest=auth-ok&order=x&code=0000',hash:''});await T.p.waitForTimeout(800);
+   ok(!(await T.p.evaluate(()=>document.getElementById('paymentResult')?.classList.contains('active'))),'옛 KCP 복귀 주소 → 결제 완료 화면 안 뜸');
+   ok(T.errs.length===0,'옛 KCP 복귀 주소 JS 오류 없음');await T.close();}
   // I. 관리자 화면이 열린다
   for(const pg of ['/ops-errors.html','/ops-longform-recover.html']){const T=await open({device:'Desktop',page:pg,hash:''});
     ok(T.errs.length===0&&(await T.p.textContent('h1')).trim().length>0,`${pg} 열림, JS 오류 없음`);await T.close();}

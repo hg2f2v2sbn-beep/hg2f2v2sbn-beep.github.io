@@ -6828,7 +6828,7 @@ async function refreshPaymentReadiness(){
     const res=await fetch(GUIIN_API_BASE+'/health',{cache:'no-store',headers:{'Accept':'application/json'}});
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw new Error('health_failed');
-    guiinPaymentState={checked:true,liveEnabled:data?.paymentsEnabled===true,liveCheckoutReady:data?.liveCheckoutReady===true,sandboxEnabled:data?.kcpSandboxReady===true,serverAccountingReady:data?.serverAccountingReady===true,productCatalogReady:data?.productCatalogReady===true,error:false};
+    guiinPaymentState={checked:true,liveEnabled:data?.paymentsEnabled===true,liveCheckoutReady:data?.liveCheckoutReady===true,sandboxEnabled:data?.tossKeyMode==='test'&&data?.tossTestCheckoutReady===true&&data?.tossPaymentsReady===true,serverAccountingReady:data?.serverAccountingReady===true,productCatalogReady:data?.productCatalogReady===true,error:false};
   }catch(_e){
     guiinPaymentState={checked:true,liveEnabled:false,liveCheckoutReady:false,sandboxEnabled:false,serverAccountingReady:false,productCatalogReady:false,error:true};
   }
@@ -6869,159 +6869,16 @@ function closePremiumPay(){$('premiumSheet')?.classList.remove('on');}
 function openCompatPay(){if($('compatPayMsg'))$('compatPayMsg').textContent='';$('compatSheet')?.classList.add('on');refreshPaymentReadiness();}
 function closeCompatPay(){$('compatSheet')?.classList.remove('on');}
 
-function guiinKcpIsMobile(){
-  const ua=navigator.userAgent||'';
-  return /iPhone|iPad|iPod|Android|Mobile/i.test(ua)||(/Macintosh/i.test(ua)&&Number(navigator.maxTouchPoints||0)>1);
+/* 2026-12-08 E-18: 옛 KCP 샌드박스·이니시스 전환 코드를 지웠다. 실제 결제는 toss-payment.js가 이 세 함수를 덮어써서 처리한다.
+   아래는 toss-payment.js를 받지 못했을 때만 쓰이는 안내용 대체 함수(주문·결제 요청을 만들지 않는다). */
+function guiinPaymentModuleMissing(messageId){
+  const msg=document.getElementById(messageId);
+  if(msg)msg.textContent='결제 모듈을 불러오지 못했어요. 새로고침한 뒤 다시 시도해 주세요. 결제는 진행되지 않았어요.';
+  return false;
 }
-async function guiinKcpEnsureSession(){
-  if(guiinAuthSession()?.token)return true;
-  try{await window.GuiinMemberData?.ensureServerGuest?.();}catch(_e){}
-  let gst='';try{gst=window.GuiinMemberData?.serverGuestToken?.()||'';}catch(_e){}
-  if(!gst)throw new Error('guest_session_not_ready');
-  return true;
-}
-function guiinKcpHidden(form,name,value){
-  const i=document.createElement('input');i.type='hidden';i.name=name;i.value=String(value??'');form.appendChild(i);return i;
-}
-function guiinKcpLoadPcScript(url){
-  if(typeof window.KCP_Pay_Execute_Web==='function')return Promise.resolve();
-  return new Promise((resolve,reject)=>{
-    const old=document.getElementById('guiinKcpPcScript');
-    if(old){old.addEventListener('load',()=>resolve(),{once:true});old.addEventListener('error',()=>reject(new Error('kcp_script_failed')),{once:true});return;}
-    const s=document.createElement('script');s.id='guiinKcpPcScript';s.src=url;s.async=true;s.onload=()=>resolve();s.onerror=()=>reject(new Error('kcp_script_failed'));document.head.appendChild(s);
-  });
-}
-function guiinKcpBuildForm(fields,action,id='guiinKcpOrderForm'){
-  document.getElementById(id)?.remove();
-  const f=document.createElement('form');f.id=id;f.name='order_info';f.method='post';f.action=action;f.style.display='none';
-  Object.entries(fields||{}).forEach(([k,v])=>guiinKcpHidden(f,k,v));
-  for(const k of ['res_cd','res_msg','enc_info','enc_data','tran_cd'])if(!f.elements[k])guiinKcpHidden(f,k,'');
-  document.body.appendChild(f);return f;
-}
-window.m_Completepayment=function(FormOrJson,closeEvent){
-  try{
-    const f=window.guiinKcpActiveForm||document.getElementById('guiinKcpPcForm');
-    if(!f)throw new Error('kcp_form_missing');
-    if(typeof window.GetField==='function'){
-      window.GetField(f,FormOrJson);
-    }else{
-      let obj=FormOrJson;
-      if(typeof obj==='string'){try{obj=JSON.parse(obj)}catch(_e){obj={};}}
-      if(obj&&typeof obj==='object')for(const [k,v] of Object.entries(obj)){if(f.elements[k])f.elements[k].value=String(v??'');}
-    }
-    const code=String(f.elements['res_cd']?.value||'');
-    if(code==='0000'){
-      f.action=f.dataset.returnUrl||f.action;
-      f.submit();
-    }else{
-      const msg=String(f.elements['res_msg']?.value||'KCP 테스트 인증이 취소되었어요.');
-      const target=window.guiinKcpActiveMessageId?$(window.guiinKcpActiveMessageId):null;if(target)target.textContent=msg;
-      if(typeof closeEvent==='function')closeEvent();
-    }
-  }catch(err){
-    const target=window.guiinKcpActiveMessageId?$(window.guiinKcpActiveMessageId):null;if(target)target.textContent='KCP 테스트 결과 처리 중 오류가 발생했어요.';
-    try{if(typeof closeEvent==='function')closeEvent();}catch(_e){}
-  }
-};
-async function guiinStartKcpSandbox(productCode,messageId,buttonId){
-  const msg=$(messageId),btn=$(buttonId);
-  try{
-    const state=await refreshPaymentReadiness();
-    if(!state.sandboxEnabled){if(msg)msg.textContent='KCP 테스트 결제창이 아직 준비되지 않았어요.';return;}
-    if(!productCode){if(msg)msg.textContent='상품 정보를 확인하지 못했어요.';return;}
-    if(btn)btn.disabled=true;if(msg)msg.textContent='NHN KCP 테스트 결제창을 준비하고 있어요…';
-    try{sessionStorage.setItem('guiin_kcp_last_product',String(productCode||''));}catch(_e){}
-    await guiinKcpEnsureSession();
-    const platform=guiinKcpIsMobile()?'mobile':'pc';
-    let paidResource=null;
-    if(productCode==='LIFETIME_SAJU'||productCode==='PREMIUM_COMPAT'){
-      paidResource=await guiinEnsurePaidResourceSnapshot(productCode);
-      if(!paidResource?.chartSnapshotId)throw new Error('paid_resource_not_ready');
-    }
-    const res=await guiinApi('/api/kcp/sandbox/register',{
-      method:'POST',cache:'no-store',
-      headers:{'Content-Type':'application/json','Accept':'application/json','X-Idempotency-Key':guiinRandomId('kcp_')},
-      body:JSON.stringify({product_code:productCode,platform,chart_snapshot_id:paidResource?.chartSnapshotId||null})
-    });
-    const data=await res.json().catch(()=>({}));
-    if(!res.ok||!data?.ok)throw new Error(data?.message||data?.error||'kcp_register_failed');
-    if(data?.kcp?.mode==='mobile'){
-      if(msg)msg.textContent='KCP 테스트 결제창으로 이동합니다. 실제 청구는 되지 않아요.';
-      const f=guiinKcpBuildForm(data.kcp.fields,data.kcp.action,'guiinKcpMobileForm');
-      setTimeout(()=>f.submit(),120);
-      return;
-    }
-    if(data?.kcp?.mode==='pc'){
-      await guiinKcpLoadPcScript(data.kcp.scriptUrl);
-      const f=guiinKcpBuildForm(data.kcp.fields,data.kcp.returnUrl,'guiinKcpPcForm');
-      f.dataset.returnUrl=data.kcp.returnUrl;
-      window.guiinKcpActiveForm=f;window.guiinKcpActiveMessageId=messageId;
-      if(msg)msg.textContent='KCP 테스트 결제창을 열었어요. 실제 청구는 되지 않아요.';
-      if(typeof window.KCP_Pay_Execute_Web!=='function')throw new Error('kcp_pc_function_missing');
-      try{window.KCP_Pay_Execute_Web(f);}catch(_e){}
-      return;
-    }
-    throw new Error('kcp_mode_invalid');
-  }catch(err){
-    console.warn('GUIIN_KCP_SANDBOX_FAILED',err);
-    if(msg)msg.textContent='KCP 테스트 결제창을 열지 못했어요. 잠시 후 다시 시도해 주세요.';
-  }finally{
-    if(btn)btn.disabled=false;
-  }
-}
-function payNotReady(){return guiinStartKcpSandbox(guiinPaySelection.productCode,'payMsg','walletPayBtn');}
-function premiumPayNotReady(){return guiinStartKcpSandbox('LIFETIME_SAJU','premiumPayMsg','premiumPayBtn');}
-function compatPayNotReady(){return guiinStartKcpSandbox('PREMIUM_COMPAT','compatPayMsg','compatPayBtn');}
-
-function guiinKcpProductLabel(code){
-  const m={LIFETIME_SAJU:'프리미엄 평생사주',PREMIUM_COMPAT:'프리미엄 궁합',AI_CHAT_3:'AI 사주상담 질문 3회 패키지',AI_CHAT_6:'AI 사주상담 질문 6회 패키지',AI_CHAT_9:'AI 사주상담 질문 9회 패키지',AI_CHAT_18:'AI 사주상담 질문 18회 패키지',AI_CHAT_4:'AI 사주상담 4회 이용권(기존)',AI_CHAT_7:'AI 사주상담 7회 이용권(기존)',AI_CHAT_14:'AI 사주상담 14회 이용권(기존)',CLOVER_1:'AI 사주상담 4회 이용권(기존)',CLOVER_2:'AI 사주상담 7회 이용권(기존)',CLOVER_4:'AI 사주상담 14회 이용권(기존)'};
-  return m[String(code||'')]||'유료 상품';
-}
-function guiinRenderPaymentResult(kind,{order='',code='',productCode=''}={}){
-  const icon=$('paymentResultIcon'),title=$('paymentResultTitle'),copy=$('paymentResultCopy'),meta=$('paymentResultMeta'),primary=$('paymentResultPrimary'),badge=$('paymentResultBadge');
-  if(!icon||!title||!copy||!primary)return;
-  icon.className='payResultIcon'+(kind==='success'?'':kind==='cancel'?' cancel':' fail');
-  icon.textContent=kind==='success'?'✓':kind==='cancel'?'–':'!';
-  if(badge)badge.textContent='토스페이먼츠';
-  if(kind==='success'){
-    title.textContent='결제 인증이 완료됐어요';
-    copy.textContent='결제창 인증과 귀인사주 복귀까지 정상 동작했습니다. 현재는 샌드박스이므로 실제 청구와 유료 콘텐츠·AI 상담 이용권 지급은 발생하지 않습니다.';
-    primary.textContent='상품 화면으로 돌아가기';
-  }else if(kind==='cancel'){
-    title.textContent='결제를 취소했어요';
-    copy.textContent='결제 인증을 중단했습니다. 샌드박스 테스트에서는 실제 청구가 발생하지 않습니다.';
-    primary.textContent='다시 확인하기';
-  }else{
-    title.textContent='결제 인증을 완료하지 못했어요';
-    copy.textContent='인증이 완료되지 않았습니다. 실제 서비스에서는 승인 여부를 서버에서 다시 확인한 뒤 권한을 반영하도록 구성합니다.';
-    primary.textContent='다시 시도하기';
-  }
-  const label=guiinKcpProductLabel(productCode);
-  if(meta){
-    const rows=[label?`상품: ${label}`:'',order?`주문번호: ${order}`:'',code?`응답코드: ${code}`:''].filter(Boolean);
-    meta.textContent=rows.join(' · ');
-    meta.style.display=rows.length?'block':'none';
-  }
-  primary.onclick=()=>{
-    if(String(productCode).startsWith('AI_CHAT_')||String(productCode).startsWith('CLOVER_'))go('wallet');
-    else if(productCode==='PREMIUM_COMPAT')go('matchResult');
-    else if(productCode==='LIFETIME_SAJU')go('result');
-    else go('paymentInfo');
-  };
-  go('paymentResult');
-}
-function guiinHandleKcpSandboxReturn(){
-  let u;try{u=new URL(location.href)}catch(_e){return;}
-  const state=u.searchParams.get('kcpTest');if(!state)return;
-  const code=u.searchParams.get('code')||'';
-  const order=u.searchParams.get('order')||'';
-  let productCode='';try{productCode=sessionStorage.getItem('guiin_kcp_last_product')||'';}catch(_e){}
-  const kind=state==='auth-ok'?'success':state==='auth-cancel'?'cancel':'fail';
-  setTimeout(()=>guiinRenderPaymentResult(kind,{order,code,productCode}),120);
-  ['kcpTest','order','code'].forEach(k=>u.searchParams.delete(k));
-  try{history.replaceState({},'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')+'#paymentResult');}catch(_e){}
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',guiinHandleKcpSandboxReturn,{once:true});else guiinHandleKcpSandboxReturn();
+function payNotReady(){return guiinPaymentModuleMissing('payMsg');}
+function premiumPayNotReady(){return guiinPaymentModuleMissing('premiumPayMsg');}
+function compatPayNotReady(){return guiinPaymentModuleMissing('compatPayMsg');}
 
 const GUIIN_API_BASE=(
   globalThis.GuiinRuntimeConfig&&typeof globalThis.GuiinRuntimeConfig.apiBase==='function'
@@ -10124,12 +9981,7 @@ document.addEventListener('visibilitychange',()=>{
 
 
 <script>
-/* GUIIN PAYMENT PROVIDER TRANSITION R2 — Toss Payments preparation · 2026-10-01
-   KCP sandbox implementation remains only as rollback/reference.
-   Real charging stays disabled until Toss Payments MID/signKey and server-side approval routes are connected. */
-const GUIIN_ACTIVE_PG='inicis';
-const GUIIN_INICIS_FRONTEND_READY=true;
-const GUIIN_INICIS_LIVE_ENABLED=false;
+/* 결제 센터 진입(상품 화면으로 이동). 실제 결제는 toss-payment.js가 처리한다. */
 
 function guiinPaymentCenterStart(productCode){
   const code=String(productCode||'');
@@ -10155,54 +10007,6 @@ function guiinPaymentCenterStart(productCode){
   }
 }
 
-function guiinInicisTransitionMessage(messageId){
-  const msg=document.getElementById(messageId);
-  if(msg)msg.textContent='토스페이먼츠 전환 준비가 완료된 화면입니다. 토스페이먼츠 API 키와 서버 승인 API를 연결하면 실제 결제창이 열립니다.';
-  const info=document.getElementById('paymentInfoStatus');
-  if(info){
-    info.className='paymentInfoStatus sandbox';
-    info.textContent='토스페이먼츠 일반결제 전환 준비 중 · 상품 조회/결제 동선 확인 가능 · 실제 승인은 아직 비활성화';
-  }
-  return false;
-}
-function payNotReady(){return guiinInicisTransitionMessage('payMsg');}
-function premiumPayNotReady(){return guiinInicisTransitionMessage('premiumPayMsg');}
-function compatPayNotReady(){return guiinInicisTransitionMessage('compatPayMsg');}
-
-setPaymentReadinessUI=function(){
-  const configs=[
-    ['walletPayReadiness','walletPayBtn','walletPayConsent'],
-    ['premiumPayReadiness','premiumPayBtn','premiumPayConsent'],
-    ['compatPayReadiness','compatPayBtn','compatPayConsent']
-  ];
-  for(const [rid,bid,cid] of configs){
-    const r=document.getElementById(rid),b=document.getElementById(bid),consent=document.getElementById(cid);
-    if(!r||!b)continue;
-    const ok=!!consent?.checked;
-    r.className='payReadiness '+(ok?'ready':'wait');
-    r.textContent=ok?'토스페이먼츠 결제 전환 준비 상태입니다. 실제 승인 연결 전에는 결제가 청구되지 않습니다.':'약관과 환불정책을 확인한 뒤 결제 버튼을 눌러 진행 상태를 확인할 수 있어요.';
-    b.disabled=!ok;
-  }
-  const info=document.getElementById('paymentInfoStatus');
-  if(info){
-    info.className='paymentInfoStatus sandbox';
-    info.textContent='토스페이먼츠 일반결제 전환 준비 중 · 실제 승인은 API 키/서버 승인 API 연결 후 활성화';
-  }
-};
-
-const guiinLegacyRefreshPaymentReadinessForInicis=refreshPaymentReadiness;
-refreshPaymentReadiness=async function(){
-  let serverAccountingReady=false,productCatalogReady=false;
-  try{
-    const res=await fetch(GUIIN_API_BASE+'/health',{cache:'no-store',headers:{'Accept':'application/json'}});
-    const data=await res.json().catch(()=>({}));
-    serverAccountingReady=data?.serverAccountingReady===true;
-    productCatalogReady=data?.productCatalogReady===true;
-  }catch(_e){}
-  guiinPaymentState={checked:true,liveEnabled:false,liveCheckoutReady:false,sandboxEnabled:false,serverAccountingReady,productCatalogReady,inicisTransition:true,error:false};
-  setPaymentReadinessUI();
-  return guiinPaymentState;
-};
 
 try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 </script>
