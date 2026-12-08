@@ -1,0 +1,38 @@
+name: Guiin Saju - site tests
+# PR마다, 그리고 배포 직전(site-bootstrap-and-pages.yml에서 호출) 자동 테스트를 돌린다.
+# 운영 서버(API)는 가짜 응답으로 대신하므로 비밀값이 필요 없다.
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test tools
+        working-directory: tests
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Syntax
+        working-directory: tests
+        run: node syntax.test.js
+      - name: Saju engine vs reference data
+        working-directory: tests
+        run: node engine.test.js
+      - name: Member data (cache / 429 retry)
+        working-directory: tests
+        run: node member-data.test.js
+      - name: Browser scenarios (Chromium, mocked API)
+        working-directory: tests
+        run: node browser.test.js
