@@ -2748,6 +2748,35 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
 </nav>
 </div>
 
+<script id="GUIIN_RENDER_HOOKS">
+/* 2026-12-08 E-17: 화면 그리기 함수 확장 지점.
+   예전에는 여러 블록이 window.renderCompatCards를 차례로 감싸서 덮어썼다. 이제 각 확장을 정의된 순서대로 한 목록에 등록하고,
+   부를 때마다 예전과 똑같은 중첩(먼저 등록한 것이 안쪽)으로 조립해 실행한다. 실행 순서·오류 처리·반환값이 예전과 같다.
+   - before: 원래 함수 전에 실행(오류를 삼키지 않음 — 예전 래퍼와 같음)
+   - after : 원래 함수 뒤에 실행. 기본은 오류를 삼킴(try/catch, {warn:'태그'}면 콘솔 경고). {propagate:true}면 예전처럼 오류를 그대로 올림
+   - around: 안쪽 전체를 감쌈(next를 불러야 안쪽이 실행됨)
+   GuiinRenderHooks.describe('compat')로 등록 목록을 볼 수 있다. */
+(function(root){
+  const reg=Object.create(null);
+  const list=name=>reg[name]||(reg[name]=[]);
+  function add(name,kind,fn,label,opts){if(typeof fn!=='function')throw new Error('render_hook_not_function:'+name+':'+label);list(name).push({kind,fn,label:String(label||kind),propagate:!!(opts&&opts.propagate),warn:(opts&&opts.warn)||''});}
+  function run(name,core,self,args){
+    let f=function(){return core.apply(this,arguments);};
+    for(const h of list(name)){
+      const inner=f;
+      if(h.kind==='before')f=function(){h.fn();return inner.apply(this,arguments);};
+      else if(h.kind==='after')f=h.propagate?function(){const v=inner.apply(this,arguments);h.fn();return v;}
+                                            :function(){const v=inner.apply(this,arguments);try{h.fn();}catch(e){if(h.warn)console.warn(h.warn,e?.message||e);}return v;};
+      else f=function(){const a=arguments,t=this;return h.fn(function(){return inner.apply(t,a);});};
+    }
+    return f.apply(self,args);
+  }
+  root.GuiinRenderHooks=Object.freeze({
+    before:(n,fn,l)=>add(n,'before',fn,l),after:(n,fn,l,o)=>add(n,'after',fn,l,o),around:(n,fn,l)=>add(n,'around',fn,l),
+    run,describe:n=>list(n).map(h=>h.kind+':'+h.label+(h.propagate?'(propagate)':''))
+  });
+})(window);
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const ICONS={
@@ -9254,8 +9283,11 @@ document.addEventListener('visibilitychange',()=>{
   setTimeout(()=>{try{guiinTextSimilarityReport('matchView');guiinSemanticSimilarityReport('matchView');}catch(_e){}},0);
  }
  globalThis.guiinCompatR24Type=typeOf;
- globalThis.renderCompatCards=render;
- try{renderCompatCards=render;}catch(_e){}
+ /* E-17: 궁합 화면의 실제 본체는 여기의 render. 이 아래의 확장은 덮어쓰지 않고 GuiinRenderHooks 'compat' 목록에 순서대로 등록한다.
+    (이 위에 있는 예전 renderCompatCards 정의·래퍼들은 이 줄에서 통째로 교체되어 실행되지 않는다.) */
+ const guiinCompatRenderCore=render;
+ globalThis.renderCompatCards=function(){return GuiinRenderHooks.run('compat',guiinCompatRenderCore,this,arguments);};
+ try{renderCompatCards=globalThis.renderCompatCards;}catch(_e){}
 })();
 </script>
 
@@ -9384,11 +9416,7 @@ document.addEventListener('visibilitychange',()=>{
   }
   try{if(typeof guiinTextSimilarityReport==='function')guiinTextSimilarityReport('matchView');if(typeof guiinSemanticSimilarityReport==='function')guiinSemanticSimilarityReport('matchView');}catch(_e){}
  }
- const prev=window.renderCompatCards;
- if(typeof prev==='function'){
-  const wrapped=function(){const v=prev.apply(this,arguments);try{post();}catch(_e){}return v;};
-  window.renderCompatCards=wrapped;try{renderCompatCards=wrapped;}catch(_e){}
- }
+ GuiinRenderHooks.after('compat',post,'similarity-post');
  // 직접 화면이 이미 열린 상태에서 파일만 교체한 경우에도 한 번 보정한다.
  setTimeout(()=>{try{post();}catch(_e){}},0);
 })();
@@ -9533,11 +9561,7 @@ document.addEventListener('visibilitychange',()=>{
    k.textContent=String(i+1).padStart(2,'0')+' · '+title;
   });
  }
- const prev=window.renderCompatCards;
- if(typeof prev==='function'){
-  const wrapped=function(){const r=prev.apply(this,arguments);try{add()}catch(_e){}return r};
-  window.renderCompatCards=wrapped;try{renderCompatCards=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('compat',add,'section-numbers');
  setTimeout(()=>{try{add()}catch(_e){}},0);
 })();
 </script>
@@ -9619,11 +9643,7 @@ document.addEventListener('visibilitychange',()=>{
   else{const intro=root.querySelector('.r23CompatIntro');if(intro)intro.insertAdjacentHTML('afterend',verdictHTML(d));}
   const introK=root.querySelector('.r23CompatIntro .easyKicker');if(introK)introK.textContent=introK.textContent.replace(/R2[3-6]/g,'R27');
  }
- const prev=window.renderCompatCards;
- if(typeof prev==='function'){
-  const wrapped=function(){const r=prev.apply(this,arguments);try{post()}catch(_e){}return r};
-  window.renderCompatCards=wrapped;try{renderCompatCards=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('compat',post,'r27-verdict');
  setTimeout(()=>{try{post()}catch(_e){}},0);
 })();
 </script>
@@ -9743,11 +9763,7 @@ document.addEventListener('visibilitychange',()=>{
   root.querySelectorAll('.r23CompatIntro .easyKicker,.easyIntro .easyKicker').forEach(k=>{if(/R2[3-7]/.test(k.textContent||''))k.textContent=k.textContent.replace(/R2[3-7]/g,'R28')});
   clean(root);
  }
- const prev=window.renderCompatCards;
- if(typeof prev==='function'){
-  const wrapped=function(){const r=prev.apply(this,arguments);try{post()}catch(_e){}return r};
-  window.renderCompatCards=wrapped;try{renderCompatCards=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('compat',post,'r28-clean');
  setTimeout(()=>{try{post()}catch(_e){}},0);
 })();
 </script>
@@ -11325,7 +11341,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 
  // 기존 렌더러가 실행될 때마다 새 UI만 뒤에 붙여. 계산 로직은 건드리지 않아.
  wrapGlobal('renderResult',()=>{setTimeout(()=>enhanceResult('saju'),0);setTimeout(renderJourney,0);setTimeout(renderPersonalHome,0)});
- wrapGlobal('renderCompatCards',()=>setTimeout(()=>enhanceResult('compat'),0));
+ GuiinRenderHooks.after('compat',()=>setTimeout(()=>enhanceResult('compat'),0),'v625-enhance',{warn:'GUIIN_V625_AFTER_renderCompatCards'});
  wrapGlobal('renderToday',()=>setTimeout(()=>enhanceFortune('today'),0));
  wrapGlobal('renderFortunePeriod',(period)=>setTimeout(()=>enhanceFortune(period||'today'),0));
  wrapGlobal('syncAuthUI',()=>{setTimeout(renderDashboard,0);setTimeout(renderPersonalHome,0);setTimeout(renderManageProfiles,0)});
@@ -12668,8 +12684,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   normalize(root,x);
  }
  globalThis.GuiinCompatQuality634={version:'6.34',model,sections,scoreEvidence,person,tone,apply};
- const prior=window.renderCompatCards;
- if(typeof prior==='function'){const wrapped=function(){const r=prior.apply(this,arguments);apply();return r};window.renderCompatCards=wrapped;try{renderCompatCards=wrapped}catch(_){} }
+ GuiinRenderHooks.after('compat',apply,'quality634',{propagate:true});
 })();
 
 </script>
@@ -12685,11 +12700,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
    if(!row){row={a,b,value:original.apply(this,arguments)};cache.push(row)}
    return {...row.value};
  };
- const previous=window.renderCompatCards;
- if(typeof previous==='function'){
-   const wrapped=function(){const parent=cache;cache=[];try{return previous.apply(this,arguments)}finally{cache=parent}};
-   window.renderCompatCards=wrapped;try{renderCompatCards=wrapped}catch(_){}
- }
+ GuiinRenderHooks.around('compat',function(next){const parent=cache;cache=[];try{return next()}finally{cache=parent}},'pair-cache6341');
 })();
 </script>
 <script src="guiin-career-v1.js?v=20261106-c1"></script>
@@ -12781,7 +12792,8 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   old.forEach(node=>legacy.appendChild(node));
   // End of legacy asynchronous composition: one idempotent presentation pass.
  }
- for(const fname of ['renderResult','renderCompatCards','renderYearLuck','renderToday','renderFortunePeriod']){
+ GuiinRenderHooks.after('compat',()=>{premiumPair();requestAnimationFrame(premiumPair);polish(document.getElementById('matchView'));},'premium-pair-polish',{propagate:true});
+ for(const fname of ['renderResult','renderYearLuck','renderToday','renderFortunePeriod']){
   const prior=globalThis[fname];if(typeof prior!=='function')continue;
   globalThis[fname]=function(){const out=prior.apply(this,arguments);if(fname==='renderCompatCards'){premiumPair();requestAnimationFrame(premiumPair);}if(fname==='renderResult')uncertainty(typeof chart!=='undefined'?chart:null,document.getElementById('resultView'));if(fname==='renderToday'||fname==='renderFortunePeriod')fortunePlan(fname==='renderToday'?'today':arguments[0]);polish(document.getElementById(fname==='renderResult'?'resultView':fname==='renderCompatCards'?'matchView':fname==='renderYearLuck'?'yearView':'todayView'));return out;};
  }
@@ -12803,7 +12815,8 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   const old=[...card.children].filter(n=>n.matches('p,.r28Because,.r28StarChips'));if(old.length){const d=document.createElement('details');d.className='r23Evidence';d.dataset.preservedPerson='1';d.innerHTML='<summary>기존 인물 해석의 보조 설명</summary>';old.forEach(n=>d.appendChild(n));card.appendChild(d);}card.prepend(box);
  }
  function update(){try{if(typeof chart!=='undefined'&&chart)person(document.querySelector('[data-r29-saju-portrait] .r28Person'),chart);let a,b;try{a=matchMeta?.a||matchAnalysis?.a;b=matchMeta?.b||matchAnalysis?.b}catch(_){}if(a&&b){const cards=[...document.querySelectorAll('#matchView [data-r28-people] .r28Person')];if(cards.length===1)person(cards[0],b);else{person(cards[0],a);person(cards[1],b);}}}catch(e){console.error('integrated-person-render',e);}}
- for(const name of ['renderResult','renderCompatCards']){const prior=globalThis[name];if(typeof prior!=='function')continue;globalThis[name]=function(){const result=prior.apply(this,arguments);update();requestAnimationFrame(update);return result;};}
+ for(const name of ['renderResult']){const prior=globalThis[name];if(typeof prior!=='function')continue;globalThis[name]=function(){const result=prior.apply(this,arguments);update();requestAnimationFrame(update);return result;};}
+ GuiinRenderHooks.after('compat',()=>{update();requestAnimationFrame(update);},'star-update',{propagate:true});
  globalThis.GUIIN_STAR_INTEGRATION={version:'20261008-star-integrated',twelve,update};
 })();
 </script>
@@ -13501,7 +13514,8 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   function apply(){['resultView','yearView','matchView'].forEach(function(id){sameScreen(document.getElementById(id))});matchTabs()}
   window.guiinB2Apply=apply;
   document.addEventListener('click',function(){setTimeout(apply,200)},{passive:true});
-  ['renderResult','renderYearLuck','renderCompatCards'].forEach(function(n){var f=window[n];if(typeof f!=='function'||f.__b2)return;var w=function(){var o=f.apply(this,arguments);setTimeout(apply,250);return o};w.__b2=true;window[n]=w;try{if(n==='renderResult')renderResult=w;else if(n==='renderYearLuck')renderYearLuck=w}catch(_e){}});
+  GuiinRenderHooks.after('compat',function(){setTimeout(apply,250)},'b2-same-screen',{propagate:true});
+  ['renderResult','renderYearLuck'].forEach(function(n){var f=window[n];if(typeof f!=='function'||f.__b2)return;var w=function(){var o=f.apply(this,arguments);setTimeout(apply,250);return o};w.__b2=true;window[n]=w;try{if(n==='renderResult')renderResult=w;else if(n==='renderYearLuck')renderYearLuck=w}catch(_e){}});
   setTimeout(apply,400);
 })();
 </script>

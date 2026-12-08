@@ -36,3 +36,6 @@ jobs:
       - name: Browser scenarios (Chromium, mocked API)
         working-directory: tests
         run: node browser.test.js
+      - name: Render golden (result/compat screens unchanged)
+        working-directory: tests
+        run: node render-golden.test.js
