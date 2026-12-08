@@ -45,6 +45,10 @@ details summary{cursor:pointer;color:#123F30}
 <table><thead><tr><th>항목</th><th>건수</th><th>참고(내부 ID)</th><th>마지막 점검 · 메일</th></tr></thead><tbody id="inv"><tr><td colspan="4" class="note">불러오기를 눌러 주세요.</td></tr></tbody></table>
 <h2>사이트 화면 오류</h2>
 <table><thead><tr><th>오류</th><th>횟수</th><th>처음 · 마지막</th><th>상태</th></tr></thead><tbody id="grp"><tr><td colspan="4" class="note">-</td></tr></tbody></table>
+<h2>원국 검증 (E-11, 기록 전용)</h2>
+<p class="note">사이트가 저장한 원국을 서버가 같은 엔진으로 다시 계산해 맞는지 기록만 합니다. 고객 화면·결제·저장은 바뀌지 않아요. 기록에는 어느 기둥이 달랐는지만 남고 생년월일·간지 값은 남지 않습니다.</p>
+<p><button id="cvLoad" class="sub" type="button">검증 결과 보기</button> <button id="cvBackfill" class="sub" type="button">예전 원국 100건 검사</button> <span id="cvStatus" class="note"></span></p>
+<table><thead><tr><th>결과</th><th>종류 · 규칙</th><th>사유</th><th>건수</th></tr></thead><tbody id="cv"><tr><td colspan="4" class="note">-</td></tr></tbody></table>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -89,6 +93,28 @@ $('load').onclick=load;$('showAll').onchange=load;
 $('check').onclick=async()=>{
   $('status').textContent='점검 중…';
   try{await api('/api/support/admin/errors/check',{method:'POST',body:'{}'});await load();}catch(e){$('status').textContent=e.message;}
+};
+const CV_LABEL={VERIFIED:['good','일치'],MISMATCH:['crit','불일치'],UNVERIFIABLE:['warn','판정 불가']};
+const CV_KIND={consultation:'상담',lifetime_saju:'평생사주',premium_compat:'궁합'};
+async function cvLoad(){
+  $('cvStatus').textContent='불러오는 중…';
+  try{
+    const j=await api('/api/support/admin/chart-verify');
+    const rows=j.groups||[];
+    $('cv').innerHTML=rows.length?rows.map(g=>{const [cls,label]=CV_LABEL[g.result]||['note',g.result];
+      return `<tr><td class="${cls}">${esc(label)}${g.source==='backfill'?' <span class="note">(예전 원국)</span>':''}</td><td>${esc(CV_KIND[g.kind]||g.kind||'-')} · <code>${esc(g.rule_version||'')}</code></td><td class="note">${esc(g.reason||'')}</td><td>${g.n}</td></tr>`;}).join('')
+      :'<tr><td colspan="4" class="note">아직 검증 기록이 없어요.</td></tr>';
+    const mf=(j.mismatchFields||[]).map(x=>`${esc(x.mismatch_fields)} ${x.n}건`).join(', ');
+    $('cvStatus').textContent=`모드 ${j.mode} · 엔진 ${j.engineSha} · 아직 검사 안 한 원국 ${j.notCheckedYet}건`+(mf?` · 다른 기둥: ${mf}`:'');
+  }catch(e){$('cvStatus').textContent=e.status===404||/배포되지/.test(e.message)?'서버에 원국 검증 기능이 아직 배포되지 않았어요.':e.message;}
+}
+$('cvLoad').onclick=cvLoad;
+$('cvBackfill').onclick=async()=>{
+  $('cvBackfill').disabled=true;$('cvStatus').textContent='검사 중… (고객 원국은 읽기만 합니다)';
+  try{const j=await api('/api/support/admin/chart-verify/backfill',{method:'POST',body:JSON.stringify({limit:100})});
+    await cvLoad();$('cvStatus').textContent=`이번에 ${j.checked}건 검사 ${JSON.stringify(j.tally)} · 남은 ${j.remaining}건 — `+$('cvStatus').textContent;}
+  catch(e){$('cvStatus').textContent=e.message;}
+  finally{$('cvBackfill').disabled=false;}
 };
 $('grp').addEventListener('click',async e=>{
   const fp=e.target?.dataset?.fp;if(!fp)return;
