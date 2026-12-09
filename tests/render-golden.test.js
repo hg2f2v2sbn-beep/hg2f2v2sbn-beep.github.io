@@ -39,13 +39,13 @@ async function page(browser){
   return {ctx,p,errs};
 }
 // 그린 뒤 늦게 붙는 장식(타이머로 붙는 목차 등)까지 끝나도록, 화면이 0.8초 동안 안 바뀔 때까지 기다린다(최대 6초)
-const settle=(p,sel)=>p.evaluate(sel=>new Promise(res=>{const el=document.querySelector(sel);let last=el?el.innerHTML:'',still=0,n=0;
-  const t=setInterval(()=>{const cur=el?el.innerHTML:'';if(cur===last)still+=100;else{still=0;last=cur;}n+=100;if(still>=800||n>=6000){clearInterval(t);res();}},100);}),sel);
-// 화면 HTML을 읽는다. 결과 화면의 큰 상자(장문 카드, 2027년 운세, 미리 찾은 것, 출생시간 안내 등)는 여러 파일이 각자 타이머로 끼워 넣어서
-// 순서가 매번 바뀐다(E-17에서 발견한 경쟁 상태, 실제 사용자 화면에서도 같음). 순서 차이는 빼고 내용만 비교하도록,
-// 맨 위 단계 상자들을 내용 기준으로 정렬해 읽는다. 상자 안의 글자·구조가 하나라도 바뀌면 지문이 달라진다.
-const capture=(p,sel)=>p.evaluate(sel=>{const el=document.querySelector(sel);if(!el)return '';
-  const parts=[...el.childNodes].map(n=>n.nodeType===1?n.outerHTML:(n.textContent||'').trim()).filter(Boolean).sort();return parts.join('\n');},sel);
+// 6초가 지나도 멈추지 않으면 그 화면 이름을 restless에 남긴다(상자가 끝없이 옮겨지는 문제를 잡는다).
+const restless=[];
+const settle=(p,sel,name)=>p.evaluate(sel=>new Promise(res=>{const el=document.querySelector(sel);let last=el?el.innerHTML:'',still=0,n=0;
+  const t=setInterval(()=>{const cur=el?el.innerHTML:'';if(cur===last)still+=100;else{still=0;last=cur;}n+=100;if(still>=800||n>=6000){clearInterval(t);res(still>=800);}},100);}),sel).then(ok=>{if(!ok&&name)restless.push(name);});
+// 화면 HTML을 읽는다. 12/9까지는 큰 상자 순서가 매번 바뀌어서(무료 화면 다른 탭에서 장문 카드 자리를 두고 두 규칙이 끝없이 다툼) 순서를 빼고 비교했지만,
+// 그 원인을 고친 뒤로는 순서까지 그대로 비교한다. 상자 순서·글자·구조가 하나라도 바뀌면 지문이 달라진다.
+const capture=(p,sel)=>p.evaluate(sel=>{const el=document.querySelector(sel);return el?el.innerHTML:'';},sel);
 const norm=h=>String(h||'').replace(/\s+/g,' ').trim();
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,24);
 
@@ -58,8 +58,8 @@ const sha=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,24);
      await p.evaluate(P=>{chart=GuiinSaju.calculate({...P,calendar:'양력',hourUnknown:P.hour==null,hour:P.hour??12,minute:P.minute??0,dayBoundary:'23'});GUIIN_VERIFIED_ENTITLEMENTS.lifetimeSaju=false;currentTab='summary';go('result');},P);
      for(const premium of [false,true]){
        for(const t of tabs){
-         await p.evaluate(([t,premium])=>{GUIIN_VERIFIED_ENTITLEMENTS.lifetimeSaju=premium;currentTab=t;renderResult();},[t,premium]);await settle(p,'#resultView');
-         const k=`saju:${i}:${premium?'paid':'free'}:${t}`;html[k]=norm(await capture(p,'#resultView'));got[k]=sha(html[k]);
+         await p.evaluate(([t,premium])=>{GUIIN_VERIFIED_ENTITLEMENTS.lifetimeSaju=premium;currentTab=t;renderResult();},[t,premium]);const k=`saju:${i}:${premium?'paid':'free'}:${t}`;await settle(p,'#resultView',k);
+         html[k]=norm(await capture(p,'#resultView'));got[k]=sha(html[k]);
        }}}
    errors=errors.concat(errs.map(e=>'saju '+e));await ctx.close();}
   // 궁합 결과: 쌍별 × 탭 × 무료/유료 (실제 입력 화면 → submitMatch 경로)
@@ -72,8 +72,8 @@ const sha=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,24);
      await p.waitForTimeout(400);await settle(p,'#matchView');
      for(const premium of [false,true]){
        for(const t of ['summary','love','marriage','partner']){
-         await p.evaluate(([t,premium])=>{GUIIN_VERIFIED_ENTITLEMENTS.compat=premium;setMatchTab(t);},[t,premium]);await settle(p,'#matchView');
-         const k=`compat:${pi}:${premium?'paid':'free'}:${t}`;html[k]=norm(await capture(p,'#matchView'));got[k]=sha(html[k]);
+         await p.evaluate(([t,premium])=>{GUIIN_VERIFIED_ENTITLEMENTS.compat=premium;setMatchTab(t);},[t,premium]);const k=`compat:${pi}:${premium?'paid':'free'}:${t}`;await settle(p,'#matchView',k);
+         html[k]=norm(await capture(p,'#matchView'));got[k]=sha(html[k]);
        }}}
    errors=errors.concat(errs.map(e=>'compat '+e));await ctx.close();}
   await browser.close();
@@ -89,5 +89,6 @@ const sha=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,24);
   ok(diff.length===0,'모든 화면이 기준값과 똑같음'+(diff.length?` — 다른 화면 ${diff.length}개: ${diff.slice(0,6).join(', ')} (실제 HTML: tests/.golden-out/)`:''));
   ok(errors.length===0,'JS 오류 없음 '+JSON.stringify(errors.slice(0,3)));
   ok(empty.length===0,'빈 화면 없음 '+empty.join(','));
+  ok(restless.length===0,'그린 뒤 화면이 멈춤(계속 바뀌는 화면 없음) '+restless.slice(0,6).join(','));
   console.log(fail?`\n화면 기준값 테스트 ${fail}건 실패`:'\n화면 기준값 테스트 모두 통과');process.exit(fail?1:0);
 })().catch(e=>{console.error('테스트 실행 오류:',e);process.exit(1)});
