@@ -16,7 +16,7 @@
   .packBuy button,.askContext button,.askTools button{font-size:11px!important}
   .tabs button{min-height:44px!important}
   .payPanel,.premiumPanel{max-height:90dvh!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
-  .premiumLock{bottom:calc(82px + env(safe-area-inset-bottom))!important}
+  /* 12/9: .premiumLock은 이제 일반 카드(position:relative)라 bottom을 주면 위로 82px 밀려 본문을 가린다 → 규칙 삭제 */
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
