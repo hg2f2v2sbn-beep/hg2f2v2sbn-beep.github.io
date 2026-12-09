@@ -47,7 +47,7 @@ details summary{cursor:pointer;color:#123F30}
 <table><thead><tr><th>오류</th><th>횟수</th><th>처음 · 마지막</th><th>상태</th></tr></thead><tbody id="grp"><tr><td colspan="4" class="note">-</td></tr></tbody></table>
 <h2>원국 검증 (E-11, 기록 전용)</h2>
 <p class="note">사이트가 저장한 원국을 서버가 같은 엔진으로 다시 계산해 맞는지 기록만 합니다. 고객 화면·결제·저장은 바뀌지 않아요. 기록에는 어느 기둥이 달랐는지만 남고 생년월일·간지 값은 남지 않습니다.</p>
-<p><button id="cvLoad" class="sub" type="button">검증 결과 보기</button> <button id="cvBackfill" class="sub" type="button">예전 원국 100건 검사</button> <span id="cvStatus" class="note"></span></p>
+<p><button id="cvLoad" class="sub" type="button">검증 결과 보기</button> <button id="cvBackfill" class="sub" type="button">예전 원국 100건 검사(10건씩)</button> <span id="cvStatus" class="note"></span></p>
 <table><thead><tr><th>결과</th><th>종류 · 규칙</th><th>사유</th><th>건수</th></tr></thead><tbody id="cv"><tr><td colspan="4" class="note">-</td></tr></tbody></table>
 </main>
 <script>
@@ -112,9 +112,20 @@ async function cvLoad(){
 $('cvLoad').onclick=cvLoad;
 $('cvBackfill').onclick=async()=>{
   $('cvBackfill').disabled=true;$('cvStatus').textContent='검사 중… (고객 원국은 읽기만 합니다)';
-  try{const j=await api('/api/support/admin/chart-verify/backfill',{method:'POST',body:JSON.stringify({limit:100})});
-    await cvLoad();$('cvStatus').textContent=`이번에 ${j.checked}건 검사 ${JSON.stringify(j.tally)} · 남은 ${j.remaining}건 — `+$('cvStatus').textContent;}
-  catch(e){$('cvStatus').textContent=e.message;}
+  /* 12/9: 최근 원국은 내용이 커서(건당 최대 200KB) 한 번에 100건을 읽으면 서버 한도에 걸렸다(Load failed).
+     10건씩 나눠 보내고, 한 번 누르면 100건까지 이어서 검사한다. 중간에 실패하면 거기서 멈추고 알려 준다. */
+  try{
+  const tally={};let checked=0,remaining=null,err=null;
+  for(let i=0;i<10;i++){
+    try{const j=await api('/api/support/admin/chart-verify/backfill',{method:'POST',body:JSON.stringify({limit:10})});
+      checked+=j.checked||0;remaining=j.remaining;Object.entries(j.tally||{}).forEach(([k,v])=>tally[k]=(tally[k]||0)+v);
+      $('cvStatus').textContent=`검사 중… ${checked}건 · 남은 ${remaining}건`;
+      if(!j.checked||!j.remaining)break;}
+    catch(e){err=e.message;break;}
+  }
+  await cvLoad().catch(()=>{});
+  $('cvStatus').textContent=`이번에 ${checked}건 검사 ${JSON.stringify(tally)} · 남은 ${remaining??'?'}건`+(err?` · 중간에 멈춤: ${err}`:'')+' — '+$('cvStatus').textContent;
+  }
   finally{$('cvBackfill').disabled=false;}
 };
 $('grp').addEventListener('click',async e=>{
