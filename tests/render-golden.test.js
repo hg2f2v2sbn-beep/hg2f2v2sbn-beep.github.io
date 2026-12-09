@@ -42,7 +42,11 @@ async function page(browser){
 // 6초가 지나도 멈추지 않으면 그 화면 이름을 restless에 남긴다(상자가 끝없이 옮겨지는 문제를 잡는다).
 const restless=[];
 const settle=(p,sel,name)=>p.evaluate(sel=>new Promise(res=>{const el=document.querySelector(sel);let last=el?el.innerHTML:'',still=0,n=0;
-  const t=setInterval(()=>{const cur=el?el.innerHTML:'';if(cur===last)still+=100;else{still=0;last=cur;}n+=100;if(still>=800||n>=6000){clearInterval(t);res(still>=800);}},100);}),sel).then(ok=>{if(!ok&&name)restless.push(name);});
+  const t=setInterval(()=>{const cur=el?el.innerHTML:'';if(cur===last)still+=100;else{still=0;last=cur;}n+=100;if(still>=800||n>=6000){clearInterval(t);
+    if(still<800||!el)return res(still>=800);
+    // 멈춘 것처럼 보여도 상자를 뺐다 다시 넣는(같은 HTML로 돌아오는) 왕복은 위 비교로 안 잡힌다 → 1.5초 동안 상자 추가·삭제가 없어야 통과
+    let moves=0;const mo=new MutationObserver(ms=>{for(const m of ms)moves+=m.addedNodes.length+m.removedNodes.length;});
+    mo.observe(el,{childList:true,subtree:true});setTimeout(()=>{mo.disconnect();res(moves===0);},1500);}},100);}),sel).then(ok=>{if(!ok&&name)restless.push(name);});
 // 화면 HTML을 읽는다. 12/9까지는 큰 상자 순서가 매번 바뀌어서(무료 화면 다른 탭에서 장문 카드 자리를 두고 두 규칙이 끝없이 다툼) 순서를 빼고 비교했지만,
 // 그 원인을 고친 뒤로는 순서까지 그대로 비교한다. 상자 순서·글자·구조가 하나라도 바뀌면 지문이 달라진다.
 const capture=(p,sel)=>p.evaluate(sel=>{const el=document.querySelector(sel);return el?el.innerHTML:'';},sel);

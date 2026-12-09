@@ -210,7 +210,9 @@ function compatPlace(view){
   return null;
 }
 function put(view,card,place){
-  if(place.before){if(card.nextElementSibling!==place.before)view.insertBefore(card,place.before);}
+  /* 12/9: 2027년 운세 카드(y27Free)는 guiin-y2027-v1.js가 항상 장문 카드 바로 뒤에 둔다. 궁합 화면에서 그 카드가 사이에 있는 걸
+     '자리 틀림'으로 보고 장문 카드를 옮기면 두 파일이 초당 약 8번 서로 옮겼다 → 사이의 y27Free는 건너뛰고 본다. */
+  if(place.before){var nx=card.nextElementSibling;if(nx&&nx.classList.contains('y27Free'))nx=nx.nextElementSibling;if(nx!==place.before)view.insertBefore(card,place.before);}
   else if(place.after){if(place.after.nextElementSibling!==card)place.after.after(card);}
   var ref=place.before||place.after;try{var o=root.getComputedStyle(ref).order;card.style.order=(o&&o!=='0')?o:'';}catch(_){}
   if(!card.style.order&&view.classList.contains('gR1'))card.style.order='4';
