@@ -94,11 +94,12 @@ const popup=p=>p.evaluate(()=>{const l=document.getElementById('guiinToastLayer'
   // H. E-10 화면 오류 보고: 같은 오류 1번, 페이지당 5건, 확장 프로그램 제외, 개인정보 항목 없음
   {const T=await open({session:SESSION});
    await T.p.evaluate(()=>{for(let i=0;i<3;i++)setTimeout(()=>{throw new Error('same')},0);for(let i=0;i<8;i++)setTimeout(()=>{throw new Error('e'+i)},5);
-     window.dispatchEvent(new ErrorEvent('error',{message:'ext',filename:'chrome-extension://x/y.js',lineno:1}));window.dispatchEvent(new ErrorEvent('error',{message:'Script error.'}));});
+     window.dispatchEvent(new ErrorEvent('error',{message:'ext',filename:'chrome-extension://x/y.js',lineno:1}));window.dispatchEvent(new ErrorEvent('error',{message:'Script error.'}));
+     window.dispatchEvent(new ErrorEvent('error',{message:'iab',filename:'iabjs://navigation_performance_logger_android',lineno:1}));window.dispatchEvent(new ErrorEvent('error',{message:'Uncaught Error: Error invoking postMessage: Java object is gone'}));});
    await T.p.waitForTimeout(1200);
    ok(T.reports.length===5,`E-10 페이지당 최대 5건 (${T.reports.length})`);
    ok(T.reports.filter(r=>/same/.test(r.message)).length===1,'E-10 같은 오류 1번만');
-   ok(!T.reports.some(r=>/ext|Script error/.test(r.message)),'E-10 확장 프로그램·Script error 제외');
+   ok(!T.reports.some(r=>/ext|Script error|iab|Java object/.test(r.message)),'E-10 확장 프로그램·Script error·앱 내부 브라우저(iabjs://, Java object is gone) 제외');
    ok([...new Set(T.reports.flatMap(Object.keys))].sort().join(',')==='col,kind,line,message,page,release,screen,source,stack'&&!JSON.stringify(T.reports).includes('usr_'),'E-10 보내는 항목 제한·세션 토큰 미포함');
    await T.close();}
   // J. 결제 회귀(E-18): 결제 버튼 → 토스 결제 흐름만 쓰인다. 실제 토스 SDK·결제 없음(가짜 SDK).
