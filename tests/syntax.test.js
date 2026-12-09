@@ -13,6 +13,12 @@ for(const f of list){
       inline++;const code=m[2];try{new vm.Script(/type=["']?module/i.test(attrs)?code.replace(/^\s*(import|export)\b.*$/gm,''):code,{filename:`${f}#script${i}`})}catch(e){bad.push(`${f} <script> ${i}번째: ${e.message}`)}}
   }
 }
+// 배포 단계는 저장소 맨 위의 파일이 허용 목록에 없으면 멈춘다. 병합 전에 같은 규칙으로 미리 잡는다.
+for(const f of fs.readdirSync(ROOT)){
+  if(!fs.statSync(path.join(ROOT,f)).isFile())continue;
+  if(['README.md','.gitignore','.nojekyll','CNAME'].includes(f)||/\.(jpe?g|png|webp|svg|ico|gif)$/i.test(f))continue;
+  if(!list.includes(f))bad.push(`${f}: 배포 허용 목록(site-bootstrap-and-pages.yml)에 없음 → 병합 후 배포가 멈춤`);
+}
 for(const b of bad)console.log('FAIL  '+b);
 console.log(`검사: JS 파일 ${js}개, HTML 인라인 스크립트 ${inline}개, 실패 ${bad.length}건`);
 process.exit(bad.length?1:0);
