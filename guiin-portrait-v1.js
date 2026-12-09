@@ -120,11 +120,19 @@ function read(c){
 
 /* ---------- 화면 ---------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+/* 무료 카드 맨 위: 평생사주 '한눈에 보는 나'의 🌱 성격 문단을 그대로 미리 보여 주고, 나머지 세 칸은 제목만 잠가 둔다. */
+function glanceHTML(){
+  var t='';try{var c=currentChart();t=c&&root.GuiinGlance?root.GuiinGlance.persona(c):'';}catch(_e){t='';}
+  if(!t)return '';
+  return '<div class="gptrGlance"><h4>🌱 성격</h4><p>'+esc(t)+'</p></div>'
+    +'<ul class="gptrGlanceLock"><li>🔒 🤝 사람들이 너한테 느끼는 감정</li><li>🔒 🌙 마음이 지칠 때</li><li>🔒 ✨ 나의 장점 5가지</li></ul>'
+    +'<p class="gptrGlanceNote">이런 깊이로 세 칸이 더 이어져요 · 평생사주에서 열려</p>';
+}
 function cardHTML(R,name,full){
   var FREE=6;
   var rows=R.rows.map(function(r,i){if(!full&&i>=FREE)return '<li class="lock"><b>'+esc(r.k)+'</b><p>평생사주에서 열려</p></li>';return '<li><b>'+esc(r.k)+'</b><p>'+esc(r.t)+'</p>'+(r.d?'<p class="gptrD">'+esc(r.d)+'</p>':'')+'<span>근거 · '+esc(r.ev)+'</span></li>';}).join('');
   return '<section class="gptrCard" data-gptr="1" data-full="'+(full?1:0)+'" data-polish-skip="1"><div class="mini">한눈에 보는 나</div><h3>'+esc(name)+', 넌 이런 사람이야</h3>'
-    +'<ul class="gptrList">'+rows+'</ul>'
+    +(full?'':glanceHTML())+'<ul class="gptrList">'+rows+'</ul>'
     +(full?'<p class="gptrNote">아래부터는 이 문장들이 왜 나왔는지, 일·관계·돈·시기별로 자세히 풀어 줄게.</p>':'<button type="button" class="gptrBuy" data-gptr-buy="1">잘 맞는 일·지금 대운·감정 패턴까지 보기 ›</button>')+'</section>';
 }
 var CSS='#resultView.gR1 > .gptrCard{order:4}#resultView .gptrCard{margin:14px 0;padding:20px 16px;border-radius:20px;background:linear-gradient(180deg,#fffaf0,#fdf5e6);border:1px solid #efdfbf}'
@@ -133,7 +141,10 @@ var CSS='#resultView.gR1 > .gptrCard{order:4}#resultView .gptrCard{margin:14px 0
  +'#resultView .gptrList b{display:block;font-size:12.5px;color:#a07a2c;margin-bottom:3px}#resultView .gptrCard .gptrList p{font-size:15px;line-height:1.6;margin:0;color:#2b2720;font-weight:600}'
  +'#resultView .gptrList li.lock{opacity:.5}#resultView .gptrCard .gptrBuy{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#2f5d46;color:#fff;font-weight:700;font-size:14px}#resultView.gR1 > .gptrCard.free{order:0}'
  +'#resultView .gptrCard .gptrList p.gptrD{font-size:13.5px;font-weight:400;color:#5c5446;margin-top:4px;line-height:1.65}'
- +'#resultView .gptrList span{display:block;font-size:11.5px;color:#9b9180;margin-top:3px}#resultView .gptrCard p.gptrNote{font-size:12.5px;color:#7d7362;margin:10px 0 0}';
+ +'#resultView .gptrCard .gptrGlance{background:#f6f3ea;border-radius:16px;padding:16px 15px;margin:4px 0 10px}#resultView .gptrCard .gptrGlance h4{margin:0 0 8px;font-size:16px;color:#2f6b4a}#resultView .gptrCard .gptrGlance p{margin:0;font-size:15.5px;line-height:1.75;color:#2b2720;font-weight:400}'
+ +'#resultView .gptrCard .gptrGlanceLock{list-style:none;margin:0;padding:0}#resultView .gptrCard .gptrGlanceLock li{padding:9px 2px;font-size:14px;color:#7d7362;border-top:1px dashed #eadfc6}#resultView .gptrCard .gptrGlanceLock li:first-child{border-top:0}'
+ +'#resultView .gptrCard p.gptrGlanceNote{font-size:12.5px;color:#a07a2c;margin:2px 0 12px;font-weight:700}'
++'#resultView .gptrList span{display:block;font-size:11.5px;color:#9b9180;margin-top:3px}#resultView .gptrCard p.gptrNote{font-size:12.5px;color:#7d7362;margin:10px 0 0}';
 function ensureCss(){if(root.document.getElementById('gptrCss'))return;var s=root.document.createElement('style');s.id='gptrCss';s.textContent=CSS;root.document.head.appendChild(s);}
 function currentChart(){try{return typeof chart!=='undefined'?chart:null;}catch(_e){return null;}}
 function anchor(view){var hs=view.querySelectorAll('h3,h4');for(var i=0;i<hs.length;i++){if(/^핵심 결론/.test((hs[i].textContent||'').trim()))return hs[i].closest('article,section');}return null;}

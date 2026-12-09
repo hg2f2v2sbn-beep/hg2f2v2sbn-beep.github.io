@@ -420,7 +420,7 @@ function analyzeP(c){try{return window.GUIIN_INTERPRETATION_V4.engine.analyze(c)
 function model(c){
   if(!c||!c.pillars)return null;var P=analyzeP(c);if(!P)return null;
   var E2=c.engine2||{},S=E2.structure||{};
-  var score=P.score,tier=tierOf(score);
+  var score=P.score,SB=null;try{SB=window.GuiinTenGodShare&&window.GuiinTenGodShare.band(c)}catch(_e){}var tier=SB||tierOf(score);
   var top=P.top,second=P.second,low=P.low,pct=P.pct;
   var monthMain=G2[P.mainGod]||P.mgG;           /* 월령(월지 본기) — 1순위 */
   var face=G2[P.mg]||monthMain;                 /* 월간 — 겉 */
@@ -575,6 +575,15 @@ function splitLong(p){ /* 220자 넘는 단락은 문장 단위로 2~3문장씩 
   var out=[],buf=[];parts.forEach(function(x){buf.push(x);if(buf.join(' ').replace(/<[^>]+>/g,'').length>150){out.push(buf.join(' '));buf=[]}});if(buf.length)out.push(buf.join(' '));
   if(out.length<2)return;p.dataset.gR1Split='1';p.innerHTML=out[0];var ref=p;for(var i=1;i<out.length;i++){var n=document.createElement('p');n.dataset.gR1Split='1';n.innerHTML=out[i];ref.after(n);ref=n}
 }
+/* '한눈에 보는 나'의 🌱 성격 문단. 무료 카드(guiin-portrait-v1.js)도 같은 문장을 미리보기로 쓴다. */
+function persText(m){
+  var CP=(m.c&&m.c.pillars)||{},mb=String(CP.month&&CP.month.ko||'').charAt(1),db=String(CP.day&&CP.day.ko||'').charAt(1),hk=String(CP.hour&&CP.hour.ko||''),key=String(CP.year&&CP.year.ko||'')+(CP.month&&CP.month.ko||'')+(CP.day&&CP.day.ko||'')+hk;
+  var hv=hsh(key),sea=('인묘진'.indexOf(mb)>=0?'봄':'사오미'.indexOf(mb)>=0?'여름':'신유술'.indexOf(mb)>=0?'가을':'해자축'.indexOf(mb)>=0?'겨울':'');
+  var v3=[PSTEM[m.stem]].concat(PSTEM2[m.stem]||[]),base=v3[hv%v3.length]||PSTEM[m.stem]||'';
+  var st=(m.P&&m.P.stars||[]).map(function(x){return x&&x.name}).filter(function(n){return PSTAR[n]})[0]||'';
+  return [base,PSEASON[sea]||'',PTOP[m.top]||'',(m.second&&m.second!==m.top?PSEC[m.second]:'')||'',PDAYB[db]||'',st?PSTAR[st][0]:'',TIERSELF[m.tier]||''].filter(Boolean).join(' ');
+}
+try{window.GuiinGlance={persona:function(c){var m=model(c);return m?persText(m):''}}}catch(_e){}
 function enhanceResult(){
   var v=document.getElementById('resultView');if(!v)return;var secs=v.querySelectorAll(':scope>.expertSection[data-human-section]');if(!secs.length){if(v.classList.contains('gR1Sec')||v.classList.contains('gR1')){v.classList.remove('gR1','gR1Sec','gR1Open');delete v.dataset.gR1Key;var nb=document.getElementById('gR1Now');if(nb)nb.classList.remove('on')}return;}
   var c=getChart(),m=model(c);if(!m)return;
@@ -589,10 +598,9 @@ function enhanceResult(){
   var nm=m.name,ft=FEELT[m.top]||FEELT.비겁,gs=(GSTEM[m.stem]||[]).slice(),sec=m.second&&m.second!==m.top?GTOP[m.second]:null;
   var CP=(m.c&&m.c.pillars)||{},mb=String(CP.month&&CP.month.ko||'').charAt(1),db=String(CP.day&&CP.day.ko||'').charAt(1),hk=String(CP.hour&&CP.hour.ko||''),key=String(CP.year&&CP.year.ko||'')+(CP.month&&CP.month.ko||'')+(CP.day&&CP.day.ko||'')+hk;
   var hv=hsh(key),sea=('인묘진'.indexOf(mb)>=0?'봄':'사오미'.indexOf(mb)>=0?'여름':'신유술'.indexOf(mb)>=0?'가을':'해자축'.indexOf(mb)>=0?'겨울':'');
-  var v3=[PSTEM[m.stem]].concat(PSTEM2[m.stem]||[]),base=v3[hv%v3.length]||PSTEM[m.stem]||'';
   var st=(m.P&&m.P.stars||[]).map(function(x){return x&&x.name}).filter(function(n){return PSTAR[n]})[0]||'';
   var elc=(m.c&&m.c.elCount)||{},maxEl=['목','화','토','금','수'].sort(function(a,b){return (elc[b]||0)-(elc[a]||0)})[0];
-  var pers=[base,PSEASON[sea]||'',PTOP[m.top]||'',(m.second&&m.second!==m.top?PSEC[m.second]:'')||'',PDAYB[db]||'',st?PSTAR[st][0]:'',TIERSELF[m.tier]||''].filter(Boolean).join(' ');
+  var pers=persText(m);
   var f1=(hv>>3)%2?FIRSTF2[m.face]:FIRSTF[m.face],c1=(hv>>5)%2?CLOSEF2[m.dayG]:CLOSEF[m.dayG];
   var feel=[f1,st?PSTAR[st][1]:'',c1,'그래서 사람들은 너한테 '+J(ft[0],'를','을')+' 느껴. 다만 '+ft[1]+'.'].filter(Boolean).join(' ');
   var pool=[gs[hv%2],BRGOOD[db],GTOP[m.top],ELGOOD[maxEl],st?PSTAR[st][2]:null,sec,GTIER[m.tier],gs[(hv+1)%2]];
