@@ -104,7 +104,8 @@ async function cvLoad(){
     $('cv').innerHTML=rows.length?rows.map(g=>{const [cls,label]=CV_LABEL[g.result]||['note',g.result];
       return `<tr><td class="${cls}">${esc(label)}${g.source==='backfill'?' <span class="note">(예전 원국)</span>':''}</td><td>${esc(CV_KIND[g.kind]||g.kind||'-')} · <code>${esc(g.rule_version||'')}</code></td><td class="note">${esc(g.reason||'')}</td><td>${g.n}</td></tr>`;}).join('')
       :'<tr><td colspan="4" class="note">아직 검증 기록이 없어요.</td></tr>';
-    const mf=(j.mismatchFields||[]).map(x=>`${esc(x.mismatch_fields)} ${x.n}건`).join(', ');
+    const PL={year:'연주',month:'월주',day:'일주',hour:'시주'};
+    const mf=(j.mismatchFields||[]).map(x=>{let f=x.mismatch_fields;try{f=JSON.parse(f).map(k=>String(k).split('.').map(p=>PL[p]||(p==='a'?'첫 사람':p==='b'?'둘째 사람':p)).join(' ')).join('·')}catch(_){}return `${f} ${x.n}건`;}).join(', ');
     $('cvStatus').textContent=`모드 ${j.mode} · 엔진 ${j.engineSha} · 아직 검사 안 한 원국 ${j.notCheckedYet}건`+(mf?` · 다른 기둥: ${mf}`:'');
   }catch(e){$('cvStatus').textContent=e.status===404||/배포되지/.test(e.message)?'서버에 원국 검증 기능이 아직 배포되지 않았어요.':e.message;}
 }

@@ -6966,6 +6966,8 @@ function guiinReportClientError(kind,message,ev){
     const src=String(ev?.filename||'');
     if(!msg||/^Script error\.?$/i.test(msg))return;            /* 다른 도메인 스크립트: 내용을 알 수 없음 */
     if(/^(chrome|moz|safari|safari-web)-extension:/i.test(src))return; /* 브라우저 확장 프로그램 오류 */
+    if(src&&!/^https?:/i.test(src))return;                     /* 앱 안 브라우저가 넣은 스크립트(iabjs:// 등): 우리 코드 아님 */
+    if(/Java object is gone|Error invoking postMessage/i.test(msg))return; /* 안드로이드 앱 내부 브라우저 연결 끊김 */
     const k=kind+'|'+msg+'|'+src+'|'+(ev?.lineno||0);
     if(guiinErrReport.seen.has(k)||guiinErrReport.sent>=5)return;
     guiinErrReport.seen.add(k);guiinErrReport.sent++;
