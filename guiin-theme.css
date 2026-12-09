@@ -343,7 +343,7 @@ html,body{background:#f1eadf}
 /* ========== 하단 네비 ========== */
 .bottom{
   height:72px!important;
-  background:rgba(255,255,255,.98)!important;
+  background:#fff!important;
   border-top:1px solid #eae1d4!important;
   box-shadow:0 -7px 20px rgba(60,52,36,.045)!important
 }
