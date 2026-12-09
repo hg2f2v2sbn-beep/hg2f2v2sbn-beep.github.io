@@ -86,6 +86,8 @@ var STEMS='갑을병정무기경신임계'.split('');
 var DRY=[/분포 %는 같은 글자에서/,/명식만으로 알 수 없어서/,/가능한 상황으로 읽어 줘/,/미래 사건을 정해 주는 게 아니라/,/참고 신호야/,/별도 근거로 세지는 않았어/];
 function topGroup(c){
  var S=root.GuiinSaju;if(!S||!c||!c.pillars)return '';
+ /* 12/9: 다른 상자와 같은 기준 */
+ var SH=root.GuiinTenGodShare&&root.GuiinTenGodShare.share(c);if(SH)return SH.top;
  var d=STEMS.indexOf(c.pillars.day.stem),cnt={비겁:0,식상:0,재성:0,관성:0,인성:0};
  ['year','month','day','hour'].forEach(function(k){var p=c.pillars[k];if(!p)return;if(k==='hour'&&c.input&&c.input.hourUnknown)return;
   if(k!=='day'){var g=GRP[S.tenGod(d,STEMS.indexOf(p.stem))];if(g)cnt[g]+=1}

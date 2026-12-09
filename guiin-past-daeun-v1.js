@@ -64,6 +64,8 @@ var REL_WEIGHT={day:4,month:3,year:2,hour:1};
 
 function G(){return root.GuiinSaju;}
 function groupPct(c){
+  /* 12/9: 다른 상자와 같은 기준으로 맞춘다(guiin-tengod-share-v1.js) */
+  var SH=root.GuiinTenGodShare&&root.GuiinTenGodShare.share(c);if(SH)return SH.pct;
   var S=G(),ds=c.pillars.day.stemIndex,cnt={비겁:0,식상:0,재성:0,관성:0,인성:0},tot=0;
   KEYS.forEach(function(k){var p=c.pillars[k];if(!p)return;
     if(k!=='day'){var g=GROUP[S.tenGod(ds,p.stemIndex)];if(g){cnt[g]+=1;tot+=1;}}

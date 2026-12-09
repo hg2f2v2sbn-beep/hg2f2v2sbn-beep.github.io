@@ -161,7 +161,7 @@
   function traitRows(c){
     var A=root.GuiinAnswers;if(!A||!A._census||!c||!c.pillars||!c.pillars.day)return null;
     var C=A._census(c);if(!C||!C.top)return null;
-    var st=c.engine2&&c.engine2.strength,sc=st&&(st.score!=null?st.score:st.total),tier=sc==null?'중':sc>=60?'강':sc<=42?'약':'중';
+    var st=c.engine2&&c.engine2.strength,sc=st&&(st.score!=null?st.score:st.total),tier=(root.GuiinTenGodShare&&root.GuiinTenGodShare.band(c))||(sc==null?'중':sc>=60?'강':sc<=42?'약':'중');
     var tierW={'강':'강한 편','중':'중간','약':'약한 편'}[tier];
     var lvl=function(p){return p>=30?'많은 편':p>=12?'보통':p>0?'적은 편':'거의 없음';};
     var g=C.gods||{},jj=(g['정재']||0),pj=(g['편재']||0);
