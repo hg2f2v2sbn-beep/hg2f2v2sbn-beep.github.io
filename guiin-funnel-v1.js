@@ -14,7 +14,12 @@
     compat:{screen:'matchResult',view:'matchView',code:'PREMIUM_COMPAT',fallback:'openCompatPay',
       label:'잠긴 궁합 전부 열기 · 7,900원 ›',btns:'[data-glf-buy="compat"],.premiumLock button',
       unpaid:'.premiumPreview,[data-glf-buy="compat"]',
-      title:'프리미엄 궁합 전체 풀이',sub:'연락·권태·돈·결혼·두 사람의 10년까지',price:'7,900원 열기 ›'}
+      title:'프리미엄 궁합 전체 풀이',sub:'연락·권태·돈·결혼·두 사람의 10년까지',price:'7,900원 열기 ›'},
+    // 대운·세운·연운 화면(미결제 미리보기). 결제는 평생사주와 같은 상품이다.
+    year:{screen:'yearLuck',view:'yearView',code:'LIFETIME_SAJU',fallback:'openPremiumPay',
+      label:'프리미엄 평생사주 5,900원 ›',btns:'.premiumLock button',
+      unpaid:'.premiumPreview',minScroll:250,direct:true,
+      title:'내 대운·세운 전체 풀이',sub:'10년 흐름·올해·이번 달까지 분야별로',price:'5,900원 열기 ›'}
   };
 
   function screenOn(id){var r=doc.getElementById(id);return !!(r&&r.classList.contains('active')&&r.offsetParent!==null);}
@@ -25,6 +30,8 @@
   function buy(k){
     var K=KIND[k];
     try{
+      // direct: 화면 안의 결제 버튼과 똑같이 연다(화면을 옮기지 않음).
+      if(K.direct&&typeof root[K.fallback]==='function'){root[K.fallback]();return;}
       if(typeof root.guiinPaymentCenterStart==='function'){root.guiinPaymentCenterStart(K.code);return;}
       if(typeof root[K.fallback]==='function')root[K.fallback]();
     }catch(_e){}
@@ -77,7 +84,7 @@
 
   function updateBar(){
     var k=activeKind();
-    var show=!!k&&unpaid(k)&&!dismissed(k)&&(root.scrollY||0)>600&&!sheetOpen();
+    var show=!!k&&unpaid(k)&&!dismissed(k)&&(root.scrollY||0)>(KIND[k].minScroll||600)&&!sheetOpen();
     if(show)ensureBar(k).classList.add('on');else if(bar)bar.classList.remove('on');
   }
 
