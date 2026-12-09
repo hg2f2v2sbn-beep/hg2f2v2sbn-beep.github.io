@@ -6654,8 +6654,10 @@ function renderToday(){
   r20Audit(root,'compat');
  }
 
- const _r20RenderResult=renderResult;
- renderResult=function(){const v=_r20RenderResult.apply(this,arguments);try{r20EnhanceSaju();}catch(_e){}return v;};
+ /* E-17: 사주 결과 화면의 본체는 맨 처음 정의된 renderResult. 이후 확장은 덮어쓰지 않고 GuiinRenderHooks 'result' 목록에 순서대로 등록한다. */
+ const guiinResultRenderCore=renderResult;
+ renderResult=function(){return GuiinRenderHooks.run('result',guiinResultRenderCore,this,arguments);};
+ GuiinRenderHooks.after('result',r20EnhanceSaju,'r20-enhance');
  const _r20RenderCompatCards=renderCompatCards;
  renderCompatCards=function(){const v=_r20RenderCompatCards.apply(this,arguments);try{r20EnhanceCompat();}catch(_e){}return v;};
 })();
@@ -8766,8 +8768,7 @@ document.addEventListener('visibilitychange',()=>{
   const quick=root.querySelector('[data-r20-quick="compat"]');
   if(quick)quick.insertAdjacentHTML('afterend',html);else{const intro=root.querySelector('.easyIntro');if(intro)intro.insertAdjacentHTML('afterend',html);else root.insertAdjacentHTML('afterbegin',html);}
  }
- const prevResult=window.renderResult;
- if(typeof prevResult==='function')window.renderResult=function(){const v=prevResult.apply(this,arguments);try{enhanceSaju();}catch(_e){}return v;};
+ GuiinRenderHooks.after('result',enhanceSaju,'enhance-saju');
  const prevCompat=window.renderCompatCards;
  if(typeof prevCompat==='function')window.renderCompatCards=function(){const v=prevCompat.apply(this,arguments);try{enhanceCompat();}catch(_e){}return v;};
  // 기존 함수가 전역 프로퍼티가 아닌 환경에서도 화면 전환 후 한 번 더 안전하게 적용
@@ -9943,12 +9944,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   const action=root.querySelector('[data-r21="saju"]');
   if(portrait&&action)portrait.insertAdjacentElement('afterend',action);
  }
- const prev=window.renderResult;
- if(typeof prev==='function'){
-  const wrapped=function(){const out=prev.apply(this,arguments);try{apply()}catch(_e){}return out;};
-  window.renderResult=wrapped;
-  try{renderResult=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('result',()=>apply(),'apply-10176');
  document.addEventListener('click',function(){setTimeout(function(){try{apply()}catch(_e){}},0);},{passive:true});
  setTimeout(function(){try{apply()}catch(_e){}},0);
 })();
@@ -10157,11 +10153,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
  function refresh(){
   try{const root=document.getElementById('resultView');let c=null;try{c=chart}catch(_e){}if(c&&!c.engine2)c.engine2=analyze(c);decorate(root,c)}catch(_e){}
  }
- const prev=window.renderResult;
- if(typeof prev==='function'){
-  const wrapped=function(){const out=prev.apply(this,arguments);try{refresh()}catch(_e){}return out};
-  window.renderResult=wrapped;try{renderResult=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('result',()=>refresh(),'refresh-10390');
  document.addEventListener('click',()=>setTimeout(refresh,0),{passive:true});
  setTimeout(refresh,0);
 })();
@@ -10228,11 +10220,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   const x=stats(c);if(!x)return;
   el.insertAdjacentHTML('afterend',html(x));
  }
- const prev=window.renderResult;
- if(typeof prev==='function'){
-  const wrapped=function(){const out=prev.apply(this,arguments);try{apply()}catch(_e){}return out};
-  window.renderResult=wrapped;try{renderResult=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('result',()=>apply(),'apply-10461');
  document.addEventListener('click',()=>setTimeout(()=>{try{apply()}catch(_e){}},0),{passive:true});
  setTimeout(()=>{try{apply()}catch(_e){}},0);
 })();
@@ -10381,9 +10369,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
    box.insertAdjacentHTML('beforeend',`<div class="e21grid"><div class="e21item"><b>득령</b>${E(st.season.label)} · ${E(st.season.score)}</div><div class="e21item"><b>득지</b>뿌리 지지력 ${E(st.root.score)} · ${E(st.root.hits.length)}곳</div><div class="e21item"><b>득세</b>천간 보조 ${E(st.force.score)}</div><div class="e21item"><b>투간</b>${E(exp)}</div><div class="e21item"><b>월령 구조</b>${E(st.pattern.candidate)} · ${E(st.pattern.confidence)}</div><div class="e21item"><b>통합 강약</b>${E(st.strength.label)} · ${E(st.strength.score)}</div></div>`);
  }
  function refresh21(){try{let c=null;try{c=chart}catch(_e){};if(c){c.engine2=analyze21(c);enhanceBox(document.getElementById('resultView'),c)}}catch(_e){}}
- const prevRender=window.renderResult;if(typeof prevRender==='function'){
-   const wrapped=function(){const v=prevRender.apply(this,arguments);try{refresh21()}catch(_e){}return v};window.renderResult=wrapped;try{renderResult=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('result',()=>refresh21(),'refresh21');
  document.addEventListener('click',()=>setTimeout(refresh21,0),{passive:true});setTimeout(refresh21,0);
 
  // 궁합 점수는 V56 한 군데만 계산하고, 상세 판정도 같은 결과를 사용한다.
@@ -10501,9 +10487,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
    box.insertAdjacentHTML('beforeend',`<div class="e21grid" data-e22="1"><div class="e21item"><b>구조 중심축</b>${esc22(q.weightedTop?.[0]||'-')} · ${esc22(q.concentration)}</div><div class="e21item"><b>해석 신뢰도</b>원국 ${esc22(q.confidence.core)} · 관계 ${esc22(q.confidence.relationship)}</div></div><p class="e2meta" data-e22-note="1">${esc22(q.structureNote)}</p>`);
  }
  function refresh(){try{const root=document.getElementById('resultView');if(!root||!root.querySelector('.r30Engine2Box')||root.querySelector('[data-e22="1"]'))return;let c=null;try{c=chart}catch(_e){};if(c){if(c.engine2?.version!=='2.2.0')c.engine2=analyze(c);enhance(root,c)}}catch(_e){}}
- const prev=window.renderResult;if(typeof prev==='function'){
-   const wrapped=function(){const out=prev.apply(this,arguments);try{refresh()}catch(_e){}return out};window.renderResult=wrapped;try{renderResult=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('result',()=>refresh(),'refresh-10732');
  document.addEventListener('click',()=>setTimeout(refresh,0),{passive:true});setTimeout(refresh,0);
 
  // 같은 결과 화면에서 완전히 같은 긴 문단이 재등장하면 두 번째 문단만 제거한다.
@@ -10691,10 +10675,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   const cards=[...root.querySelectorAll('.easyLongCard')];
   const by=t=>cards.find(x=>norm(x.querySelector('.easyKicker')?.textContent)+' '+norm(x.querySelector('h3')?.textContent) && norm(x.textContent).includes(t));
  }
- const prev=window.renderResult;
- if(typeof prev==='function'){
-  const wrapped=function(){const out=prev.apply(this,arguments);try{setTimeout(apply,0)}catch(_e){}return out};window.renderResult=wrapped;try{renderResult=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('result',()=>setTimeout(apply,0),'apply-later-10923');
  document.addEventListener('click',()=>setTimeout(()=>{try{apply()}catch(_e){}},0),{passive:true});
  setTimeout(()=>{try{apply()}catch(_e){}},0);
 })();
@@ -10848,10 +10829,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
    if(typeof currentTab!=='undefined'&&currentTab!=='summary'){qa23(root,c);return}
    praisePatch23(root,c);lifeNote23(root,c);timingInsert23(root,c);qa23(root,c);
  }
- const prev=window.renderResult;
- if(typeof prev==='function'){
-   const wrapped=function(){const out=prev.apply(this,arguments);try{setTimeout(apply23,0)}catch(_e){}return out};window.renderResult=wrapped;try{renderResult=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('result',()=>setTimeout(apply23,0),'apply23-later');
  document.addEventListener('click',()=>setTimeout(()=>{try{apply23()}catch(_e){}},0),{passive:true});
  setTimeout(()=>{try{apply23()}catch(_e){}},0);
 })();
@@ -11006,9 +10984,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
    }catch(_e){}
  }
  globalThis.GuiinSajuEngine24={version:'2.4.0',analyze:engine24,event:event24,pattern:pattern24,balance:balance24};
- const prev=window.renderResult;if(typeof prev==='function'){
-   const wrapped=function(){const out=prev.apply(this,arguments);try{setTimeout(()=>{apply24();qa24()},0)}catch(_e){}return out};window.renderResult=wrapped;try{renderResult=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('result',()=>setTimeout(()=>{apply24();qa24()},0),'apply24-later');
  document.addEventListener('click',()=>setTimeout(()=>{try{apply24();qa24()}catch(_e){}},0),{passive:true});
  setTimeout(()=>{try{apply24();qa24()}catch(_e){}},0);
 })();
@@ -11201,9 +11177,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
    if(window.__GUIIN_QA_DEBUG__||/[?&]qa=1/.test(location.search))qa40(root,c); /* 개발 점검용: 평소엔 실행 안 함(속도) */
  }
  globalThis.GuiinInterpretationPolish40={version:'4.0.0',apply:apply40,praise:praise40,fact:fact40,empathy:empathy40,stage:stage40};
- const prev=window.renderResult;if(typeof prev==='function'){
-   const wrapped=function(){const out=prev.apply(this,arguments);try{setTimeout(apply40,0)}catch(_e){}return out};window.renderResult=wrapped;try{renderResult=wrapped}catch(_e){}
- }
+ GuiinRenderHooks.after('result',()=>setTimeout(apply40,0),'apply40-later');
  document.addEventListener('click',()=>setTimeout(()=>{try{apply40()}catch(_e){}},0),{passive:true});setTimeout(()=>{try{apply40()}catch(_e){}},0);
 })();
 </script>
@@ -11350,7 +11324,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 
  // 기존 렌더러가 실행될 때마다 새 UI만 뒤에 붙여. 계산 로직은 건드리지 않아.
- wrapGlobal('renderResult',()=>{setTimeout(()=>enhanceResult('saju'),0);setTimeout(renderJourney,0);setTimeout(renderPersonalHome,0)});
+ GuiinRenderHooks.after('result',()=>{setTimeout(()=>enhanceResult('saju'),0);setTimeout(renderJourney,0);setTimeout(renderPersonalHome,0)},'v625-enhance',{warn:'GUIIN_V625_AFTER_renderResult'});
  GuiinRenderHooks.after('compat',()=>setTimeout(()=>enhanceResult('compat'),0),'v625-enhance',{warn:'GUIIN_V625_AFTER_renderCompatCards'});
  wrapGlobal('renderToday',()=>setTimeout(()=>enhanceFortune('today'),0));
  wrapGlobal('renderFortunePeriod',(period)=>setTimeout(()=>enhanceFortune(period||'today'),0));
@@ -12565,14 +12539,9 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
  function schedule(){if(queued)return;queued=true;const f=()=>requestAnimationFrame(run);if(document.visibilityState==='hidden')setTimeout(run,50);else requestAnimationFrame(f)}
  // Preserve the actual result renderer. Earlier interpretation layers expose apply() but no longer
  // create their own multiple click listeners/timers; this is the sole v6.30+ orchestration point.
- const prior=window.renderResult;
- if(typeof prior==='function'){
-   const wrapped=function(){const result=prior.apply(this,arguments);revision++;const rv=revision;schedule();
+ GuiinRenderHooks.after('result',()=>{revision++;const rv=revision;schedule();
      // One low-priority reconciliation for older legacy UI modules that still render asynchronously.
-     setTimeout(()=>{if(rv===revision)schedule()},340);
-     return result;};
-   window.renderResult=wrapped;try{renderResult=wrapped}catch(_e){}
- }
+     setTimeout(()=>{if(rv===revision)schedule()},340);},'v630-schedule',{propagate:true});
  const root=document.getElementById('resultView');
  if(root && typeof MutationObserver==='function'){
    const mo=new MutationObserver(m=>{if(!running&&m.some(x=>x.type==='childList'&&x.target===root))schedule()});
@@ -12803,7 +12772,8 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   // End of legacy asynchronous composition: one idempotent presentation pass.
  }
  GuiinRenderHooks.after('compat',()=>{premiumPair();requestAnimationFrame(premiumPair);polish(document.getElementById('matchView'));},'premium-pair-polish',{propagate:true});
- for(const fname of ['renderResult','renderYearLuck','renderToday','renderFortunePeriod']){
+ GuiinRenderHooks.after('result',()=>{uncertainty(typeof chart!=='undefined'?chart:null,document.getElementById('resultView'));polish(document.getElementById('resultView'));},'uncertainty-polish',{propagate:true});
+ for(const fname of ['renderYearLuck','renderToday','renderFortunePeriod']){
   const prior=globalThis[fname];if(typeof prior!=='function')continue;
   globalThis[fname]=function(){const out=prior.apply(this,arguments);if(fname==='renderCompatCards'){premiumPair();requestAnimationFrame(premiumPair);}if(fname==='renderResult')uncertainty(typeof chart!=='undefined'?chart:null,document.getElementById('resultView'));if(fname==='renderToday'||fname==='renderFortunePeriod')fortunePlan(fname==='renderToday'?'today':arguments[0]);polish(document.getElementById(fname==='renderResult'?'resultView':fname==='renderCompatCards'?'matchView':fname==='renderYearLuck'?'yearView':'todayView'));return out;};
  }
@@ -12825,7 +12795,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   const old=[...card.children].filter(n=>n.matches('p,.r28Because,.r28StarChips'));if(old.length){const d=document.createElement('details');d.className='r23Evidence';d.dataset.preservedPerson='1';d.innerHTML='<summary>기존 인물 해석의 보조 설명</summary>';old.forEach(n=>d.appendChild(n));card.appendChild(d);}card.prepend(box);
  }
  function update(){try{if(typeof chart!=='undefined'&&chart)person(document.querySelector('[data-r29-saju-portrait] .r28Person'),chart);let a,b;try{a=matchMeta?.a||matchAnalysis?.a;b=matchMeta?.b||matchAnalysis?.b}catch(_){}if(a&&b){const cards=[...document.querySelectorAll('#matchView [data-r28-people] .r28Person')];if(cards.length===1)person(cards[0],b);else{person(cards[0],a);person(cards[1],b);}}}catch(e){console.error('integrated-person-render',e);}}
- for(const name of ['renderResult']){const prior=globalThis[name];if(typeof prior!=='function')continue;globalThis[name]=function(){const result=prior.apply(this,arguments);update();requestAnimationFrame(update);return result;};}
+ GuiinRenderHooks.after('result',()=>{update();requestAnimationFrame(update);},'star-update',{propagate:true});
  GuiinRenderHooks.after('compat',()=>{update();requestAnimationFrame(update);},'star-update',{propagate:true});
  globalThis.GUIIN_STAR_INTEGRATION={version:'20261008-star-integrated',twelve,update};
 })();
@@ -13423,8 +13393,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   window.guiinP3Apply=apply;
   document.addEventListener('click',function(){setTimeout(apply,160)},{passive:true});
   window.addEventListener('scroll',function(){toc()},{passive:true});
-  var prev=window.renderResult;
-  if(typeof prev==='function'){var w=function(){var out=prev.apply(this,arguments);setTimeout(apply,200);return out};window.renderResult=w;try{renderResult=w}catch(_e){}}
+  GuiinRenderHooks.after('result',function(){setTimeout(apply,200)},'apply-later-13683',{propagate:true});
   setTimeout(apply,300);
 })();
 </script>
@@ -13525,7 +13494,8 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   window.guiinB2Apply=apply;
   document.addEventListener('click',function(){setTimeout(apply,200)},{passive:true});
   GuiinRenderHooks.after('compat',function(){setTimeout(apply,250)},'b2-same-screen',{propagate:true});
-  ['renderResult','renderYearLuck'].forEach(function(n){var f=window[n];if(typeof f!=='function'||f.__b2)return;var w=function(){var o=f.apply(this,arguments);setTimeout(apply,250);return o};w.__b2=true;window[n]=w;try{if(n==='renderResult')renderResult=w;else if(n==='renderYearLuck')renderYearLuck=w}catch(_e){}});
+  GuiinRenderHooks.after('result',function(){setTimeout(apply,250)},'b2-same-screen',{propagate:true});
+  ['renderYearLuck'].forEach(function(n){var f=window[n];if(typeof f!=='function'||f.__b2)return;var w=function(){var o=f.apply(this,arguments);setTimeout(apply,250);return o};w.__b2=true;window[n]=w;try{if(n==='renderResult')renderResult=w;else if(n==='renderYearLuck')renderYearLuck=w}catch(_e){}});
   setTimeout(apply,400);
 })();
 </script>
