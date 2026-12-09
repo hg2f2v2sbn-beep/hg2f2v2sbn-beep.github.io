@@ -54,6 +54,9 @@ function census(c){
   var pct={};Object.keys(cnt).forEach(function(k){pct[k]=tot?Math.round(cnt[k]/tot*100):0;});
   var order=Object.keys(pct).sort(function(a,b){return pct[b]-pct[a];}),asc=Object.keys(pct).sort(function(a,b){return pct[a]-pct[b];});
   var mg=c.pillars.month?godAt(c,c.pillars.month.stemIndex):null;
+  /* 12/9: 다른 상자와 같은 기준(지장간 비율·달 가중)으로 맞춘다. guiin-tengod-share-v1.js가 없으면 예전 방식 그대로 */
+  var SH=root.GuiinTenGodShare&&root.GuiinTenGodShare.share(c);
+  if(SH)return {pct:SH.pct,gods:gods,top:SH.top,thin:SH.thin,second:SH.second,tie:SH.tie,monthGod:mg};
   return {pct:pct,gods:gods,top:order[0],thin:asc[0],monthGod:mg};
 }
 function elPct(c){var e=c.elCount||{},t=0;Object.keys(e).forEach(function(k){t+=Number(e[k])||0;});var o={};Object.keys(e).forEach(function(k){o[k]=t?Math.round(e[k]/t*100):0;});return o;}
@@ -81,16 +84,18 @@ function read(c){
   var stem=c.pillars.day.stem,S=STEM[stem];if(!S)return null;
   var cs=census(c),el=elPct(c),st=starNames(c),T=GTOP[cs.top],yang='갑병무경임'.indexOf(stem)>=0;
   var dayG=GROUP[godAt(c,mainHidden(c.pillars.day.branchIndex))]||cs.top;
-  var desc=Object.keys(cs.pct).sort(function(a,b){return cs.pct[b]-cs.pct[a];}),second=desc[1];
+  var desc=Object.keys(cs.pct).sort(function(a,b){return cs.pct[b]-cs.pct[a];}),second=cs.second||desc[1];
   var self=(cs.pct.비겁||0)+(cs.pct.인성||0),season=seasonOf(c.pillars.month?c.pillars.month.branch:'');
   var nm=stem+S.el,rows=[];
   rows.push({k:'넌 이런 사람이야',t:season+'에 태어난 '+jo(nm,'이라','라')+', '+CORE[stem]+' '+TAIL[cs.top]+'이야.',
-    d:IMG[stem]+'에 가까운 기운이고, '+SEASON[season]+'에 태어났어. 원국에서 '+jo(cs.top,'이','가')+' '+cs.pct[cs.top]+'%로 가장 커서 '+TOPD[cs.top]+'.',
+    d:IMG[stem]+'에 가까운 기운이고, '+SEASON[season]+'에 태어났어. 원국에서 '+(cs.tie?cs.top+'과 '+jo(second,'이','가')+' '+cs.pct[cs.top]+'%·'+cs.pct[second]+'%로 나란히 가장 커서 ':jo(cs.top,'이','가')+' '+cs.pct[cs.top]+'%로 가장 커서 ')+TOPD[cs.top]+'.',
     ev:nm+' 일간 · '+season+'('+(c.pillars.month?c.pillars.month.branch:'')+'월) · '+cs.top+' '+cs.pct[cs.top]+'%'});
-  var strength=self>=45?'혼자서도 버티고 밀고 가는 힘이 있어서, 남한테 쉽게 휘둘리지 않아.':self<=20?'혼자 다 짊어지기보다 곁에 받쳐 주는 사람이 있을 때 실력이 훨씬 잘 나와.':'';
+  var BD=root.GuiinTenGodShare&&root.GuiinTenGodShare.band(c);
+  /* 12/9: 일간 힘은 엔진의 5단계(약·중약·중간·중강·강)를 다른 상자와 같은 말로 쓴다. 엔진 값이 없을 때만 예전 비겁+인성 비율로 */
+  var strength=BD?(BD==='강'?'혼자서도 버티고 밀고 가는 힘이 있어서, 남한테 쉽게 휘둘리지 않아.':BD==='약'?'혼자 다 짊어지기보다 곁에 받쳐 주는 사람이 있을 때 실력이 훨씬 잘 나와.':''):self>=45?'혼자서도 버티고 밀고 가는 힘이 있어서, 남한테 쉽게 휘둘리지 않아.':self<=20?'혼자 다 짊어지기보다 곁에 받쳐 주는 사람이 있을 때 실력이 훨씬 잘 나와.':'';
   rows.push({k:'성격',t:T.pers+' '+DAYPERS[dayG],d:S.pers+(strength?' '+strength:''),ev:'일간 · 일지 '+dayG+' · 비겁+인성 '+self+'%'});
   var hasSec=second&&cs.pct[second]>0&&second!==cs.top;
-  rows.push({k:'장점',t:jo(S.str,'이','가')+' 네 무기야.'+(hasSec?' 거기에 '+SECD[second].replace(/도 (좋아|빨라|있어)$/,'까지 $1')+'.':''),d:(hasSec?jo(second,'이','가')+' '+cs.pct[second]+'%로 두 번째로 커서 이 힘이 같이 붙어. ':'')+'원국에서 '+jo(cs.top,'이','가')+' 가장 커서, 이 무기를 '+({비겁:'내 방식대로 밀고 갈 때',식상:'말이나 결과물로 꺼낼 때',재성:'현실적인 성과로 바꿀 때',관성:'책임 있는 자리에서 쓸 때',인성:'깊이 이해한 뒤에 쓸 때'})[cs.top]+' 제일 빛나.',ev:'일간 · 두 번째 힘 '+second});
+  rows.push({k:'장점',t:jo(S.str,'이','가')+' 네 무기야.'+(hasSec?' 거기에 '+SECD[second].replace(/도 (좋아|빨라|있어)$/,'까지 $1')+'.':''),d:(hasSec?(cs.tie?jo(second,'이','가')+' '+cs.pct[second]+'%로 거의 같은 크기라 이 힘이 같이 붙어. ':jo(second,'이','가')+' '+cs.pct[second]+'%로 두 번째로 커서 이 힘이 같이 붙어. '):'')+'원국에서 '+jo(cs.top,'이','가')+' 가장 커서, 이 무기를 '+({비겁:'내 방식대로 밀고 갈 때',식상:'말이나 결과물로 꺼낼 때',재성:'현실적인 성과로 바꿀 때',관성:'책임 있는 자리에서 쓸 때',인성:'깊이 이해한 뒤에 쓸 때'})[cs.top]+' 제일 빛나.',ev:'일간 · 두 번째 힘 '+second});
   rows.push({k:'남들이 느끼는 매력',t:S.charm+' '+CHARMDAY[dayG]+(st['도화살']?' 처음 본 사람도 눈길이 가는 끌림까지 있어.':''),d:'처음 만난 사람은 '+nm+' 일간 특유의 분위기에 먼저 끌리고, 가까워질수록 배우자 자리(일지)의 '+dayG+' 기운이 드러나서 그런 평을 듣게 돼.'+(st['도화살']?' 도화살은 사람의 시선을 끄는 별이야.':''),ev:'일간 · 일지 '+dayG+(st['도화살']?' · 도화살':'')});
   rows.push({k:'쓴소리 한 줄',t:STING[cs.top]+(STEMSTING[stem]?' '+STEMSTING[stem]:''),d:'원국에서 '+jo(cs.top,'이','가')+' '+cs.pct[cs.top]+'%로 가장 커서, 이 힘이 과해지면 딱 이렇게 튀어나와. 고칠 건 하나야. '+STFIX[cs.top],ev:'가장 큰 힘 '+cs.top+' '+cs.pct[cs.top]+'%'});
   try{var TZ=root.GuiinAnswers&&root.GuiinAnswers.teaser(c);if(TZ&&(TZ.money||TZ.love)){rows.push({k:'돈과 연애가 들어오는 해',t:(TZ.money?'돈 들어오는 해는 '+TZ.money+'. ':'')+(TZ.love?'연애운 들어오는 해는 '+TZ.love+'.':'')+(TZ.work?' 일은 '+TZ.work+' 쪽이 맞아.':''),d:'왜 그 해인지, 몇 월에 움직여야 하는지는 평생사주의 재물운·연애운 풀이에서 자세히 이어져.',ev:'앞으로 10년 세운 · 일지 · 재성·관성'});}}catch(_e){}

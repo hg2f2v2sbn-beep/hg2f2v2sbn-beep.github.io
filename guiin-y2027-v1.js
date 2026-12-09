@@ -553,7 +553,8 @@ function rs(w){var k=String(w).charCodeAt(String(w).length-1)-0xAC00;return (k>=
 function sameIljuHTML(c){var P=c.pillars,d=P.day.stem,db=P.day.branch,el=c.elCount||{},ks=['목','화','토','금','수'];
   var srt=ks.slice().sort(function(a,b){return (el[b]||0)-(el[a]||0);}),hi=srt[0],lo=srt[4];
   var mt=P.month&&P.month.stem?tenGod(d,P.month.stem):'',ht=P.hour&&P.hour.stem?tenGod(d,P.hour.stem):'';
-  var st=c.engine2&&c.engine2.strength&&c.engine2.strength.grade;
+  /* 12/9: 엔진 5단계를 다른 상자와 같은 3단계로. 예전에는 '강'·'약'만 알아봐서 중약·중강이 '균형 잡힌 편'으로 잘못 나왔다 */
+  var st=(root.GuiinTenGodShare&&root.GuiinTenGodShare.band(c))||(c.engine2&&c.engine2.strength&&c.engine2.strength.grade);
   var t='같은 '+d+db+'일주는 많아도 너는 달라. ';
   if(mt)t+='월주 천간이 '+P.month.stem+'('+mt+')'+rs(mt)+'라서 사회에서는 '+(TGM[mt]||'')+' 모습이 먼저 보이고, ';
   if(ht&&ht===mt)t+='시주 천간도 '+P.hour.stem+'('+ht+')'+rs(ht)+'라서 그 성향이 나이 들수록 더 짙어져. ';else if(ht)t+='시주 천간이 '+P.hour.stem+'('+ht+')'+rs(ht)+'라서 나이 들수록 '+(TGM[ht]||'')+' 쪽으로 무게가 실려. ';

@@ -40,6 +40,8 @@ function ageAt(c,y){return y-Number((c.input||{}).year||y);}
 function yearPillar(y){try{return G().calendarPillars(y,7,1).year;}catch(_e){return null;}}
 function mainHidden(bi){var S=G(),h=S.HIDDEN_STEMS&&S.HIDDEN_STEMS[bi];if(!h||!h.length)return -1;var x=h[0];if(Array.isArray(x))return Number(x[0]);if(typeof x==='number')return x;if(x&&x.stemIndex!=null)return x.stemIndex;return S.STEMS.indexOf(x&&x.stem||x);}
 function groupPct(c){
+  /* 12/9: 다른 상자와 같은 기준으로 맞춘다(guiin-tengod-share-v1.js) */
+  var SH=root.GuiinTenGodShare&&root.GuiinTenGodShare.share(c);if(SH)return SH.pct;
   var S=G(),ds=c.pillars.day.stemIndex,cnt={비겁:0,식상:0,재성:0,관성:0,인성:0},tot=0;
   ['year','month','day','hour'].forEach(function(k){var p=c.pillars[k];if(!p)return;
     if(k!=='day'){var g=GROUP[S.tenGod(ds,p.stemIndex)];if(g){cnt[g]++;tot++;}}

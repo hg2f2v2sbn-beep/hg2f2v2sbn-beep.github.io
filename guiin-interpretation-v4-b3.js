@@ -1982,7 +1982,7 @@ function analyze(c){
   const vec=vectorOf(c),tot=sum(Object.values(vec))||1,pct=Object.fromEntries(GR.map(g=>[g,Math.round(vec[g]*100/tot)]));
   const ord=GR.slice().sort((a,b)=>vec[b]-vec[a]||GR.indexOf(a)-GR.indexOf(b));
   const top=ord[0],second=ord[1],low=ord[4],hasLow=pct[low]<=6;
-  const sc=+E2.strength?.score,score=Number.isFinite(sc)?sc:50,tier=tierOf(score);
+  const sc=+E2.strength?.score,score=Number.isFinite(sc)?sc:50,tier=((typeof window!=='undefined'?window:globalThis).GuiinTenGodShare?.band(c))||tierOf(score);
   const mgG=G2[mg]||'비겁',dayG=G2[dayGod]||'비겁';
   const bm=pil.month.branch,season=SHIFT.includes(bm)?'환절':(SEASON_OF[bm]||'');
   const rels=relsOf(c,unknownHour),tension=rels.filter(r=>r.type!=='합'),harmony=rels.filter(r=>r.type==='합');

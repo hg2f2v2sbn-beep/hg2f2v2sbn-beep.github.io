@@ -41,6 +41,9 @@ function census(c){
  });
  var pct={};Object.keys(cnt).forEach(function(k){pct[k]=tot?Math.round(cnt[k]/tot*100):0});
  var ord=Object.keys(pct).sort(function(a,b){return pct[b]-pct[a]});
+ /* 12/9: 다른 상자와 같은 기준으로 맞춘다(guiin-tengod-share-v1.js) */
+ var SH=root.GuiinTenGodShare&&root.GuiinTenGodShare.share(c);
+ if(SH)return {pct:SH.pct,ord:SH.ord,top:SH.top,second:SH.second,low:SH.low,tie:SH.tie,gods:gods};
  return {pct:pct,ord:ord,top:ord[0],second:ord[1],low:ord[4],gods:gods};
 }
 function elCount(c){
@@ -52,7 +55,7 @@ function starSet(c){var o={};((c.stars&&c.stars.hits)||[]).forEach(function(h){i
 function luckAt(c,y){
  var by=c.input&&c.input.year,age=y-by+1;var L=(c.luck||[]).find(function(l){return age>=l.fromAge&&age<=l.toAge});return L||null;
 }
-function strengthTier(c){var s=c.engine2&&c.engine2.strength;var sc=s&&(s.score!=null?s.score:s.total);if(sc==null)return '중';return sc>=60?'강':sc<=42?'약':'중'}
+function strengthTier(c){var BD=root.GuiinTenGodShare&&root.GuiinTenGodShare.band(c);if(BD)return BD;var s=c.engine2&&c.engine2.strength;var sc=s&&(s.score!=null?s.score:s.total);if(sc==null)return '중';return sc>=60?'강':sc<=42?'약':'중'}
 
 /* ---------- 1. 성격: 장점·단점 ---------- */
 var STEMP={

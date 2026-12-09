@@ -47,6 +47,8 @@ var NEED={
  인성:'말없이 기다려 주고 생각을 정리할 시간을 주는 사람'};
 var GROUP={비견:'비겁',겁재:'비겁',식신:'식상',상관:'식상',편재:'재성',정재:'재성',편관:'관성',정관:'관성',편인:'인성',정인:'인성'};
 function groupPct(c){
+  /* 12/9: 다른 상자와 같은 기준으로 맞춘다(guiin-tengod-share-v1.js) */
+  var SH=root.GuiinTenGodShare&&root.GuiinTenGodShare.share(c);if(SH)return SH.pct;
   var cnt={비겁:0,식상:0,재성:0,관성:0,인성:0},tot=0;
   KEYS.forEach(function(k){var p=c.pillars[k];if(!p)return;if(k!=='day'){var g=GROUP[godAt(c,p.stemIndex)];if(g){cnt[g]++;tot++;}}var g2=GROUP[godAt(c,mainHidden(p.branchIndex))];if(g2){cnt[g2]++;tot++;}});
   var o={};Object.keys(cnt).forEach(function(k){o[k]=tot?Math.round(cnt[k]/tot*100):0;});return o;
