@@ -50,7 +50,7 @@
 <link rel="preload" as="script" href="expert-interpreter.js?v=guiin-v63-20261011">
 <link rel="preload" as="script" href="deep-interpretation-v3.js?v=20260918e">
 <script async id="tossSdk" src="https://js.tosspayments.com/v2/standard"></script>
-<script defer src="toss-payment.js?v=20261210-owned"></script>
+<script defer src="toss-payment.js?v=20261210-kid"></script>
 <style>
 :root{
  --bg:#fffaf1;--paper:#fffefa;--ink:#203128;--sub:#7c837d;--line:#ece5d7;
@@ -2307,6 +2307,7 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
     <button class="ctaGreen" onclick="go('ask')" data-guiin-nav="ask">AI 사주상담 시작하기 ›</button>
   </div>
 
+  <button type="button" class="kidBanner" onclick="go('kid')" data-guiin-nav="kid"><img src="star_dm_byeong.webp" alt="" loading="lazy"><span><b>👶 우리 아이 기질 보기</b><small>생일로 타고난 기질·칭찬 포인트</small></span><em>무료 ›</em></button>
   <div class="tiles">
     <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.7"><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M19.8 4.2L17 7M7 17l-2.8 2.8"/></g></svg></div><b>오늘의 운세</b><p>오늘 나에게 들어오는 기운과 주의할 점</p><button onclick="renderToday();go('today')">지금 바로 보기 ›</button></div>
     <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 7h6M9 11h6M9 15h4" stroke="currentColor" stroke-width="1.7"/></svg></div><div class="pet"><img src="guiin-saju-cat.webp" alt=""></div><b>평생사주</b><p>성격, 직업, 재물, 연애, 가족, 대운까지<br><strong class="tilePrice">프리미엄 5,900원</strong></p><button onclick="openResultTab('summary')">내 사주 전체 보기 ›</button></div>
@@ -2460,6 +2461,15 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
     <div class="row2" style="margin-top:7px"><input id="bHour" type="number" min="0" max="23" inputmode="numeric" placeholder="시"><input id="bMin" type="number" min="0" max="59" inputmode="numeric" placeholder="분"></div>
     <div class="mobileHint">두 사람 모두 <b>양력 생년월일</b> 기준으로 계산합니다. 음력 생일은 양력으로 바꿔 입력해 주세요. 출생시간을 모르면 시·분은 비워도 되고, 궁합은 입력된 범위 안에서 해석 강도를 조절합니다.</div><button class="ctaGold" onclick="submitMatch()">궁합 보기 ›</button><div id="matchFormMsg" class="formMsg error" role="alert" aria-live="polite"></div>
   </div>
+</section>
+
+<section id="kid" class="screen">
+  <div class="topbar">
+    <button class="ghost" onclick="go('home')" aria-label="뒤로" data-guiin-nav="home"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <div class="brand"><div class="brandline">우리 아이 기질</div></div>
+    <span style="width:40px"></span>
+  </div>
+<div id="kidView"></div>
 </section>
 
 <section id="matchResult" class="screen">
@@ -2887,6 +2897,7 @@ function go(id){
  if(bottomNav)bottomNav.style.display=(id==='loginComplete'||id==='paymentResult')?'none':'';
  if(id==='mypage')syncAuthUI();
  if(id==='today')renderToday();
+ if(id==='kid'){try{window.guiinKidOpen&&window.guiinKidOpen()}catch(_e){}}
  if(id==='history')renderUsageHistory();
  if(id==='payments')renderPaymentHistory();
  if(id==='ask'){syncAskContext();syncWalletViews();guiinRenderExamples();guiinRenderConsultStyle();setTimeout(()=>{guiinPrewarmAIContext();guiinLoadAccountConsultations();guiinRefreshServerState({silent:true});},0);}
@@ -4340,6 +4351,13 @@ function guiinPaidResourceDescriptor(productCode){
    const chart_facts={kind:'lifetime_saju',pillars:{year:chart.pillars?.year?.ko||null,month:chart.pillars?.month?.ko||null,day:chart.pillars?.day?.ko||null,hour:chart.pillars?.hour?.ko||null},day_master:chart?.dayMaster?.stem||chart?.pillars?.day?.stem||null};
    return {normalized_input,chart_facts,rule:'paid-lifetime-resource-v1'};
  }
+ if(code==='KID_TEMPERAMENT'){
+   /* 12/10 우리 아이 기질: 부모 사주(chart)가 아니라 아이 화면에서 계산한 아이 명식을 쓴다. 서버 검증 방식은 평생사주와 같다 */
+   const k=window.__guiinKidChart;if(!k?.pillars)return null;
+   const normalized_input={kind:'lifetime_saju',person:guiinStableBirthResource(k)};
+   const chart_facts={kind:'lifetime_saju',pillars:{year:k.pillars?.year?.ko||null,month:k.pillars?.month?.ko||null,day:k.pillars?.day?.ko||null,hour:k.pillars?.hour?.ko||null},day_master:k?.dayMaster?.stem||k?.pillars?.day?.stem||null};
+   return {normalized_input,chart_facts,rule:'paid-lifetime-resource-v1'};
+ }
  if(code==='PREMIUM_COMPAT'){
    const a=matchAnalysis?.a||matchAnalysis?.left||matchAnalysis?.chartA||matchMeta?.a;
    const b=matchAnalysis?.b||matchAnalysis?.right||matchAnalysis?.chartB||matchMeta?.b;
@@ -4373,7 +4391,7 @@ async function guiinPaidResourceKey(productCode){
 async function guiinEnsurePaidResourceSnapshot(productCode){
  /* 2026-12-01: 2027년 운세(YEAR_2027)는 평생사주와 같은 명식 키를 쓴다 → 열람 권한은 서버가 fortune_2027 이용권으로만 확인 */
  const code=String(productCode||'')==='YEAR_2027'?'LIFETIME_SAJU':String(productCode||'');
- if(!['LIFETIME_SAJU','PREMIUM_COMPAT'].includes(code))return null;
+ if(!['LIFETIME_SAJU','PREMIUM_COMPAT','KID_TEMPERAMENT'].includes(code))return null;
  const desc=guiinPaidResourceDescriptor(code);if(!desc||!guiinPaidResourceComplete(desc))throw new Error('paid_resource_input_required');
  try{await window.GuiinMemberData?.ensureServerGuest?.();}catch(_e){}
  const subjectKey=guiinPaidSubjectKey();
@@ -4385,7 +4403,7 @@ async function guiinEnsurePaidResourceSnapshot(productCode){
    method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},
    body:JSON.stringify({
      normalized_input:desc.normalized_input,chart_facts:desc.chart_facts,
-     uncertainty:{birth_time_unknown:code==='LIFETIME_SAJU'?!!chart?.input?.hourUnknown:false},
+     uncertainty:{birth_time_unknown:code==='LIFETIME_SAJU'?!!chart?.input?.hourUnknown:code==='KID_TEMPERAMENT'?!!window.__guiinKidChart?.input?.hourUnknown:false},
      calculation_engine_version:globalThis.GuiinSaju?.ENGINE_VERSION||null,
      calculation_rule_version:desc.rule
    })
@@ -14223,7 +14241,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-pair-timing-v1.js?v=20261029-pt2"></script>
 <script src="guiin-chat-extras-v1.js?v=20261120-cx3"></script>
 <script src="guiin-longform-v1.js?v=20261207-stage"></script>
-<script src="guiin-restore-v1.js?v=20261210-banner" defer></script>
+<script src="guiin-restore-v1.js?v=20261210-kid" defer></script>
 <script src="guiin-home-daily-v1.js?v=20261101-hd1"></script>
 <script src="guiin-reading-polish-v1.js?v=20261028-p1"></script>
 <style id="GUIIN_BOTTOM_NAV_PIN">
@@ -14291,6 +14309,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <link rel="stylesheet" href="guiin-conv-v2.css?v=20261210-sticky">
 <script src="guiin-conv-v2.js?v=20261209-share" defer></script>
 <script src="guiin-y2027-v1.js?v=20261209-share" defer></script>
+<script src="guiin-kid-v1.js?v=20261210-kid2" defer></script>
 <script>
 /* 결과 화면 측정: 얼마나 내려 읽는지, 결제 버튼을 실제로 봤는지 (개인정보 없음) */
 (function(){
