@@ -106,5 +106,28 @@ function addLinks(){
     panel.appendChild(a);
   });
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addLinks);else addLinks();
+/* 12/10: 로그인하지 않은 상태로 결제창이 열리면 맨 위에 '이미 결제하셨나요?'를 크게 보여 준다.
+   (예: 네이버 앱에서 로그인해 결제한 뒤 인스타 앱으로 다시 들어오면 로그인이 풀려 있어 결제 내역이 안 보인다) */
+function addOwnedBanner(){
+  ['premiumSheet','compatSheet'].forEach(function(id){
+    var s=document.getElementById(id),panel=s&&s.querySelector('.premiumPanel');
+    if(!panel||panel.querySelector('.guiinPaidBanner'))return;
+    var box=el('div','margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff6e0;border:1.5px solid #e9c46a;color:#3a2a08');
+    box.className='guiinPaidBanner';box.hidden=true;
+    box.appendChild(el('div','font-weight:800;font-size:15px;margin-bottom:4px','이미 결제하셨나요? 결제 전에 확인해 주세요'));
+    box.appendChild(el('div','font-size:13.5px;line-height:1.6;color:#5a4a2a','지금은 로그인이 안 된 상태예요. 다른 앱(네이버·카톡·인스타)이나 다른 브라우저에서 로그인하고 결제했다면, 같은 계정으로 로그인하면 추가 결제 없이 바로 열려요.'));
+    var row=el('div','display:flex;gap:8px;margin-top:10px;flex-wrap:wrap');
+    var b1=el('button','flex:1;min-height:42px;border-radius:10px;border:0;background:#285d32;color:#fff;font-weight:800;cursor:pointer','로그인하고 불러오기');b1.type='button';
+    b1.addEventListener('click',function(){try{root.__guiinTrack&&root.__guiinTrack.send('screen','psheet_owned_login')}catch(_){}try{if(id==='premiumSheet')root.closePremiumPay?.();else root.closeCompatPay?.();}catch(_){}try{root.go&&root.go('login');}catch(_){}});
+    var b2=el('button','flex:1;min-height:42px;border-radius:10px;border:1px solid #c9b27a;background:#fff;color:#3a2a08;font-weight:700;cursor:pointer','구매 복원 코드 넣기');b2.type='button';
+    b2.addEventListener('click',function(){try{root.__guiinTrack&&root.__guiinTrack.send('screen','psheet_owned_code')}catch(_){}try{if(id==='premiumSheet')root.closePremiumPay?.();else root.closeCompatPay?.();}catch(_){}root.guiinOpenRestore();});
+    row.appendChild(b1);row.appendChild(b2);box.appendChild(row);
+    var h=panel.querySelector('h2');if(h)h.insertAdjacentElement('afterend',box);else panel.insertBefore(box,panel.firstChild);
+    var sync=function(){var on=s.classList.contains('on');box.hidden=!on||loggedIn();if(on&&!box.hidden){try{root.__guiinTrack&&root.__guiinTrack.send('screen','psheet_owned_banner')}catch(_){}}};
+    try{new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:['class']});}catch(_){}
+    sync();
+  });
+}
+function boot(){addLinks();addOwnedBanner();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })(typeof globalThis!=='undefined'?globalThis:this);

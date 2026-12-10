@@ -264,6 +264,15 @@
     return data.order;
   }
   function message(id,textValue){const n=el(id);if(n)n.textContent=textValue;}
+  async function showOwned(productCode,messageId){
+    const label=productCode==="PREMIUM_COMPAT"?"궁합":productCode==="YEAR_2027"?"2027년 운세":"평생사주";
+    message(messageId,"이미 결제한 "+label+(productCode==="PREMIUM_COMPAT"?"이에요":"예요")+". 추가 결제 없이 바로 열어 드릴게요.");
+    try{
+      if(productCode==="LIFETIME_SAJU"){try{await timed(root.guiinRefreshPurchaseAccess({scope:"lifetime",silent:true}),8000,"owned_check_timeout");}catch(_e){}root.guiinShowOwnedLifetime&&root.guiinShowOwnedLifetime();}
+      else if(productCode==="PREMIUM_COMPAT"){try{await timed(root.guiinRefreshPurchaseAccess({scope:"compat",silent:true}),8000,"owned_check_timeout");}catch(_e){}root.guiinShowOwnedCompat&&root.guiinShowOwnedCompat();}
+      else if(productCode==="YEAR_2027"){try{root.guiinY27Refresh&&root.guiinY27Refresh();}catch(_e){}if(typeof root.go==="function")root.go(document.getElementById("y2027")?"y2027":"home");}
+    }catch(_e){}
+  }
   function productLabel(code){return PRODUCT_LABELS[String(code||"")]||"귀인사주 유료상품";}
   function saveLast(productCode,orderId,mode){
     try{
@@ -401,6 +410,15 @@
           return;
         }
       }
+      /* 12/10: 궁합도 같은 두 사람으로 이미 결제했으면 새 주문을 만들지 않고 바로 열어 준다 */
+      if(productCode==="PREMIUM_COMPAT"&&typeof root.guiinRefreshPurchaseAccess==="function"&&typeof root.hasPremiumCompat==="function"){
+        try{await timed(root.guiinRefreshPurchaseAccess({scope:"compat",silent:true}),8000,"owned_check_timeout");}catch(_e){}
+        if(root.hasPremiumCompat()){
+          message(messageId,"이미 결제한 궁합이에요. 추가 결제 없이 바로 열어 드릴게요.");
+          try{if(typeof root.guiinShowOwnedCompat==="function")root.guiinShowOwnedCompat();}catch(_e){}
+          return;
+        }
+      }
       if(!(await loginNudge(productCode))){message(messageId,"로그인 후 결제 버튼을 다시 눌러 주세요.");return;}
       try{root.__guiinTrack&&root.__guiinTrack.send("pay_start",String(productCode))}catch(_e){}
       if(typeof root.TossPayments!=="function")await timed(loadTossSdk(),10000,"toss_sdk_timeout");
@@ -446,6 +464,12 @@
       });
     }catch(err){
       console.warn("GUIIN_TOSS_START_FAILED",err);
+      /* 12/10: 서버가 '이미 산 이용권'이라고 막으면(409 already_owned) 결제창 대신 산 화면을 연다. 결제는 되지 않았다 */
+      if(String(err?.message||"")==="already_owned"){
+        try{root.__guiinTrack&&root.__guiinTrack.send("pay_already_owned",String(productCode))}catch(_e){}
+        await showOwned(productCode,messageId);
+        return;
+      }
       /* 2026-12-08: 원국이 비었거나 맞지 않으면 결제창을 열지 않는다(결제 안 됨). 다시 보고 결제하도록 안내 */
       if(/^paid_resource_(input_required|snapshot_invalid|key_mismatch)$/.test(String(err?.message||""))){
         message(messageId,productCode==="PREMIUM_COMPAT"?"궁합 정보가 비어 있어서 결제를 멈췄어요(결제되지 않았어요). 두 사람 정보를 넣고 궁합을 다시 본 뒤 결제해 주세요."
