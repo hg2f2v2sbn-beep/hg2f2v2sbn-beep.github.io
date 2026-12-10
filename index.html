@@ -2433,7 +2433,8 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
   <div class="resultActionBar" aria-label="사주 결과 도구">
     <button type="button" onclick="guiinShareResult('saju')">공유하기</button>
     <button type="button" class="primaryAction" onclick="go('ask')" data-guiin-nav="ask">AI로 더 묻기</button>
-    <!-- 2026-12-08 E-01: 궁합 초대 서버 API(/api/invite)가 운영 Worker에 없어 항상 실패하므로 버튼을 임시로 뺌. 서버 API 배포 후 되돌릴 것. -->
+    <!-- 12/10: 서버 /health 가 compatInviteReady:true 일 때만 guiin-invite-v1.js 가 보이게 켠다 -->
+    <button type="button" class="gInvBtn" hidden onclick="guiinInviteCreate()"><b>💞 친구·애인에게 궁합 초대 보내기</b><small>상대는 생년월일만 넣으면 돼요 · 내 이름·생일이 함께 전달돼요</small></button>
   </div>
   <div id="resultView"></div>
 </section>
@@ -14268,9 +14269,9 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
   }catch(_e){}
 })();
 </script>
-<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261129-prod">
+<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261210-inv">
 <script src="guiin-funnel-v1.js?v=20261209-yearbar" defer></script>
-<!-- 2026-12-08 E-01: 서버 API 배포 전까지 비활성. 원래 태그: script src="guiin-invite-v1.js?v=20261120-i1" defer -->
+<script src="guiin-invite-v1.js?v=20261210-ready" defer></script>
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
 <link rel="stylesheet" href="guiin-conv-v2.css?v=20261210-sticky">
 <script src="guiin-conv-v2.js?v=20261209-share" defer></script>

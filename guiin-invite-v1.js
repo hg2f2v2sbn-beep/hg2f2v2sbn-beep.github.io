@@ -22,7 +22,7 @@
     if(!name||name==="사용자"){popup("초대 링크에는 내 이름이 필요해요. 이름을 넣고 사주를 다시 봐 주세요.","궁합 초대");try{root.go&&root.go("saju")}catch(_){}return;}
     busy=true;var btn=doc.querySelector(".gInvBtn");if(btn)btn.disabled=true;
     try{
-      var body={name:name,year:i.year,month:i.month,day:i.day,hour:i.hourUnknown?null:i.hour,minute:i.hourUnknown?null:i.minute,gender:i.gender};
+      var sd=i.normalizedSolarDate||i;var body={name:name,year:sd.year,month:sd.month,day:sd.day,hour:i.hourUnknown?null:i.hour,minute:i.hourUnknown?null:i.minute,gender:i.gender};
       var r=await api("/api/invite",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});
       var d=null;try{d=await r.json()}catch(_){}
       if(!r.ok||!d||!d.ok||!d.token){popup(d&&d.error==="too_many"?"오늘은 초대 링크를 너무 많이 만들었어요. 내일 다시 해 주세요.":"초대 링크를 만들지 못했어요. 잠시 뒤 다시 해 주세요.","궁합 초대");return;}
@@ -35,6 +35,13 @@
     }catch(_){popup("초대 링크를 만들지 못했어요. 인터넷 연결을 확인해 주세요.","궁합 초대")}
     finally{busy=false;if(btn)btn.disabled=false}
   };
+
+  /* 12/10: 서버에 초대 기능이 있을 때만 버튼을 보인다(서버 배포 전에는 숨겨서 실패하는 버튼이 없게) */
+  (function(){
+    function showBtn(){doc.querySelectorAll(".gInvBtn").forEach(function(b){b.hidden=false})}
+    function check(){try{api("/health",{method:"GET",headers:{"Accept":"application/json"}}).then(function(r){return r.json()}).then(function(d){if(d&&d.compatInviteReady===true)showBtn()}).catch(function(){})}catch(_){}}
+    if(doc.readyState==="complete")setTimeout(check,800);else root.addEventListener("load",function(){setTimeout(check,800)});
+  })();
 
   /* ---------- 2) 초대 링크로 들어온 사람 ---------- */
   var token="";try{token=new URLSearchParams(root.location.search).get("inv")||""}catch(_){}
