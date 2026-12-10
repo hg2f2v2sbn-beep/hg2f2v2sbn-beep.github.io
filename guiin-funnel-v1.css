@@ -210,3 +210,4 @@ html body #guiinJourney.gjHero .gjOheng.gjBig{display:block;margin-top:14px;padd
 #guiinJourney.gjHero .gjBig .gjOhT b{font-size:25px;color:#fff;letter-spacing:-.03em}
 #guiinJourney.gjHero .gjBig .gjOhT small{font-size:13.5px;color:#f1ebff;white-space:normal}
 #guiinJourney.gjHero .gjBig .gjOhBtn{display:block;margin-top:12px;padding:12px;border-radius:14px;background:#fff;color:#5b3fb8;font-size:16px;font-weight:900}
+.gInvBtn[hidden]{display:none!important}

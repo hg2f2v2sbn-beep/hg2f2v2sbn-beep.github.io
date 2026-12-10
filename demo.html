@@ -374,7 +374,7 @@ html{background:#efe7d7}.app{background:linear-gradient(180deg,#fffaf0 0%,#fff6e
 .pagePad{padding:10px 0 18px}.utilityCard{padding:18px;margin-top:10px}.utilityCard h3{margin:0 0 9px;color:#173a2f;font-size:19px}.utilityCard>p,.utilityHint{font-size:12px;line-height:1.7;color:#777269}.softBtn{width:100%;border:1px solid #eadfcd;background:#fffdf8;border-radius:14px;padding:12px 13px;margin-top:8px;text-align:left;font-weight:850;color:#29463a}.serviceGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.serviceLink{border:1px solid #eadfcd;background:#fffdf8;border-radius:15px;padding:13px;text-align:left}.serviceLink b{display:block;color:#183f2d;font-size:13px}.serviceLink span{display:block;color:#858078;font-size:10px;line-height:1.5;margin-top:4px}.trustBox{background:#faf6ed;border-radius:14px;padding:12px 13px;margin-top:12px;color:#777269;font-size:11px;line-height:1.7}.kakaoSupport{width:100%;border:0;border-radius:14px;padding:14px;background:#FEE500;color:#191919;font-weight:900}.faq{margin-top:14px}.faq details{border-top:1px solid #eee6d8;padding:11px 0}.faq summary{font-size:12px;font-weight:850;color:#34473d}.faq p{font-size:11px;line-height:1.65;color:#78766f}.infoRows{display:grid;gap:0;margin-top:10px}.infoRows>div{display:flex;gap:10px;justify-content:space-between;border-top:1px solid #eee7dc;padding:10px 0;font-size:11px}.infoRows>div:first-child{border-top:0}.infoRows span{color:#8e8a82}.infoRows b{text-align:right;color:#37483f}.settingRow{display:flex!important;justify-content:space-between;align-items:center!important;border-top:1px solid #eee7dc;padding:12px 0;margin:0!important}.settingRow:first-of-type{border-top:0}.settingRow span b{display:block;font-size:12px;color:#35453d}.settingRow small{display:block;font-size:9px;color:#88847c;margin-top:3px}.settingRow input{width:20px;height:20px;min-height:20px}
 
 .authHero{padding:24px 16px 14px;text-align:center}.authMark{width:68px;height:68px;margin:0 auto 12px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}.authMark img{width:100%;height:100%;object-fit:cover}.authHero h2{margin:0;color:#285d32;font-size:24px}.authHero p{font-size:12px;line-height:1.7;color:#7e7669}.authCard{padding:18px;margin-top:10px}.authCard label{display:block;font-size:11px;font-weight:800;margin:11px 0 5px;color:#5f655f}.authBtn{width:100%;border:0;border-radius:15px;padding:14px;font-weight:900;margin-top:9px}.authBtn.kakao{background:#FEE500;color:#191919}
-.authBtn.naver{background:#03C75A;color:#fff}.authBtn.google{background:#fff;border:1px solid #ddd;color:#333}.authBtn.apple{background:#111;color:#fff}.authBtn.green{background:#285d32;color:white}.authDivider{display:flex;align-items:center;gap:10px;color:#aaa39a;font-size:10px;margin:15px 0}.authDivider:before,.authDivider:after{content:'';height:1px;background:#e9e0d2;flex:1}.authLinks{text-align:center;font-size:11px;color:#7e7669;margin-top:14px}.authLinks button{border:0;background:none;color:#285d32;font-weight:900;padding:4px}.authNotice{font-size:10px;line-height:1.65;color:#8a8378;background:#faf6ed;border-radius:13px;padding:11px;margin-top:12px}
+.authBtn.naver{background:#03C75A;color:#fff}body:not(.guiinNaverOn) .authBtn.naver{display:none!important}.authBtn.google{background:#fff;border:1px solid #ddd;color:#333}.authBtn.apple{background:#111;color:#fff}.authBtn.green{background:#285d32;color:white}.authDivider{display:flex;align-items:center;gap:10px;color:#aaa39a;font-size:10px;margin:15px 0}.authDivider:before,.authDivider:after{content:'';height:1px;background:#e9e0d2;flex:1}.authLinks{text-align:center;font-size:11px;color:#7e7669;margin-top:14px}.authLinks button{border:0;background:none;color:#285d32;font-weight:900;padding:4px}.authNotice{font-size:10px;line-height:1.65;color:#8a8378;background:#faf6ed;border-radius:13px;padding:11px;margin-top:12px}
 .authForm{display:block}.authInput{display:block;width:100%;box-sizing:border-box;border:1px solid #e7dfd2;border-radius:13px;background:#fffdf8;color:#243a2e;padding:12px 13px;font:inherit;font-size:13px;outline:none}.authInput:focus{border-color:#78a873;box-shadow:0 0 0 3px rgba(87,139,83,.12)}.authInput::placeholder{color:#b4ada2}.authForm .authBtn{margin-top:15px}
 .authSignedIn{display:none;text-align:center;padding:22px 16px}
 .authSignedIn.on{display:block}
@@ -7891,6 +7891,11 @@ window.guiinSendAI=function(ev,preset){
 try{guiinRenderExamples();guiinRenderConsultStyle();}catch(_e){}
 
 function guiinPN(){return window.guiinPendingAuthProvider==='naver'?'네이버':'카카오';}
+/* 12/10: 서버 /health 가 naverLoginReady:true 일 때만 네이버 버튼을 보인다(설정 전에는 숨겨서 눌러도 실패하는 버튼이 없게) */
+(function(){
+  function check(){try{var b=guiinStableApiBase();if(!b||!/^https:\/\//i.test(b))return;fetch(b.replace(/\/+$/,'')+'/health',{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.naverLoginReady===true)document.body.classList.add('guiinNaverOn')}).catch(function(){})}catch(_e){}}
+  if(document.readyState==='complete')setTimeout(check,600);else window.addEventListener('load',function(){setTimeout(check,600)});
+})();
 async function startNaverLogin(){
   if(window.GuiinRuntimeConfig&&GuiinRuntimeConfig.activeEnvironment()==='staging'){showGuiinPopup('데모 화면에서는 네이버 로그인을 사용할 수 없어요. 본 사이트에서 이용해 주세요.','네이버 로그인');return;}
   const m=$('loginMsg')||$('signupMsg');
@@ -13980,7 +13985,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
   }catch(_e){}
 })();
 </script>
-<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261120-i1">
+<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261210-inv">
 <script src="guiin-funnel-v1.js?v=20261209-yearbar" defer></script>
 <script id="GUIIN_DEMO_PAY_ROUTE">
 /* DEMO: 결제 없이 전체 무료라서, 결제 시작은 입력 화면으로 보낸다 (풀이 예시 시트 버튼 등) */
