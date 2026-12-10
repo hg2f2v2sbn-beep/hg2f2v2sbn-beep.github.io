@@ -196,40 +196,60 @@ function lockedHTML(R){
 function ageNow(){var y=state.input&&state.input.year;if(!y)return null;var d=new Date();var a=d.getFullYear()-y-((d.getMonth()+1)<(state.input.month||1)?1:0);return a<0?0:a}
 /* 한국 학년 기준: 태어난 해 + 7 = 초등 1학년이 되는 해(3월 입학) */
 function ageIdx(){var y=state.input&&state.input.year;if(!y)return -1;var d=new Date();var g=d.getFullYear()-y-6-((d.getMonth()+1)<3?1:0);if(g<=0)return 0;if(g<=3)return 1;if(g<=6)return 2;return 3}
+function first(t){t=String(t||'');var i=t.indexOf('. ');return i>0?[t.slice(0,i+1),t.slice(i+2)]:[t,'']}
 function paidHTML(R){
-  var G=R.G,K=R.K,X=R.X,GX=R.GX,nm=nameOf(),sec=function(ico,t,body){return '<div class="kidSec"><div class="kidSecT">'+ico+' '+t+'</div>'+body+'</div>'};
-  var li=function(a){return '<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'};
-  var out='';
-  /* 1. 공부 */
-  if(G)out+=sec('📚','공부 스타일','<p>'+esc(G.study)+'</p>'+(R.G2?'<p>'+esc(R.G2.study.split('. ')[0])+'.</p>':'')
-    +(GX?'<p><b>집중 시간</b> '+esc(GX.focus)+'</p><p><b>숙제 도와줄 때</b> '+esc(GX.homework)+'</p>':''));
-  /* 2. 나이 */
-  var ag=ageNow(),ai=ageIdx();
-  if(GX&&ai>=0){var stg=['유아기','초등 저학년','초등 고학년','중학생 이후'];
-    out+=sec('🎂','지금 나이에 특히 챙길 것','<p>'+esc(josa(nm,'은','는'))+' 지금 <b>'+stg[ai]+'</b> 시기예요(만 '+ag+'세). '+esc(GX.age[ai])+'</p>'
-      +(ai<3?'<p class="kidNote">다음 단계('+stg[ai+1]+'): '+esc(GX.age[ai+1])+'</p>':''));}
-  /* 3. 예민할 때 */
-  out+=sec('🌧️','예민해질 때','<p>'+esc(K.stress)+'</p>'+(R.B?'<p>'+esc(R.B.d)+'</p>':'')
-    +(X?'<p><b>이렇게 진정시켜 주세요</b></p><ol>'+X.calm.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>':''));
-  /* 4. 말 */
-  if(X)out+=sec('🗣️','이렇게 말하면 잘 통해요','<p><b>잘 통하는 말</b></p>'+li(X.say)+'<p><b>피해 주면 좋은 말</b></p>'+li(X.avoid));
-  /* 5. 친구 */
-  var kel=K.el,fr=[];if(GEN[kel])fr.push('편안하게 기댈 수 있는 친구: '+ELF[GEN[kel]]);if(FEED[kel])fr.push('같이 있으면 신나는 친구: '+ELF[FEED[kel]]);
-  out+=sec('🤝','친구 관계','<p>'+esc(K.friend)+'</p>'+(fr.length?'<p><b>잘 맞는 친구</b></p>'+li(fr):''));
-  /* 6. 재능 활동 */
-  if(GX)out+=sec('🎨','재능이 자라는 활동',li(GX.acts)+'<p class="kidNote">학원을 늘리라는 뜻이 아니에요. 집에서 놀이로 먼저 해 보고, 아이가 좋아하는 걸 고르세요.</p>');
-  /* 7. 진로 */
-  if(G)out+=sec('🧭','잘 맞는 진로 방향',li(G.career)+'<p class="kidNote">아이가 좋아하는 것이 먼저예요. 방향을 정해 주는 게 아니라 경험해 볼 거리를 고르는 참고로 써 주세요.</p>');
-  /* 8. 오행 균형 */
+  var G=R.G,K=R.K,X=R.X,GX=R.GX,nm=nameOf(),secs=[];
+  var add=function(id,ico,t,acc,lead,body){secs.push({id:id,ico:ico,t:t,html:'<section class="kidPS" id="kidps-'+id+'" style="--acc:'+acc+'"><div class="kidPSH"><span class="kidPSI">'+ico+'</span><h4>'+t+'</h4></div>'+(lead?'<p class="kidLead">'+lead+'</p>':'')+body+'</section>'})};
+  var ticks=function(a){return '<ul class="kidTicks">'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'};
+  var note=function(t){return '<p class="kidNote">'+esc(t)+'</p>'};
+  /* 공부 */
+  if(G){var f=first(G.study);add('study','📚','공부 스타일','#3f8f5a',esc(f[0]),(f[1]?'<p>'+esc(f[1])+'</p>':'')+(R.G2?'<p>'+esc(R.G2.study.split('. ')[0])+'.</p>':'')
+    +(GX?'<div class="kidTip"><b>⏱ 집중 시간</b><p>'+esc(GX.focus)+'</p></div><div class="kidTip"><b>✏️ 숙제 도와줄 때</b><p>'+esc(GX.homework)+'</p></div>':''));}
+  /* 나이 */
+  var ag=ageNow(),ai=ageIdx(),stg=['유아기','초등 저학년','초등 고학년','중학생 이후'];
+  if(GX&&ai>=0)add('age','🎂','지금 나이에 챙길 것','#d4553a','지금은 <b>'+stg[ai]+'</b> 시기예요'+(ag!=null?' (만 '+ag+'세)':''),'<p>'+esc(GX.age[ai])+'</p>'
+    +(ai<3?'<div class="kidNext"><span>다음 단계 · '+stg[ai+1]+'</span><p>'+esc(GX.age[ai+1])+'</p></div>':''));
+  /* 예민 */
+  var f2=first(K.stress);
+  add('calm','🌧️','예민해질 때','#2f6fa8',esc(f2[0]),(f2[1]?'<p>'+esc(f2[1])+'</p>':'')+(R.B?'<p>'+esc(R.B.d)+'</p>':'')
+    +(X?'<div class="kidSubT">이렇게 진정시켜 주세요</div><ol class="kidSteps">'+X.calm.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>':''));
+  /* 말 */
+  if(X)add('talk','🗣️','이렇게 말하면 잘 통해요','#b8862b','',
+    '<div class="kidSubT">💚 잘 통하는 말</div>'+X.say.map(function(x){return '<div class="kidBub good">'+esc(x)+'</div>'}).join('')
+    +'<div class="kidSubT">🙅 피해 주면 좋은 말</div>'+X.avoid.map(function(x){return '<div class="kidBub bad">'+esc(x)+'</div>'}).join(''));
+  /* 친구 */
+  var kel=K.el,tiles='';
+  if(GEN[kel])tiles+='<div class="kidTile"><span>편안하게 기대는 친구</span><b>'+esc(ELF[GEN[kel]])+'</b></div>';
+  if(FEED[kel])tiles+='<div class="kidTile"><span>같이 있으면 신나는 친구</span><b>'+esc(ELF[FEED[kel]])+'</b></div>';
+  var f3=first(K.friend);
+  add('friend','🤝','친구 관계','#7c5cbf',esc(f3[0]),(f3[1]?'<p>'+esc(f3[1])+'</p>':'')+(tiles?'<div class="kidTiles">'+tiles+'</div>':''));
+  /* 활동 */
+  if(GX)add('play','🎨','재능이 자라는 활동','#d4553a','',
+    '<div class="kidActs">'+GX.acts.map(function(x){var m=x.match(/^(.*?)\((.*)\)$/);return '<div class="kidAct"><b>'+esc(m?m[1]:x)+'</b>'+(m?'<span>'+esc(m[2])+'</span>':'')+'</div>'}).join('')+'</div>'
+    +note('학원을 늘리라는 뜻이 아니에요. 집에서 놀이로 먼저 해 보고, 아이가 좋아하는 걸 고르세요.'));
+  /* 진로 */
+  if(G)add('job','🧭','잘 맞는 진로 방향','#3f8f5a','',ticks(G.career)+note('방향을 정해 주는 게 아니라 경험해 볼 거리를 고르는 참고로 써 주세요.'));
+  /* 균형 */
   var bal='';
-  if(R.L)bal+='<p><b>가장 적은 기운 · '+esc(R.L.name)+'</b><br>이런 놀이로 채워 주면 좋아요: '+esc(R.L.play)+'.</p>';
-  if(R.high&&R.high!==R.low&&HIGH[R.high])bal+='<p><b>가장 많은 기운 · '+esc(LOW[R.high].name)+'</b><br>'+esc(HIGH[R.high])+'</p>';
-  if(bal)out+=sec('🌱','기운의 균형',bal);
-  /* 9. 별 */
-  if(R.stars.length)out+=sec('⭐',esc(nm)+' 사주에 있는 별',li(R.stars.map(function(s){return s[0]+': '+s[1]}))+'<p class="kidNote">별은 좋고 나쁨이 아니라 아이가 가진 결을 알려 주는 참고예요.</p>');
-  /* 10. 한마디 */
-  if(G)out+=sec('💬','부모님께 한마디','<p>'+esc(G.parent)+'</p>');
-  return '<div class="card kidPaid"><div class="kidH">'+esc(nm)+' 기질 상세</div>'+out+'</div>';
+  if(R.L)bal+='<div class="kidTip"><b>➕ 채워 주면 좋은 기운 · '+esc(R.L.name)+'</b><p>이런 놀이로 채워 주세요: '+esc(R.L.play)+'.</p></div>';
+  if(R.high&&R.high!==R.low&&HIGH[R.high])bal+='<div class="kidTip"><b>➖ 넘치기 쉬운 기운 · '+esc(LOW[R.high].name)+'</b><p>'+esc(HIGH[R.high])+'</p></div>';
+  if(bal)add('bal','🌱','기운의 균형','#3f8f5a','',bal);
+  /* 별 */
+  if(R.stars.length)add('star','⭐','사주에 있는 별','#b8862b','',
+    R.stars.map(function(x){return '<div class="kidStar"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'}).join('')+note('별은 좋고 나쁨이 아니라 아이가 가진 결을 알려 주는 참고예요.'));
+  /* 한마디 */
+  if(G)add('word','💬','부모님께 한마디','#a3541c','','<p class="kidQuote">'+esc(G.parent)+'</p>');
+  /* 맨 위: 한눈에 보기 + 바로가기 */
+  var todo=[];
+  if(X)todo.push(['칭찬할 땐',X.say[0]]);
+  if(X)todo.push(['속상해할 땐',X.calm[0]]);
+  if(R.L)todo.push(['이번 주 놀이',R.L.play.split(',')[0].trim()]);
+  var head='<div class="kidPHead"><div class="kidPBadge">결제 완료 · 상세 풀이</div><div class="kidPTitle">'+esc(nm)+' 기질 한눈에 보기</div>'
+    +'<div class="kidPType">'+esc(K.type)+(G?' · '+esc(G.tag):'')+'</div>'
+    +(todo.length?'<div class="kidTodo"><div class="kidSubT">오늘부터 해 볼 3가지</div>'+todo.map(function(t,i){return '<div class="kidTodoR"><span class="n">'+(i+1)+'</span><div><small>'+esc(t[0])+'</small><b>'+esc(t[1])+'</b></div></div>'}).join('')+'</div>':'')
+    +'</div>';
+  var nav='<nav class="kidNav" aria-label="바로가기">'+secs.map(function(x){return '<button type="button" data-kidgo="'+x.id+'">'+x.ico+' '+x.t+'</button>'}).join('')+'</nav>';
+  return '<div class="kidPaid">'+head+nav+secs.map(function(x){return x.html}).join('')+'</div>';
 }
 function resultHTML(){
   var c=state.chart,R=read(c);if(!R)return '<div class="card">계산 결과를 읽지 못했어요. 생일을 다시 확인해 주세요.</div>';
@@ -254,6 +274,7 @@ function paint(){
   v.innerHTML=state.chart?resultHTML():formHTML();
   if(!state.chart){bindForm();return;}
   var b=$('kidBuy');if(b)b.addEventListener('click',buy);
+  [].forEach.call(v.querySelectorAll('[data-kidgo]'),function(x){x.addEventListener('click',function(){var t=$('kidps-'+x.getAttribute('data-kidgo'));if(t){var y=t.getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:y,behavior:'smooth'});}})});
   var a=$('kidAgain');if(a)a.addEventListener('click',function(){state.chart=null;state.owned=false;paint();window.scrollTo(0,0)});
   var m=$('kidMe');if(m)m.addEventListener('click',function(){if(typeof root.go==='function')root.go('saju')});
   drawCard();
@@ -353,6 +374,32 @@ root.guiinKidRefresh=function(){
 };
 var css=document.createElement('style');css.id='GUIIN_KID_CSS';
 css.textContent='#kidView .card{margin:12px 0;padding:16px;border-radius:18px}'
+ +'.kidPaid{margin:14px 0}'
+ +'.kidPHead{background:linear-gradient(160deg,#fff4e0,#fffdf8);border:1px solid #f0d7b0;border-radius:20px;padding:18px 16px}'
+ +'.kidPBadge{display:inline-block;font-size:12px;font-weight:800;color:#2f5d46;background:#e6f2ea;border-radius:99px;padding:4px 10px}'
+ +'.kidPTitle{font-size:20px;font-weight:900;color:#2b2720;margin:8px 0 2px;word-break:keep-all}.kidPType{font-size:14.5px;font-weight:700;color:#7a5a20;word-break:keep-all}'
+ +'.kidTodo{margin-top:14px;background:#fff;border-radius:16px;padding:12px 12px 4px;border:1px solid #f1e5c8}'
+ +'.kidTodoR{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed #f1e5c8}.kidTodoR:first-of-type{border-top:0}'
+ +'.kidTodoR .n{flex:0 0 26px;height:26px;border-radius:50%;background:#2f5d46;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}'
+ +'.kidTodoR small{display:block;font-size:12.5px;color:#8a7a5a;font-weight:700}.kidTodoR b{display:block;font-size:15px;line-height:1.55;color:#2b2720;word-break:keep-all}'
+ +'.kidNav{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.kidNav::-webkit-scrollbar{display:none}'
+ +'.kidNav button{flex:0 0 auto;border:1px solid #ead9b3;background:#fff;border-radius:99px;padding:9px 13px;font-size:13.5px;font-weight:800;color:#4a3d22;min-height:40px}'
+ +'.kidPS{background:#fff;border:1px solid #efe4cc;border-left:5px solid var(--acc,#b8862b);border-radius:18px;padding:16px;margin:12px 0;scroll-margin-top:70px}'
+ +'.kidPSH{display:flex;align-items:center;gap:10px;margin-bottom:8px}.kidPSI{flex:0 0 36px;height:36px;border-radius:12px;background:#fbf4e4;display:flex;align-items:center;justify-content:center;font-size:19px}'
+ +'.kidPSH h4{margin:0;font-size:17.5px;font-weight:900;color:#2b2720;word-break:keep-all}'
+ +'#kidView .kidLead{font-size:16px;font-weight:800;color:#2b2720;line-height:1.65;margin-bottom:8px}'
+ +'.kidTip{background:#faf7ef;border-radius:14px;padding:11px 12px;margin:8px 0}.kidTip b{display:block;font-size:14px;color:#5c4a22;margin-bottom:3px}#kidView .kidTip p{margin:0}'
+ +'.kidNext{border:1px dashed #e3c27a;border-radius:14px;padding:10px 12px;margin-top:8px}.kidNext span{font-size:12.5px;font-weight:800;color:#a3541c}#kidView .kidNext p{margin:2px 0 0;font-size:14px}'
+ +'.kidSubT{font-size:14px;font-weight:900;color:#5c4a22;margin:10px 0 6px}'
+ +'.kidSteps{list-style:none;padding:0!important;margin:0;counter-reset:k}.kidSteps li{counter-increment:k;position:relative;padding:8px 0 8px 38px!important}'
+ +'.kidSteps li:before{content:counter(k);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;background:var(--acc,#2f6fa8);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}'
+ +'.kidBub{position:relative;border-radius:16px;padding:10px 13px;margin:6px 0;font-size:15px;line-height:1.55;font-weight:700;word-break:keep-all}'
+ +'.kidBub.good{background:#e9f5ec;color:#1f4d33}.kidBub.bad{background:#f6f1f0;color:#7a5a55;text-decoration:line-through;text-decoration-color:rgba(160,80,70,.45)}'
+ +'.kidTiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.kidTile{background:#f6f2fb;border-radius:14px;padding:11px}.kidTile span{display:block;font-size:12px;color:#7c5cbf;font-weight:800}.kidTile b{display:block;font-size:14px;line-height:1.5;color:#2b2720;margin-top:3px;word-break:keep-all}'
+ +'.kidActs{display:grid;gap:8px}.kidAct{background:#fff6f1;border-radius:14px;padding:11px 12px}.kidAct b{display:block;font-size:15px;color:#2b2720}.kidAct span{display:block;font-size:13.5px;color:#8a5a40;margin-top:2px}'
+ +'.kidTicks{list-style:none;padding:0!important}.kidTicks li{position:relative;padding:6px 0 6px 26px!important}.kidTicks li:before{content:"✓";position:absolute;left:2px;top:6px;color:var(--acc,#3f8f5a);font-weight:900}'
+ +'.kidStar{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid #f4ead2}.kidStar:first-child{border-top:0}.kidStar b{flex:0 0 auto;font-size:14px;color:#a3741c;background:#fbf2dc;border-radius:99px;padding:3px 9px}.kidStar span{font-size:14.5px;line-height:1.55;color:#3a3226}'
+ +'#kidView .kidQuote{font-size:16px;font-weight:800;color:#2b2720;background:#fbf4e4;border-radius:14px;padding:12px 14px;margin:0}'
  +'.kidHero{text-align:center;background:linear-gradient(180deg,#fff7ec,#fff)!important;border:1px solid #f0d7b0}.kidHero img{display:block;margin:0 auto;width:120px;height:120px;object-fit:contain}'
  +'.kidMini{font-size:14px;color:#7a6a4a;font-weight:700;margin-top:4px}.kidType{font-size:26px;font-weight:900;margin:4px 0 6px;word-break:keep-all}.kidOne{font-size:16px;font-weight:800;color:#2b2720;line-height:1.5;word-break:keep-all}'
  +'.kidChips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.kidChips span{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:#f4ead4;color:#5a4a2a}'
