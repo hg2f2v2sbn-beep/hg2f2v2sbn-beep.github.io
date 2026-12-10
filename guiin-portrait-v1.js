@@ -129,10 +129,12 @@ function glanceHTML(){
     +'<p class="gptrGlanceNote">이런 깊이로 세 칸이 더 이어져요 · 평생사주에서 열려</p>';
 }
 function cardHTML(R,name,full){
-  var FREE=6;
-  var rows=R.rows.map(function(r,i){if(!full&&i>=FREE)return '<li class="lock"><b>'+esc(r.k)+'</b><p>평생사주에서 열려</p></li>';return '<li><b>'+esc(r.k)+'</b><p>'+esc(r.t)+'</p>'+(r.d?'<p class="gptrD">'+esc(r.d)+'</p>':'')+'<span>근거 · '+esc(r.ev)+'</span></li>';}).join('');
+  var FREE=6,G=full?'':glanceHTML(),list=R.rows;
+  /* 위에 🌱 성격 문단이 나오면 같은 이야기인 '성격' 줄은 뺀다. 무료로 보이는 다른 줄·잠긴 줄은 그대로. */
+  if(G){var at=-1;for(var j=0;j<Math.min(FREE,list.length);j++){if(list[j].k==='성격'){at=j;break;}}if(at>=0){list=list.slice(0,at).concat(list.slice(at+1));FREE--;}}
+  var rows=list.map(function(r,i){if(!full&&i>=FREE)return '<li class="lock"><b>'+esc(r.k)+'</b><p>평생사주에서 열려</p></li>';return '<li><b>'+esc(r.k)+'</b><p>'+esc(r.t)+'</p>'+(r.d?'<p class="gptrD">'+esc(r.d)+'</p>':'')+'<span>근거 · '+esc(r.ev)+'</span></li>';}).join('');
   return '<section class="gptrCard" data-gptr="1" data-full="'+(full?1:0)+'" data-polish-skip="1"><div class="mini">한눈에 보는 나</div><h3>'+esc(name)+', 넌 이런 사람이야</h3>'
-    +(full?'':glanceHTML())+'<ul class="gptrList">'+rows+'</ul>'
+    +G+'<ul class="gptrList">'+rows+'</ul>'
     +(full?'<p class="gptrNote">아래부터는 이 문장들이 왜 나왔는지, 일·관계·돈·시기별로 자세히 풀어 줄게.</p>':'<button type="button" class="gptrBuy" data-gptr-buy="1">잘 맞는 일·지금 대운·감정 패턴까지 보기 ›</button>')+'</section>';
 }
 var CSS='#resultView.gR1 > .gptrCard{order:4}#resultView .gptrCard{margin:14px 0;padding:20px 16px;border-radius:20px;background:linear-gradient(180deg,#fffaf0,#fdf5e6);border:1px solid #efdfbf}'
