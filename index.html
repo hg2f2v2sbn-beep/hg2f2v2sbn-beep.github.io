@@ -13654,6 +13654,14 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   window.addEventListener('scroll',function(){toc()},{passive:true});
   GuiinRenderHooks.after('result',function(){setTimeout(apply,200)},'apply-later-13683',{propagate:true});
   setTimeout(apply,300);
+  /* 화면을 그린 뒤 늦게 붙는 상자(무료 카드·연도 태그 등)도 글자 최소 크기를 놓치지 않게,
+     상자가 새로 붙을 때마다 글자 크기만 다시 맞춘다. 글자 크기 보정은 style 속성만 바꾸므로 다시 깨우지 않는다. */
+  if(window.MutationObserver){
+    var fsT=null;
+    var fsRun=function(){fsT=null;['resultView','matchView','yearView','todayView','wallet'].forEach(function(id){fonts(document.getElementById(id))})};
+    var fsWatch=function(){['resultView','matchView','yearView','todayView','wallet'].forEach(function(id){var el=document.getElementById(id);if(el&&!el.__guiinFsObs){el.__guiinFsObs=1;new MutationObserver(function(){if(!fsT)fsT=setTimeout(fsRun,60)}).observe(el,{childList:true,subtree:true})}})};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fsWatch,{once:true});else fsWatch();
+  }
 })();
 </script>
 <style id="GUIIN_P3_FIX_STYLE">
@@ -14264,7 +14272,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-funnel-v1.js?v=20261209-yearbar" defer></script>
 <!-- 2026-12-08 E-01: 서버 API 배포 전까지 비활성. 원래 태그: script src="guiin-invite-v1.js?v=20261120-i1" defer -->
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
-<link rel="stylesheet" href="guiin-conv-v2.css?v=20261129-tr">
+<link rel="stylesheet" href="guiin-conv-v2.css?v=20261210-fs">
 <script src="guiin-conv-v2.js?v=20261209-share" defer></script>
 <script src="guiin-y2027-v1.js?v=20261209-share" defer></script>
 <script>
