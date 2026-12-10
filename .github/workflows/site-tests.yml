@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,3 +39,9 @@ jobs:
       - name: Render golden (result/compat screens unchanged)
         working-directory: tests
         run: node render-golden.test.js
+      - name: Paid readings visible after payment reload (compat)
+        working-directory: tests
+        run: node paid-restore.test.js
+      - name: Paid readings visible after payment reload (lifetime, 2027, kid)
+        working-directory: tests
+        run: node paid-restore-products.test.js

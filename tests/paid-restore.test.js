@@ -1,7 +1,7 @@
 // 12/10 장애 재현·검증(서버는 가짜 응답, 실결제·운영 DB 없음): 결제 후 페이지 새로고침(토스 복귀) → '구매한 서비스 보기' → 궁합 해설이 보이는지
 const { chromium, devices } = require('playwright');
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const ROOT=process.argv[2]||'/home/user/hg2f2v2sbn-beep.github.io',ORIGIN='https://gwiinsaju.com',API='guiin-saju-api.blue-wls.workers.dev';
+const ROOT=process.argv[2]||path.resolve(__dirname,'..'),ORIGIN='https://gwiinsaju.com',API='guiin-saju-api.blue-wls.workers.dev';
 const MIME={html:'text/html',js:'application/javascript',css:'text/css',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',json:'application/json'};
 const A={name:'하늘',gender:'여',year:1995,month:5,day:20,hour:14,minute:30},B={name:'바다',gender:'남',year:1988,month:2,day:4,hour:23,minute:40},L={name:'솔',gender:'여',year:2001,month:11,day:3,hour:6,minute:5};
 const UAS={
