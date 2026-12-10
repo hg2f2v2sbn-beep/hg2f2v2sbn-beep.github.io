@@ -68,3 +68,7 @@
 #resultView .gcvTrRow p{margin:0;font-size:15px;line-height:1.65;color:#2b2720;word-break:keep-all}
 #resultView .gcvTrRow span{display:block;margin-top:4px;font-size:12px;color:#9b9180}
 #resultView .gcvTraits .gcvTrNote{display:block;margin-top:8px;font-size:12px;color:#7d7362;line-height:1.5}
+/* 12/10 결제창: 동의 칸과 결제 버튼이 항상 화면 아래에 보이게 (결제창을 연 사람의 60%가 버튼까지 내려가지 않고 나감) */
+#premiumSheet label.payConsent{position:sticky;bottom:62px;z-index:3;box-shadow:0 -10px 14px 2px #fffdf8,0 14px 0 6px #fffdf8}
+#premiumSheet #premiumPayBtn{position:sticky;bottom:0;z-index:3;box-shadow:0 0 0 10px #fffdf8,0 40px 0 14px #fffdf8}
+#premiumSheet #premiumPayBtn:disabled{opacity:1!important;filter:none!important;background:#ece5d6!important;color:#8f846f!important}
