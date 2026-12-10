@@ -319,7 +319,7 @@
     b.textContent="결제 없이 돌아가기";
     b.onclick=function(){
       if(String(productCode).startsWith("AI_CHAT_")&&root.guiinRestoreConsultReturn?.())return;
-      if(productCode==="PREMIUM_COMPAT"&&typeof root.go==="function")return root.go("matchResult");
+      if(productCode==="PREMIUM_COMPAT"&&typeof root.go==="function"){try{root.guiinRestoreLastMatch&&root.guiinRestoreLastMatch();}catch(_e){}return root.go("matchResult");}
       if(productCode==="LIFETIME_SAJU"&&typeof root.go==="function")return root.go("result");
       if(productCode==="YEAR_2027"&&typeof root.go==="function")return root.go(document.getElementById("y2027")?"y2027":"home");
       if(typeof root.go==="function")root.go("home");
@@ -373,7 +373,7 @@
       if(String(productCode).startsWith("AI_CHAT_")&&root.guiinRestoreConsultReturn?.())return;
       if(testMode&&typeof root.go==="function")root.go("paymentInfo");
       else if(String(productCode).startsWith("AI_CHAT_")&&typeof root.go==="function")root.go("wallet");
-      else if(productCode==="PREMIUM_COMPAT"&&typeof root.go==="function")root.go("matchResult");
+      else if(productCode==="PREMIUM_COMPAT"&&typeof root.go==="function"){try{root.guiinRestoreLastMatch&&root.guiinRestoreLastMatch();}catch(_e){}try{root.guiinRefreshPurchaseAccess&&root.guiinRefreshPurchaseAccess({scope:"compat",silent:true}).then(function(){try{root.renderCompatCards&&root.renderCompatCards();}catch(_e){}});}catch(_e){}root.go("matchResult");}
       else if(productCode==="LIFETIME_SAJU"&&typeof root.go==="function")root.go("result");
       else if(productCode==="YEAR_2027"&&typeof root.go==="function"){try{root.guiinY27Refresh&&root.guiinY27Refresh();}catch(_e){}root.go(document.getElementById("y2027")?"y2027":"home");}
       else if(typeof root.go==="function")root.go("paymentInfo");
