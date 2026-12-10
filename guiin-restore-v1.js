@@ -6,7 +6,7 @@
 (function(root){
 'use strict';
 var KEY='guiin_restore_codes_v1';
-var LABEL={LIFETIME_SAJU:'프리미엄 평생사주',PREMIUM_COMPAT:'프리미엄 궁합',YEAR_2027:'2027년 운세'};
+var LABEL={LIFETIME_SAJU:'프리미엄 평생사주',PREMIUM_COMPAT:'프리미엄 궁합',YEAR_2027:'2027년 운세',KID_TEMPERAMENT:'우리 아이 기질'};
 function el(t,css,txt){var e=document.createElement(t);if(css)e.style.cssText=css;if(txt!=null)e.textContent=txt;return e;}
 function saved(){try{var x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[];}catch(_){return [];}}
 function remember(orderId,code,productCode){
@@ -84,8 +84,8 @@ root.guiinOpenRestore=function(){
       try{await root.guiinRefreshServerState?.({silent:true});}catch(_){}
       msg.style.color='#285d32';
       msg.textContent=(d.alreadyMine?'이미 이 기기에서 볼 수 있는 구매예요. ':'복원했어요! ')+(LABEL[d.productCode]||'구매한 서비스')+'를 이제 이 기기에서 볼 수 있어요. 결제할 때와 같은 생년월일로 사주를 보면 바로 열려요.';
-      go.textContent=d.productCode==='PREMIUM_COMPAT'?'궁합 보러 가기':'내 사주 보러 가기';go.disabled=false;
-      go.onclick=function(){close();try{if(d.productCode==='PREMIUM_COMPAT')root.go('match');else if(typeof chart!=='undefined'&&chart&&chart.pillars){root.go('result');}else root.go('saju');}catch(_){}};
+      go.textContent=d.productCode==='PREMIUM_COMPAT'?'궁합 보러 가기':d.productCode==='KID_TEMPERAMENT'?'아이 기질 보러 가기':'내 사주 보러 가기';go.disabled=false;
+      go.onclick=function(){close();try{if(d.productCode==='PREMIUM_COMPAT')root.go('match');else if(d.productCode==='KID_TEMPERAMENT')root.go('kid');else if(typeof chart!=='undefined'&&chart&&chart.pillars){root.go('result');}else root.go('saju');}catch(_){}};
     }catch(e){
       go.disabled=false;go.textContent='복원하기';msg.style.color='#b4534b';
       var c=String(e&&e.message||'');

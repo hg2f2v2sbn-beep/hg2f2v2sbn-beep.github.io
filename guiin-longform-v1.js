@@ -90,13 +90,13 @@ async function load(kind,key,generate){
       var r=await call(kind,!generate);
       if(r.reading){st.reading=r.reading;st.status='done';break;}
       if(r.missing){if(!generate&&!st.autoTried){st.autoTried=true;generate=true;st.status='making';rerender();continue;}st.status='idle';break;}
-      if(r.pending){st.status='making';rerender();if(++tries>25)throw new Error('timeout');await new Promise(function(ok){setTimeout(ok,8000);});generate=false;continue;}
+      if(r.pending){st.status='making';rerender();if(++tries>80)throw new Error('timeout');await new Promise(function(ok){setTimeout(ok,8000);});generate=false;continue;}
       break;
     }
   }catch(e){
     var m=String(e&&e.message||e);
     st.status=st.reading?'done':'idle';
-    if(!/not_ready|paid_resource_input_required/.test(m))st.error=m==='entitlement_required'?'결제 확인이 아직 안 끝났어요. 잠시 후 다시 눌러 주세요.':'잠시 점검 중이에요. 결제하신 해설은 안전하게 보관돼 있으니 잠시 후 다시 열어 주세요.';
+    if(!/not_ready|paid_resource_input_required/.test(m))st.error=m==='entitlement_required'?'결제 확인이 아직 안 끝났어요. 다시 결제하지 마시고 잠시 후 아래 버튼을 눌러 주세요.':m==='timeout'?'해설을 아직 쓰고 있어요. 결제는 완료됐으니 다시 결제하지 마세요. 아래 버튼을 누르면 이어서 확인해요. 창을 닫아도 마이페이지 → 구매한 해설 다시 보기에서 열 수 있어요.':'잠시 점검 중이에요. 다시 결제하지 마세요. 결제하신 해설은 안전하게 보관돼 있으니 잠시 후 다시 열어 주세요.';
   }finally{st.busy=false;rerender();}
 }
 /* v1.1: 목차 바로가기 + 긴 섹션은 앞 3문단만 보이고 '계속 읽기'로 펼침 */
@@ -184,12 +184,12 @@ function cardHTML(kind,paid,st,name){
   }
   if(st.status==='making'){
     return head+'<h3 class="glfH">'+(kind==='saju'?esc(name||'')+'님의 해설을 쓰고 있어요':'두 사람의 해설을 쓰고 있어요')+'</h3>'
-      +'<div class="glfWait">명식 근거를 하나씩 짚어 가며 '+toc.length+'개 항목을 쓰는 중이에요<span class="dot">…</span><br>1~2분 정도 걸려요. 한 번 만들어 두면 다음부터는 바로 열려요.</div>';
+      +'<div class="glfWait">명식 근거를 하나씩 짚어 가며 '+toc.length+'개 항목을 쓰는 중이에요<span class="dot">…</span><br>보통 2~5분 걸려요. 결제는 완료됐으니 <b>다시 결제하지 마세요.</b><br>창을 닫아도 괜찮아요. 다시 열면 이어서 보여 드리고, 마이페이지 → 구매한 해설 다시 보기에서도 열 수 있어요.</div>';
   }
   return head+'<h3 class="glfH">'+(kind==='saju'?esc(name||'')+'님만을 위한 '+toc.length+'개 이야기':'두 사람을 위한 '+toc.length+'개 이야기')+'</h3>'
     +'<ul class="glfToc">'+toc.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>'
     +(st.error?'<div class="glfErr">'+esc(st.error)+'</div>':'')
-    +'<button type="button" class="glfBtn" data-glf-make="'+kind+'"'+(st.status==='checking'?' disabled':'')+'>'+(st.status==='checking'?'확인하는 중…':'장문 해설 만들기')+'</button>';
+    +'<button type="button" class="glfBtn" data-glf-make="'+kind+'"'+(st.status==='checking'?' disabled':'')+'>'+(st.status==='checking'?'확인하는 중…':(paid&&st.error?'해설 다시 확인하기 (추가 결제 없음)':'장문 해설 만들기'))+'</button>';
 }
 function sajuPlace(view){
   var hs=view.querySelectorAll('h3,h4'),core=null;
