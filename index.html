@@ -50,7 +50,7 @@
 <link rel="preload" as="script" href="expert-interpreter.js?v=guiin-v63-20261011">
 <link rel="preload" as="script" href="deep-interpretation-v3.js?v=20260918e">
 <script async id="tossSdk" src="https://js.tosspayments.com/v2/standard"></script>
-<script defer src="toss-payment.js?v=20261210-r1"></script>
+<script defer src="toss-payment.js?v=20261210-r2"></script>
 <style>
 :root{
  --bg:#fffaf1;--paper:#fffefa;--ink:#203128;--sub:#7c837d;--line:#ece5d7;
@@ -5955,13 +5955,14 @@ function guiinCompatScoreV21(a,b){
  return {score:overall,love,personality,money,future,basis:basis.join(' · '),distance,elementFit,combine,tension,dayRel,pa,pb};
 }
 
-function submitMatch(){
- if(!guiinSafeActionReady('궁합'))return;
+function submitMatch(preset){
+ if(!preset&&!guiinSafeActionReady('궁합'))return;
  setFormMessage('matchFormMsg','');
  const btn=document.querySelector('#match .ctaGold'); if(btn)btn.disabled=true;
  try{
   if(typeof GuiinSaju==='undefined') throw new Error('사주 계산 모듈을 불러오지 못했어요. 페이지를 새로고침한 뒤 다시 시도해 주세요.');
-  const ai=profileInput('a'), bi=profileInput('b');
+  /* 12/10: preset이 있으면(결제 후 새로고침 복원) 저장해 둔 두 사람 입력값을 그대로 다시 계산한다 → 결제 때와 같은 궁합 키 */
+  const ai=preset?.a?Object.assign({},preset.a):profileInput('a'), bi=preset?.b?Object.assign({},preset.b):profileInput('b');
   const am=validateBirthInput(ai,{label:'내 생년월일',calendar:'양력'});
   if(am){setFormMessage('matchFormMsg','내 정보: '+am);showGuiinPopup('내 정보: '+am,'궁합 정보를 다시 확인해 주세요');try{guiinMarkBirthError('a',am)}catch(_e){}return;}
   const bm=validateBirthInput(bi,{label:'상대방 생년월일',calendar:'양력'});
@@ -5993,6 +5994,7 @@ function submitMatch(){
   if(typeof GuiinCompat==='undefined') throw new Error('compatibility-interpreter.js가 로드되지 않았습니다.');
   matchMeta.aiRelationship=aiRelationship;
   matchAnalysis=GuiinCompat.build(a,b,score);
+  try{localStorage.setItem('guiin_last_match_v1',JSON.stringify({a:ai,b:bi,at:Date.now()}));}catch(_e){}
   GUIIN_VERIFIED_ENTITLEMENTS.compat=false;GUIIN_PAID_RESOURCE_CONTEXT.PREMIUM_COMPAT=null;
   matchTab='summary';
   renderCompatCards();
@@ -6935,10 +6937,20 @@ function openCompatPay(){
 }
 function guiinShowOwnedCompat(){
  try{closeCompatPay();}catch(_e){}
- try{renderCompatCards();go(matchAnalysis?'matchResult':'match');}catch(_e){}
+ try{renderCompatCards();go('matchResult');}catch(_e){}
  try{showGuiinPopup('이미 결제한 궁합이에요. 추가 결제 없이 바로 열어 드렸어요.','결제 내역을 찾았어요');}catch(_e){}
 }
 function closeCompatPay(){$('compatSheet')?.classList.remove('on');}
+/* 12/10: 궁합 결제 후 토스에서 돌아오면 페이지가 새로 열려 두 사람 정보(matchMeta)가 사라졌다.
+   마지막으로 본 궁합 입력값을 이 기기에 저장해 두었다가, 결과 화면이 비어 있으면 같은 값으로 다시 계산한다(결제 때와 같은 키). */
+function guiinRestoreLastMatch(){
+ if(matchMeta&&matchAnalysis)return true;
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('guiin_last_match_v1')||'null');}catch(_e){}
+ if(!saved||!saved.a||!saved.b)return false;
+ try{submitMatch({a:saved.a,b:saved.b});}catch(_e){return false;}
+ return !!(matchMeta&&matchAnalysis);
+}
+window.guiinRestoreLastMatch=guiinRestoreLastMatch;
 
 /* 2026-12-08 E-18: 옛 KCP 샌드박스·이니시스 전환 코드를 지웠다. 실제 결제는 toss-payment.js가 이 세 함수를 덮어써서 처리한다.
    아래는 toss-payment.js를 받지 못했을 때만 쓰이는 안내용 대체 함수(주문·결제 요청을 만들지 않는다). */
@@ -8811,6 +8823,7 @@ Object.assign(window,{
   }
 
   if(guiinAuthSession()?.token&&(h==='login'||h==='signup'||!h))h='mypage';
+  if(h==='matchResult'&&!matchMeta){try{if(!guiinRestoreLastMatch())h='match';}catch(_e){h='match';}}
   if(h&&screens.includes(h))go(h);
   await refreshGuiinUser();
   syncAuthUI();
@@ -14310,7 +14323,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-conv-v2.js?v=20261209-share" defer></script>
 <script src="guiin-y2027-v1.js?v=20261209-share" defer></script>
 <script src="guiin-kid-v1.js?v=20261210-kid2" defer></script>
-<script src="guiin-paid-restore-v1.js?v=20261210-r1" defer></script>
+<script src="guiin-paid-restore-v1.js?v=20261210-r2" defer></script>
 <script>
 /* 결과 화면 측정: 얼마나 내려 읽는지, 결제 버튼을 실제로 봤는지 (개인정보 없음) */
 (function(){

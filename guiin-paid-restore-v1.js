@@ -8,7 +8,7 @@
  */
 (function(root){
 'use strict';
-var d=root.document,MKEY='guiin_match_last_v1',KIDKEY='guiin_kid_last_v1';
+var d=root.document,MKEY='guiin_last_match_v1',OLDKEY='guiin_match_last_v1',KIDKEY='guiin_kid_last_v1';
 var LABEL={PREMIUM_COMPAT:'프리미엄 궁합',LIFETIME_SAJU:'프리미엄 평생사주',YEAR_2027:'2027년 운세',KID_TEMPERAMENT:'우리 아이 기질'};
 function $(id){return d.getElementById(id);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -16,26 +16,14 @@ function T(ev,name){try{root.__guiinTrack&&root.__guiinTrack.send(ev,name||'');}
 function hasMatch(){try{/* eslint-disable-next-line no-undef */return !!(matchAnalysis&&(matchAnalysis.a||matchAnalysis.left||matchAnalysis.chartA||(typeof matchMeta!=='undefined'&&matchMeta&&matchMeta.a)));}catch(_){return false;}}
 function stableOf(inp){try{var c=root.GuiinSaju.calculate(inp);return JSON.stringify(root.guiinStableBirthResource(c));}catch(_){return '';}}
 function pairSig(list){return list.map(function(x){return typeof x==='string'?x:JSON.stringify(x);}).sort().join('|');}
-function readLocal(){try{var v=JSON.parse(root.localStorage.getItem(MKEY)||'null');return v&&v.a&&v.b?v:null;}catch(_){return null;}}
+/* 궁합 입력은 submitMatch가 guiin_last_match_v1에 저장한다(PR #149). 예전 키도 읽는다. */
+function readLocal(){for(var k of [MKEY,OLDKEY]){try{var v=JSON.parse(root.localStorage.getItem(k)||'null');if(v&&v.a&&v.b)return v;}catch(_){}}return null;}
 function inputFromStable(p,name){
   p=p||{};var unk=!!p.hourUnknown;
   return {name:name||'나',gender:p.gender||'여',calendar:p.calendar||'양력',year:Number(p.year),month:Number(p.month),day:Number(p.day),
     hour:unk?12:Number(p.hour),minute:unk?0:Number(p.minute||0),hourUnknown:unk,leapMonth:!!p.leapMonth,dayBoundary:String(p.dayBoundary||'23'),
     trueSolarApply:!!p.trueSolarApply,longitude:p.longitude==null?126.98:Number(p.longitude)};
 }
-
-/* ---------- 궁합 입력 저장 ---------- */
-function saveMatch(){
-  try{if(!hasMatch()||typeof root.profileInput!=='function')return;
-    var a=root.profileInput('a'),b=root.profileInput('b');
-    root.localStorage.setItem(MKEY,JSON.stringify({a:a,b:b,at:Date.now()}));}catch(_){}
-}
-(function wrapSubmit(){
-  var f=root.submitMatch;if(typeof f!=='function'||f.__gpr)return;
-  var w=function(){var out=f.apply(this,arguments);saveMatch();return out;};w.__gpr=true;
-  for(var k in f)if(Object.prototype.hasOwnProperty.call(f,k))w[k]=f[k];
-  root.submitMatch=w;
-})();
 
 /* ---------- 서버 목록(본인 것만) ---------- */
 var cache={at:0,items:null};
@@ -202,7 +190,7 @@ d.addEventListener('click',function(ev){
 });
 root.guiinOpenPaidCompat=function(o){try{root.go('matchResult');}catch(_){}if(hasMatch())return Promise.resolve(true);return autoCompat(o||{});};
 root.guiinOpenPurchased=function(){ensureScreen();root.go('purchased');};
-root.guiinPaidRestore={list:list,openItem:openItem,openCompat:openCompat,saveMatch:saveMatch};
+root.guiinPaidRestore={list:list,openItem:openItem,openCompat:openCompat};
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',ensureScreen);else ensureScreen();
 /* 페이지를 새로 열었는데 첫 화면이 궁합 결과(#matchResult)면 바로 복원 */
 setTimeout(function(){try{var a=d.querySelector('.screen.active');if(a&&a.id==='matchResult'&&!hasMatch())autoCompat();}catch(_){}},400);
