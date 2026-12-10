@@ -215,10 +215,25 @@
   }
   window.guiinSaveStoryCard=function(){try{var c=chartNow();if(!c)return;storyImage(c,function(cv){saveCanvas(cv,'guiin-story.png');try{window.__guiinTrack&&window.__guiinTrack.send('share','story_card')}catch(_e){}})}catch(_e){}};
   window.guiinSaveResultImage=function(kind){try{if(kind==='match'){var m=typeof matchMeta!=='undefined'?matchMeta:null;if(m&&m.a&&m.b)saveCanvas(matchImage(m),'guiin-match.png')}else{var c=chartNow();if(c)saveCanvas(sajuImage(c),'guiin-saju.png')}}catch(_e){}};
+  /* 12/10: 결과 화면 맨 아래에 스토리 카드를 그림으로 바로 보여 준다(길게 눌러 저장). 화면에 보일 때 한 번만 그린다 */
+  function storyInline(v,c){
+    if(!v)return;var box=v.querySelector(':scope > .gsiStoryInline');
+    if(!c||tabNow()!=='summary'){if(box)box.remove();return}
+    var sig=[c.input&&c.input.name,c.pillars&&c.pillars.day&&c.pillars.day.ko].join('|');
+    if(box&&box.getAttribute('data-sig')===sig)return;
+    if(box)box.remove();
+    box=document.createElement('div');box.className='gsiStoryInline';box.setAttribute('data-sig',sig);
+    box.innerHTML='<div class="gsiTitle">📸 내 일간 스토리 카드</div><div class="gsiSub">그림을 길게 눌러 저장한 뒤 인스타 스토리에 올려 보세요</div><div class="gsiFrame"><span>카드를 그리는 중…</span></div>';
+    v.appendChild(box);
+    var draw=function(){if(box.getAttribute('data-drawn'))return;box.setAttribute('data-drawn','1');
+      try{storyImage(c,function(cv){var f=box.querySelector('.gsiFrame');if(!f)return;var im=document.createElement('img');im.alt='내 일간 스토리 카드';im.src=cv.toDataURL('image/jpeg',0.86);f.innerHTML='';f.appendChild(im);try{window.__guiinTrack&&window.__guiinTrack.send('screen','story_inline_show')}catch(_e){}})}catch(_e){}};
+    if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();draw()}},{rootMargin:'300px'});io.observe(box)}else draw();
+  }
   function saveBar(){
     var v=$('resultView'),c=chartNow();
     if(v&&c&&tabNow()==='summary'&&!v.querySelector(':scope > .guiinSaveImg')){var b=document.createElement('div');b.className='guiinSaveImg';b.innerHTML='<span>내 사주 한 장으로 저장하기</span><button type="button" class="gsiStory">스토리 카드</button><button type="button" class="gsiSave">이미지 저장</button>';b.querySelector('.gsiStory').addEventListener('click',function(){guiinSaveStoryCard()});b.querySelector('.gsiSave').addEventListener('click',function(){guiinSaveResultImage('saju');try{window.__guiinTrack&&window.__guiinTrack.send('share','save_image')}catch(_e){}});var t=v.querySelector(':scope > .tailQuestions');if(t)v.insertBefore(b,t);else v.appendChild(b)}
     else if(v&&tabNow()!=='summary'){var o=v.querySelector(':scope > .guiinSaveImg');if(o)o.remove()}
+    storyInline(v,c);
     var mv=$('matchView'),mt='summary';try{mt=typeof matchTab!=='undefined'?matchTab:'summary'}catch(_e){}
     if(mv&&mv.querySelector('.matchHero')&&mt==='summary'&&!mv.querySelector(':scope > .guiinSaveImg')){var b2=document.createElement('div');b2.className='guiinSaveImg';b2.innerHTML='<span>우리 궁합 한 장으로 저장하기</span><button type="button">이미지 저장</button>';b2.querySelector('button').addEventListener('click',function(){guiinSaveResultImage('match')});var t2=mv.querySelector(':scope > .tailQuestions');if(t2)mv.insertBefore(b2,t2);else mv.appendChild(b2)}
     else if(mv&&mt!=='summary'){var o2=mv.querySelector(':scope > .guiinSaveImg');if(o2)o2.remove()}
@@ -231,6 +246,7 @@
   +'.nyGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.nyGrid>div{background:#fff;border:1px solid #f0e3c4;border-radius:12px;padding:10px}.nyGrid ul{list-style:none;margin:0;padding:0}.nyGrid li{font-size:13.5px;line-height:1.7}.nyLab{font-size:12px;font-weight:800;color:#1f6a35;margin-bottom:4px}.nyLab.warn{color:#9a3b1f}'
   +'.nyMonths summary{cursor:pointer;font-weight:800;color:#1f5a43;font-size:14px;min-height:40px;display:flex;align-items:center}.nyMonths ul{list-style:none;margin:6px 0;padding:0}.nyMonths li{padding:7px 0;border-bottom:1px solid #f3e8d2;font-size:14px;line-height:1.6}.nyMonths li b{display:inline-block;min-width:92px}.nyRel{font-size:12px;color:#9a3b1f;margin-left:4px}'
   +'.guiinPairYears{margin:12px 0;padding:16px}.pyRow{padding:10px 0;border-top:1px solid #f0e8d4}.pyHead{font-weight:800;color:#6b4a14;margin-bottom:4px}.pyRel{font-size:12.5px!important;color:#9a3b1f!important}'
+  +'.gsiStoryInline{margin:16px 0 8px;padding:16px;border-radius:18px;background:#fffaf0;border:1px solid #ecd9ad;text-align:center}.gsiStoryInline .gsiTitle{font-weight:900;font-size:17px;color:#3a2a08}.gsiStoryInline .gsiSub{font-size:13.5px;color:#7a6a4a;margin:4px 0 12px;line-height:1.5}.gsiStoryInline .gsiFrame{width:min(78%,300px);aspect-ratio:9/16;margin:0 auto;border-radius:14px;overflow:hidden;background:#f6efdf;display:flex;align-items:center;justify-content:center;color:#9a8a6a;font-size:13px}.gsiStoryInline .gsiFrame img{width:100%;height:100%;object-fit:cover;display:block;-webkit-touch-callout:default}'
   +'.guiinSaveImg{display:flex;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border-radius:14px;background:#fffaf0;border:1px dashed #e3c27a;font-size:14px;color:#5a4a2a}.guiinSaveImg span{flex:1}.guiinSaveImg button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#e9b949;color:#3b2a10;font-weight:800;font-size:14px}.guiinSaveImg .gsiSave{background:#fff;border:1px solid #e3c27a}'
   +'@media(max-width:360px){.nyGrid{grid-template-columns:1fr}}'
   +'.guiinResultCompact .guiinNewYear > p:nth-of-type(n+2),.guiinResultCompact .guiinNewYear .nyMonths,.guiinResultCompact .guiinDaeunHead details,.guiinResultCompact .guiinDaeunHead > p:nth-of-type(n+2),.guiinResultCompact .guiinPairYears .pyRel,.guiinResultCompact .guiinPairYears .pyNote{display:none!important}';
@@ -585,7 +601,7 @@ if(!ON)return;
 /* ================= 2. 풀이 화면 가독성 (표시만) ================= */
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})}
 var CSS='#resultView .expertSection p,#resultView .guiinIntegratedStars p{font-size:16px!important;line-height:1.75!important;word-break:keep-all}#resultView .heroCopy,#resultView .gsaHead{font-size:13.5px!important;line-height:1.6!important}#resultView.gR1{display:flex;flex-direction:column}'+
-'#resultView.gR1>*{order:20}#resultView.gR1>.guiinReadingTools{order:0}#resultView.gR1>.manseSnapshot{order:2}#resultView.gR1>.gR1Glance{order:1}#resultView.gR1>.guiinReadingTOC{order:7}#resultView.gR1>.expertSection{order:4}#resultView.gR1>.gR1Extra{order:4}#resultView.gR1>.gR1More{order:6}#resultView.gR1>.r28People,#resultView.gR1>.r23Evidence,#resultView.gR1>.guiinVisualHero,#resultView.gR1>.gdv,#resultView.gR1>.easyIntro{order:7}#resultView.gR1>.r21ActionBoard{order:5}'+
+'#resultView.gR1>*{order:20}#resultView.gR1>.guiinReadingTools{order:0}#resultView.gR1>.manseSnapshot{order:1}#resultView.gR1>.gR1Glance{order:2}#resultView.gR1>.guiinReadingTOC{order:7}#resultView.gR1>.expertSection{order:4}#resultView.gR1>.gR1Extra{order:4}#resultView.gR1>.gR1More{order:6}#resultView.gR1>.r28People,#resultView.gR1>.r23Evidence,#resultView.gR1>.guiinVisualHero,#resultView.gR1>.gdv,#resultView.gR1>.easyIntro{order:7}#resultView.gR1>.r21ActionBoard{order:5}'+
 '.gR1Glance{background:#fff;border:1px solid #e6dfcf;border-radius:20px;padding:20px 18px;margin:10px 0 14px;box-shadow:0 2px 10px rgba(40,50,30,.05)}'+
 '.gR1Glance .gR1Eyebrow{font-size:13px;font-weight:800;color:#0b6b4f;letter-spacing:.02em;margin:0 0 6px}'+
 '.gR1Glance h2{font-size:21px;line-height:1.45;margin:0 0 12px;color:#1f2a22;word-break:keep-all}'+
