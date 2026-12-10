@@ -5456,8 +5456,8 @@ function guiinPublicShareUrl(){
   try{
     const u=new URL(location.href);
     u.hash='';u.search='';
-    return u.origin+'/';
-  }catch(_e){return 'https://gwiinsaju.com/';}
+    return u.origin+'/?utm_source=share&utm_medium=result';
+  }catch(_e){return 'https://gwiinsaju.com/?utm_source=share&utm_medium=result';}
 }
 async function guiinShareResult(kind){
   const isCompat=kind==='compat';
@@ -13774,7 +13774,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 .guiinSeenBar span{flex:1}.guiinSeenBar button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #b9d5c3;background:#fff;color:#1f5a43;font-weight:800}
 </style>
 <script id="GUIIN_B3_FIX_V1" src="guiin-b3-fix.js?v=20261020-b9"></script>
-<script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261209-glance"></script>
+<script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261210-story"></script>
 <style id="guiin-ui-products-v1">
 /* 홈 판매 상품 2카드 + 상품·이용권 안내 화면 (UI 전용, 기능 변경 없음) */
 .homeProductReview.duo{padding:15px 12px 12px}
@@ -14272,7 +14272,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-funnel-v1.js?v=20261209-yearbar" defer></script>
 <!-- 2026-12-08 E-01: 서버 API 배포 전까지 비활성. 원래 태그: script src="guiin-invite-v1.js?v=20261120-i1" defer -->
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
-<link rel="stylesheet" href="guiin-conv-v2.css?v=20261210-fs">
+<link rel="stylesheet" href="guiin-conv-v2.css?v=20261210-sticky">
 <script src="guiin-conv-v2.js?v=20261209-share" defer></script>
 <script src="guiin-y2027-v1.js?v=20261209-share" defer></script>
 <script>

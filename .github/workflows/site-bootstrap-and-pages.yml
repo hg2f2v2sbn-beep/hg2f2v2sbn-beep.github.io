@@ -28,6 +28,19 @@ jobs:
           cat > /tmp/guiin_site_allowlist.txt <<'SITE_ALLOWLIST'
           2026-fortune.html
           2027-fortune.html
+          2027-tti-baem.html
+          2027-tti-dak.html
+          2027-tti-dwaeji.html
+          2027-tti-gae.html
+          2027-tti-horangi.html
+          2027-tti-jwi.html
+          2027-tti-mal.html
+          2027-tti-so.html
+          2027-tti-tokki.html
+          2027-tti-wonsungi.html
+          2027-tti-yang.html
+          2027-tti-yong.html
+          2027-tti.html
           auth.html
           banner-breakup.webp
           banner-compat.webp
@@ -35,6 +48,9 @@ jobs:
           banner-reunion.webp
           banner-shinsal.webp
           cheon-eul-gwiin.html
+          dohwa-sal.html
+          yeokma-sal.html
+          hwagae-sal.html
           company.html
           compatibility-interpreter.js
           compatibility.html
@@ -172,6 +188,10 @@ jobs:
           terms.html
           today.html
           x-love.html
+          x-ilgan.html
+          x-sinsal.html
+          x-tti27.html
+          x-ohaeng.html
           x-xmas.html
           x-2027.html
           toss-payment.js
