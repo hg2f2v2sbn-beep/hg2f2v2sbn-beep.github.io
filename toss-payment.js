@@ -322,7 +322,7 @@
     b.textContent="결제 없이 돌아가기";
     b.onclick=function(){
       if(String(productCode).startsWith("AI_CHAT_")&&root.guiinRestoreConsultReturn?.())return;
-      if(productCode==="PREMIUM_COMPAT"&&typeof root.go==="function")return root.go("matchResult");
+      if(productCode==="PREMIUM_COMPAT"&&typeof root.go==="function"){if(root.guiinOpenPaidCompat)return root.guiinOpenPaidCompat();return root.go("matchResult");}
       if(productCode==="LIFETIME_SAJU"&&typeof root.go==="function")return root.go("result");
       if(productCode==="YEAR_2027"&&typeof root.go==="function")return root.go(document.getElementById("y2027")?"y2027":"home");
       if(productCode==="KID_TEMPERAMENT"&&typeof root.go==="function")return root.go("kid");
@@ -346,7 +346,7 @@
       primary.textContent="결제 안내로 돌아가기";
     }else if(kind==="success"){
       title.textContent="결제가 완료됐어요";
-      copy.textContent="토스페이먼츠 승인과 귀인사주 서버 검증이 완료되어 구매한 이용권이 반영됐어요.";
+      copy.textContent="토스페이먼츠 승인과 귀인사주 서버 검증이 완료되어 구매한 이용권이 반영됐어요."+(["LIFETIME_SAJU","PREMIUM_COMPAT","YEAR_2027","KID_TEMPERAMENT"].includes(String(opts.productCode||lastProduct()))?" 해설이 바로 안 보여도 다시 결제하지 마세요. 마이페이지 → 구매한 해설 다시 보기에서 언제든 열 수 있어요.":"");
       primary.textContent="구매한 서비스 보기";
     }else if(kind==="cancel"){
       title.textContent="아직 결제되지 않았어요";
@@ -377,7 +377,7 @@
       if(String(productCode).startsWith("AI_CHAT_")&&root.guiinRestoreConsultReturn?.())return;
       if(testMode&&typeof root.go==="function")root.go("paymentInfo");
       else if(String(productCode).startsWith("AI_CHAT_")&&typeof root.go==="function")root.go("wallet");
-      else if(productCode==="PREMIUM_COMPAT"&&typeof root.go==="function")root.go("matchResult");
+      else if(productCode==="PREMIUM_COMPAT"&&typeof root.go==="function"){if(root.guiinOpenPaidCompat&&!testMode)root.guiinOpenPaidCompat({orderRef:opts.orderId?String(opts.orderId).slice(-8):""});else root.go("matchResult");}
       else if(productCode==="LIFETIME_SAJU"&&typeof root.go==="function")root.go("result");
       else if(productCode==="YEAR_2027"&&typeof root.go==="function"){try{root.guiinY27Refresh&&root.guiinY27Refresh();}catch(_e){}root.go(document.getElementById("y2027")?"y2027":"home");}
       else if(productCode==="KID_TEMPERAMENT"&&typeof root.go==="function"){root.go("kid");try{root.guiinKidRefresh&&root.guiinKidRefresh();}catch(_e){}}
