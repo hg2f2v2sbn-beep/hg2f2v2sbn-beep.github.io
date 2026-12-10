@@ -50,7 +50,7 @@
 <link rel="preload" as="script" href="expert-interpreter.js?v=guiin-v63-20261011">
 <link rel="preload" as="script" href="deep-interpretation-v3.js?v=20260918e">
 <script async id="tossSdk" src="https://js.tosspayments.com/v2/standard"></script>
-<script defer src="toss-payment.js?v=20261208-nudge"></script>
+<script defer src="toss-payment.js?v=20261210-owned"></script>
 <style>
 :root{
  --bg:#fffaf1;--paper:#fffefa;--ink:#203128;--sub:#7c837d;--line:#ece5d7;
@@ -6909,7 +6909,17 @@ function guiinShowOwnedLifetime(){
  try{showGuiinPopup('이미 결제한 평생사주예요. 추가 결제 없이 바로 열어 드렸어요.','결제 내역을 찾았어요');}catch(_e){}
 }
 function closePremiumPay(){$('premiumSheet')?.classList.remove('on');}
-function openCompatPay(){if($('compatPayMsg'))$('compatPayMsg').textContent='';$('compatSheet')?.classList.add('on');refreshPaymentReadiness();}
+function openCompatPay(){
+ if(hasPremiumCompat()){guiinShowOwnedCompat();return;}
+ if($('compatPayMsg'))$('compatPayMsg').textContent='';$('compatSheet')?.classList.add('on');refreshPaymentReadiness();
+ /* 12/10: 이미 결제한 궁합이면 결제창 대신 바로 연다(평생사주와 같은 방식) */
+ if(matchAnalysis)guiinRefreshPurchaseAccess({scope:'compat',silent:true}).then(function(){if(hasPremiumCompat())guiinShowOwnedCompat();}).catch(function(){});
+}
+function guiinShowOwnedCompat(){
+ try{closeCompatPay();}catch(_e){}
+ try{renderCompatCards();go('match');}catch(_e){}
+ try{showGuiinPopup('이미 결제한 궁합이에요. 추가 결제 없이 바로 열어 드렸어요.','결제 내역을 찾았어요');}catch(_e){}
+}
 function closeCompatPay(){$('compatSheet')?.classList.remove('on');}
 
 /* 2026-12-08 E-18: 옛 KCP 샌드박스·이니시스 전환 코드를 지웠다. 실제 결제는 toss-payment.js가 이 세 함수를 덮어써서 처리한다.
@@ -13780,7 +13790,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 .guiinSeenBar span{flex:1}.guiinSeenBar button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #b9d5c3;background:#fff;color:#1f5a43;font-weight:800}
 </style>
 <script id="GUIIN_B3_FIX_V1" src="guiin-b3-fix.js?v=20261020-b9"></script>
-<script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261210-story"></script>
+<script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261210-imgview"></script>
 <style id="guiin-ui-products-v1">
 /* 홈 판매 상품 2카드 + 상품·이용권 안내 화면 (UI 전용, 기능 변경 없음) */
 .homeProductReview.duo{padding:15px 12px 12px}
@@ -14213,7 +14223,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-pair-timing-v1.js?v=20261029-pt2"></script>
 <script src="guiin-chat-extras-v1.js?v=20261120-cx3"></script>
 <script src="guiin-longform-v1.js?v=20261207-stage"></script>
-<script src="guiin-restore-v1.js?v=20261207-a" defer></script>
+<script src="guiin-restore-v1.js?v=20261210-banner" defer></script>
 <script src="guiin-home-daily-v1.js?v=20261101-hd1"></script>
 <script src="guiin-reading-polish-v1.js?v=20261028-p1"></script>
 <style id="GUIIN_BOTTOM_NAV_PIN">

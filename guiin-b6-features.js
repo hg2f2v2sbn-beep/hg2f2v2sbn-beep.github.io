@@ -165,7 +165,24 @@
   function saveCanvas(cv,name){
     cv.toBlob(function(blob){if(!blob)return;var file=null;try{file=new File([blob],name,{type:'image/png'})}catch(_e){}
       if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'귀인사주'}).catch(function(){});return}
+      /* 12/10: 인스타·네이버·카톡 앱 안 브라우저는 공유창도 다운로드도 안 되는 경우가 많다 → 그림을 화면에 띄워 길게 눌러 저장하게 한다 */
+      if(/Instagram|NAVER|KAKAOTALK|FBAN|FBAV|Line\//i.test(navigator.userAgent||'')||/iPhone|iPad|Android/i.test(navigator.userAgent||'')){showImage(blob,name);return}
       var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png');
+  }
+  function showImage(blob,name){
+    var old=document.getElementById('guiinImgView');if(old)old.remove();
+    var url=URL.createObjectURL(blob),story=/story/.test(name);
+    var w=document.createElement('div');w.id='guiinImgView';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+    w.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,18,16,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+    var t=document.createElement('div');t.style.cssText='color:#fff;font-weight:800;font-size:16px;text-align:center;line-height:1.5;margin-bottom:10px';
+    t.textContent='그림을 길게 눌러 "사진에 저장"을 눌러 주세요';
+    var im=document.createElement('img');im.src=url;im.alt='귀인사주 카드';im.style.cssText='max-width:100%;max-height:'+(story?'66vh':'60vh')+';border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4);-webkit-touch-callout:default;user-select:auto';
+    var s=document.createElement('div');s.style.cssText='color:#e9e4d6;font-size:13.5px;text-align:center;line-height:1.6;margin-top:10px';
+    s.textContent=story?'저장한 뒤 인스타그램 → 스토리 → 사진 선택에서 올리면 돼요':'저장한 사진을 친구에게 보내거나 인스타에 올려 보세요';
+    var c=document.createElement('button');c.type='button';c.textContent='닫기';c.style.cssText='margin-top:14px;min-height:44px;padding:0 28px;border-radius:999px;border:0;background:#fff;color:#222;font-weight:800';
+    c.addEventListener('click',function(){w.remove();URL.revokeObjectURL(url)});
+    w.addEventListener('click',function(e){if(e.target===w){w.remove();URL.revokeObjectURL(url)}});
+    w.appendChild(t);w.appendChild(im);w.appendChild(s);w.appendChild(c);document.body.appendChild(w);
   }
   /* 12/10 인스타 스토리용 내 일간 카드 (1080x1920) */
   var DMK={갑:['gap','목','청설모'],을:['eul','목','달팽이'],병:['byeong','화','병아리'],정:['jeong','화','반딧불이'],무:['mu','토','어린 곰'],기:['gi','토','두더지'],경:['gyeong','금','어린 호랑이'],신:['sin','금','까치'],임:['im','수','어린 고래'],계:['gye','수','개구리']};
