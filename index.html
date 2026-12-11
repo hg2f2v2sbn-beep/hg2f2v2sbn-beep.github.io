@@ -5479,13 +5479,28 @@ function guiinPublicShareUrl(){
     return u.origin+'/?utm_source=share&utm_medium=result';
   }catch(_e){return 'https://gwiinsaju.com/?utm_source=share&utm_medium=result';}
 }
+/* 12/11 공유 개선: 광고 문구 대신 "나는 ○○ 일간, ○○ 같은 사람이래 · 너는?"을 보낸다.
+   링크는 일간별 미리보기 그림이 붙는 s-○○ 쪽(카톡·인스타 DM에서 그림 카드로 보임). 이름·생일은 넣지 않는다. */
+const GUIIN_SHARE_DM={'甲':['갑','목','gap','쭉쭉 뻗어 나가는 큰 나무','🐿️'],'乙':['을','목','eul','어디서든 뿌리내리는 덩굴','🐌'],'丙':['병','화','byeong','모두를 비추는 한낮의 해','🐥'],'丁':['정','화','jeong','한 사람을 오래 비추는 촛불','✨'],'戊':['무','토','mu','듬직하게 버티는 큰 산','🐻'],'己':['기','토','gi','무엇이든 키워 내는 밭','🌱'],'庚':['경','금','gyeong','결단이 빠른 단단한 쇠','🐯'],'辛':['신','금','sin','섬세하게 빛나는 보석','💎'],'壬':['임','수','im','깊고 넓은 바다','🐳'],'癸':['계','수','gye','조용히 스며드는 빗물','🐸']};
+function guiinShareDm(){
+  try{
+    const c=(typeof chart!=='undefined'&&chart&&chart.pillars)?chart:null;if(!c||!c.pillars.day)return null;
+    const H={'갑':'甲','을':'乙','병':'丙','정':'丁','무':'戊','기':'己','경':'庚','신':'辛','임':'壬','계':'癸'},d=c.pillars.day;
+    const D=GUIIN_SHARE_DM[d.stemH]||GUIIN_SHARE_DM[d.stem]||GUIIN_SHARE_DM[H[d.stem]];if(!D)return null;
+    let one='';try{const R=window.GuiinPortrait&&window.GuiinPortrait.read(c);const r=R&&R.rows&&R.rows.find(x=>x.k==='넌 이런 사람이야');if(r&&r.t){const m=String(r.t).match(/^[^.!?]*[.!?]/);one=(m?m[0]:String(r.t)).trim();if(one.length>70)one=one.slice(0,68)+'…'}}catch(_e){}
+    const text='나는 '+D[0]+D[1]+' 일간, '+D[3]+' 같은 사람이래 '+D[4]+(one?'\n“'+one+'”':'')+'\n너는 무슨 일간이야? 👀 생일만 넣으면 30초';
+    return {title:'나는 '+D[0]+D[1]+' 일간 | 귀인사주',text,url:'https://gwiinsaju.com/s-'+D[2]};
+  }catch(_e){return null}
+}
 async function guiinShareResult(kind){
   const isCompat=kind==='compat';
-  const title=isCompat?'귀인사주 궁합':'귀인사주 평생사주';
-  const text=isCompat
-    ?'두 사람의 원국과 관계 흐름을 함께 보는 귀인사주 궁합을 확인해보세요.'
+  const dm=isCompat?null:guiinShareDm();
+  const title=dm?dm.title:isCompat?'귀인사주 궁합':'귀인사주 평생사주';
+  const text=dm?dm.text:isCompat
+    ?'우리 궁합 봤는데 은근 맞는 말이 많아 😳 너도 궁금한 사람이랑 생일 넣어 봐 💞'
     :'일간·월령·오행·십신·대운을 연결해서 읽는 귀인사주 평생사주를 확인해보세요.';
-  const url=guiinPublicShareUrl();
+  try{window.__guiinTrack&&window.__guiinTrack.send('share',dm?'dm_'+dm.url.split('s-')[1]:(isCompat?'compat_link':'saju_link'))}catch(_e){}
+  const url=dm?dm.url:guiinPublicShareUrl();
   try{
     if(navigator.share){
       await navigator.share({title,text,url});
@@ -13822,7 +13837,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 .guiinSeenBar span{flex:1}.guiinSeenBar button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #b9d5c3;background:#fff;color:#1f5a43;font-weight:800}
 </style>
 <script id="GUIIN_B3_FIX_V1" src="guiin-b3-fix.js?v=20261020-b9"></script>
-<script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261210-manse"></script>
+<script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261211-story2"></script>
 <style id="guiin-ui-products-v1">
 /* 홈 판매 상품 2카드 + 상품·이용권 안내 화면 (UI 전용, 기능 변경 없음) */
 .homeProductReview.duo{padding:15px 12px 12px}

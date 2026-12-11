@@ -215,18 +215,32 @@
   }
   window.guiinSaveStoryCard=function(){try{var c=chartNow();if(!c)return;storyImage(c,function(cv){saveCanvas(cv,'guiin-story.png');try{window.__guiinTrack&&window.__guiinTrack.send('share','story_card')}catch(_e){}})}catch(_e){}};
   window.guiinSaveResultImage=function(kind){try{if(kind==='match'){var m=typeof matchMeta!=='undefined'?matchMeta:null;if(m&&m.a&&m.b)saveCanvas(matchImage(m),'guiin-match.png')}else{var c=chartNow();if(c)saveCanvas(sajuImage(c),'guiin-saju.png')}}catch(_e){}};
-  /* 12/10: 결과 화면 맨 아래에 스토리 카드를 그림으로 바로 보여 준다(길게 눌러 저장). 화면에 보일 때 한 번만 그린다 */
+  /* 12/11: 스토리 카드를 맨 아래(10명 중 1명도 못 봄)에서 '한눈에 보는 나' 카드 바로 아래로 올리고,
+     작은 미리보기 + [스토리에 올리기] [친구에게 보내기] 두 버튼으로 바꾼다. 그림은 화면에 보일 때 한 번만 그린다 */
+  function placeStory(v,box){
+    /* '한눈에 보는 나' 카드 "안쪽" 맨 아래에 붙인다. 결과 화면의 상자 순서(만세력→한눈에→무료 1편→2027…)는 다른 파일들이
+       서로 맞추고 있어서, 그 사이에 형제 상자로 끼우면 순서를 두고 끝없이 서로 옮기게 된다(그래서 카드 안에 넣는다). */
+    var pc=v.querySelector(':scope > .gptrCard');
+    if(pc){if(box.parentNode!==pc||pc.lastElementChild!==box)pc.appendChild(box)}
+    else if(box.parentNode!==v)v.appendChild(box);
+  }
   function storyInline(v,c){
-    if(!v)return;var box=v.querySelector(':scope > .gsiStoryInline');
+    if(!v)return;var box=v.querySelector(':scope > .gsiStoryInline, :scope > .gptrCard > .gsiStoryInline');
     if(!c||tabNow()!=='summary'){if(box)box.remove();return}
     var sig=[c.input&&c.input.name,c.pillars&&c.pillars.day&&c.pillars.day.ko].join('|');
-    if(box&&box.getAttribute('data-sig')===sig)return;
+    if(box&&box.getAttribute('data-sig')===sig){placeStory(v,box);return}
     if(box)box.remove();
     box=document.createElement('div');box.className='gsiStoryInline';box.setAttribute('data-sig',sig);
-    box.innerHTML='<div class="gsiTitle">📸 내 일간 스토리 카드</div><div class="gsiSub">그림을 길게 눌러 저장한 뒤 인스타 스토리에 올려 보세요</div><div class="gsiFrame"><span>카드를 그리는 중…</span></div>';
-    v.appendChild(box);
+    box.innerHTML='<button type="button" class="gsiFrame" data-gsi="story" aria-label="스토리 카드 크게 보기"><span>카드 그리는 중…</span></button>'
+      +'<div class="gsiBody"><div class="gsiTitle">📸 내 일간 카드 완성!</div><div class="gsiSub">친구한테 보내고 "너는 무슨 일간이야?" 물어보세요</div>'
+      +'<button type="button" class="gsiBtn gsiBtnStory" data-gsi="story">인스타 스토리에 올리기</button>'
+      +'<button type="button" class="gsiBtn gsiBtnSend" data-gsi="send">💬 친구에게 보내기</button></div>';
+    box.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gsi]');if(!b)return;
+      if(b.getAttribute('data-gsi')==='send'){try{guiinShareResult('saju')}catch(_e){}}
+      else{try{window.__guiinTrack&&window.__guiinTrack.send('share','story_inline_tap')}catch(_e){}guiinSaveStoryCard()}});
+    placeStory(v,box);
     var draw=function(){if(box.getAttribute('data-drawn'))return;box.setAttribute('data-drawn','1');
-      try{storyImage(c,function(cv){var f=box.querySelector('.gsiFrame');if(!f)return;var im=document.createElement('img');im.alt='내 일간 스토리 카드';im.src=cv.toDataURL('image/jpeg',0.86);f.innerHTML='';f.appendChild(im);try{window.__guiinTrack&&window.__guiinTrack.send('screen','story_inline_show')}catch(_e){}})}catch(_e){}};
+      try{storyImage(c,function(cv){var f=box.querySelector('.gsiFrame');if(!f)return;var im=document.createElement('img');im.alt='내 일간 스토리 카드';im.src=cv.toDataURL('image/jpeg',0.8);f.innerHTML='';f.appendChild(im);try{window.__guiinTrack&&window.__guiinTrack.send('screen','story_inline_show')}catch(_e){}})}catch(_e){}};
     if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();draw()}},{rootMargin:'300px'});io.observe(box)}else draw();
   }
   function saveBar(){
@@ -246,7 +260,7 @@
   +'.nyGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.nyGrid>div{background:#fff;border:1px solid #f0e3c4;border-radius:12px;padding:10px}.nyGrid ul{list-style:none;margin:0;padding:0}.nyGrid li{font-size:13.5px;line-height:1.7}.nyLab{font-size:12px;font-weight:800;color:#1f6a35;margin-bottom:4px}.nyLab.warn{color:#9a3b1f}'
   +'.nyMonths summary{cursor:pointer;font-weight:800;color:#1f5a43;font-size:14px;min-height:40px;display:flex;align-items:center}.nyMonths ul{list-style:none;margin:6px 0;padding:0}.nyMonths li{padding:7px 0;border-bottom:1px solid #f3e8d2;font-size:14px;line-height:1.6}.nyMonths li b{display:inline-block;min-width:92px}.nyRel{font-size:12px;color:#9a3b1f;margin-left:4px}'
   +'.guiinPairYears{margin:12px 0;padding:16px}.pyRow{padding:10px 0;border-top:1px solid #f0e8d4}.pyHead{font-weight:800;color:#6b4a14;margin-bottom:4px}.pyRel{font-size:12.5px!important;color:#9a3b1f!important}'
-  +'.gsiStoryInline{margin:16px 0 8px;padding:16px;border-radius:18px;background:#fffaf0;border:1px solid #ecd9ad;text-align:center}.gsiStoryInline .gsiTitle{font-weight:900;font-size:17px;color:#3a2a08}.gsiStoryInline .gsiSub{font-size:13.5px;color:#7a6a4a;margin:4px 0 12px;line-height:1.5}.gsiStoryInline .gsiFrame{width:min(78%,300px);aspect-ratio:9/16;margin:0 auto;border-radius:14px;overflow:hidden;background:#f6efdf;display:flex;align-items:center;justify-content:center;color:#9a8a6a;font-size:13px}.gsiStoryInline .gsiFrame img{width:100%;height:100%;object-fit:cover;display:block;-webkit-touch-callout:default}'
+  +'.gsiStoryInline{display:flex;gap:14px;align-items:center;margin:16px 0 0;padding:14px;border-radius:18px;background:linear-gradient(180deg,#fffaf0,#fdf3df);border:1px solid #ecd9ad;text-align:left}.gsiStoryInline .gsiFrame{flex:0 0 96px;width:96px;aspect-ratio:9/16;padding:0;border:0;border-radius:12px;overflow:hidden;background:#f6efdf;display:flex;align-items:center;justify-content:center;color:#9a8a6a;font-size:11.5px;box-shadow:0 6px 16px rgba(90,70,30,.18);cursor:pointer}.gsiStoryInline .gsiFrame img{width:100%;height:100%;object-fit:cover;display:block}.gsiStoryInline .gsiBody{flex:1;min-width:0}.gsiStoryInline .gsiTitle{font-weight:900;font-size:16.5px;color:#3a2a08;line-height:1.35;word-break:keep-all}.gsiStoryInline .gsiSub{font-size:13.5px;color:#7a6a4a;margin:4px 0 10px;line-height:1.5;word-break:keep-all}.gsiStoryInline .gsiBtn{display:block;width:100%;min-height:42px;margin-top:6px;border-radius:999px;font-weight:800;font-size:14.5px;cursor:pointer}.gsiStoryInline .gsiBtnStory{border:0;color:#fff;background:linear-gradient(90deg,#f58529,#dd2a7b,#8134af)}.gsiStoryInline .gsiBtnSend{border:1px solid #2f5d46;background:#fff;color:#2f5d46}'
   +'.guiinSaveImg{display:flex;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border-radius:14px;background:#fffaf0;border:1px dashed #e3c27a;font-size:14px;color:#5a4a2a}.guiinSaveImg span{flex:1}.guiinSaveImg button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#e9b949;color:#3b2a10;font-weight:800;font-size:14px}.guiinSaveImg .gsiSave{background:#fff;border:1px solid #e3c27a}'
   +'@media(max-width:360px){.nyGrid{grid-template-columns:1fr}}'
   +'.guiinResultCompact .guiinNewYear > p:nth-of-type(n+2),.guiinResultCompact .guiinNewYear .nyMonths,.guiinResultCompact .guiinDaeunHead details,.guiinResultCompact .guiinDaeunHead > p:nth-of-type(n+2),.guiinResultCompact .guiinPairYears .pyRel,.guiinResultCompact .guiinPairYears .pyNote{display:none!important}';
