@@ -7974,6 +7974,7 @@ async function sendQ(preset){
   try{if(GUIIN_SERVER_ACCOUNTING?.authoritative){serverAuthoritative=true;freeRemaining=Math.max(0,Number(GUIIN_SERVER_ACCOUNTING?.free?.remaining||0));paidRemaining=Math.max(0,Number(GUIIN_SERVER_ACCOUNTING?.wallet?.available||0));}}catch(_e){}
   if(freeRemaining<=0&&paidRemaining<=0){
     guiinAISending=false;
+    if(typeof window.guiinAiUpsell==='function'&&window.guiinAiUpsell('empty')){syncWalletViews();return;}
     guiinAppend('sysnote','사용할 수 있는 무료 질문이나 클로버가 없어. 클로버(질문 이용권) 상품과 가격을 먼저 확인해줘.');
     const charge=document.createElement('button');charge.type='button';charge.className='ctaGreen';charge.textContent='클로버 상품 확인';charge.onclick=()=>{guiinSaveConsultReturn();go('wallet');};$('msgs')?.append(charge);
     syncWalletViews();
@@ -14271,6 +14272,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-love-deep-v1.js?v=20261209-share"></script>
 <script src="guiin-pair-timing-v1.js?v=20261029-pt2"></script>
 <script src="guiin-chat-extras-v1.js?v=20261120-cx3"></script>
+<script src="guiin-ai-upsell-v1.js?v=20261211-up1" defer></script>
 <script src="guiin-longform-v1.js?v=20261211-r2"></script>
 <script src="guiin-restore-v1.js?v=20261210-kid" defer></script>
 <script src="guiin-home-daily-v1.js?v=20261101-hd1"></script>
