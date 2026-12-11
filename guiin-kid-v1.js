@@ -187,8 +187,10 @@ function lockedHTML(R){
   var items=[['📚','공부 스타일','가르치는 법·집중 시간·숙제 도와주는 법'],['🎂','지금 나이에 챙길 것','만 나이에 맞춘 이야기와 다음 단계'],['🌧️','예민해질 때','짜증·울음이 날 때 진정시키는 3단계'],
    ['🗣️','이렇게 말하면 잘 통해요','잘 통하는 말과 피해 주면 좋은 말'],['🤝','친구 관계','어떤 친구와 잘 맞고 어디서 서운해하는지'],['🎨','재능이 자라는 활동','집에서 해 볼 놀이와 활동 3가지'],
    ['🧭','잘 맞는 진로 방향','타고난 힘이 살아나는 일 3가지'],['🌱','기운의 균형','부족한 기운·넘치는 기운 다루는 법']];
-  var btn=state.ready?'<button type="button" class="ctaGold" id="kidBuy">전부 열기 · 990원 ›</button><p class="formMsg" id="kidPayMsg" role="status"></p><div class="kidPayNote">한 번 결제하면 이 아이 기질은 계속 다시 볼 수 있어요</div>'
+  var btn=state.checking?'<div class="kidChecking" role="status">결제 내역을 확인하고 있어요…</div>'
+    :state.ready?'<button type="button" class="ctaGold" id="kidBuy">전부 열기 · 990원 ›</button><p class="formMsg" id="kidPayMsg" role="status"></p><div class="kidPayNote">한 번 결제하면 이 아이 기질은 계속 다시 볼 수 있어요</div>'
     :'<div class="kidPayNote">상세 풀이는 곧 열려요. 지금은 무료 풀이를 먼저 보세요.</div>';
+  if(!state.checking)btn+='<button type="button" class="kidRecheck" id="kidRecheck">'+(state.checkFailed?'결제 내역을 확인하지 못했어요 · 다시 확인 (추가 결제 없음)':'이미 결제했어요 · 결제 내역 다시 확인')+'</button>';
   return '<div class="card kidLocked"><div class="kidH">'+esc(nameOf())+' 기질, 더 자세히</div>'
    +items.map(function(x){return '<div class="kidLockRow"><span class="kidLockIco">🔒 '+x[0]+'</span><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div></div>'}).join('')
    +btn+'</div>';
@@ -274,8 +276,9 @@ function paint(){
   v.innerHTML=state.chart?resultHTML():formHTML();
   if(!state.chart){bindForm();return;}
   var b=$('kidBuy');if(b)b.addEventListener('click',buy);
+  var rc=$('kidRecheck');if(rc)rc.addEventListener('click',function(){T('kid_recheck','paid_restore');checkOwned();});
   [].forEach.call(v.querySelectorAll('[data-kidgo]'),function(x){x.addEventListener('click',function(){var t=$('kidps-'+x.getAttribute('data-kidgo'));if(t){var y=t.getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:y,behavior:'smooth'});}})});
-  var a=$('kidAgain');if(a)a.addEventListener('click',function(){state.chart=null;state.owned=false;paint();window.scrollTo(0,0)});
+  var a=$('kidAgain');if(a)a.addEventListener('click',function(){state.chart=null;state.owned=false;state.checking=false;state.checkFailed=false;ownSeq++;paint();window.scrollTo(0,0)});
   var m=$('kidMe');if(m)m.addEventListener('click',function(){if(typeof root.go==='function')root.go('saju')});
   drawCard();
 }
@@ -294,7 +297,7 @@ function submit(){
   if(bad){if(msg)msg.textContent=bad;return}
   var c=null;try{c=root.GuiinSaju.calculate(inp)}catch(e){if(msg)msg.textContent='계산하지 못했어요. 생일을 다시 확인해 주세요.';return}
   if(!c||!c.pillars||!c.pillars.day){if(msg)msg.textContent='계산하지 못했어요. 생일을 다시 확인해 주세요.';return}
-  state.input=inp;state.chart=c;state.owned=false;root.__guiinKidChart=c;
+  state.input=inp;state.chart=c;state.owned=false;state.checkFailed=false;root.__guiinKidChart=c;
   try{localStorage.setItem(KEY,JSON.stringify(inp))}catch(_e){}
   T('kid','birth_submit');paint();window.scrollTo(0,0);checkOwned();
 }
@@ -304,18 +307,41 @@ async function kidKey(c){
   if(typeof root.guiinStableBirthResource!=='function'||typeof root.guiinSha256Hex!=='function')return null;
   return root.guiinSha256Hex(JSON.stringify({kind:'lifetime_saju',person:root.guiinStableBirthResource(c)})+'|'+RULE);
 }
+var OWNKEY='guiin_kid_owned_v1';
+function ownedCache(){try{var a=JSON.parse(localStorage.getItem(OWNKEY)||'[]');return Array.isArray(a)?a:[]}catch(_e){return []}}
+function ownedRemember(k,yes){try{var a=ownedCache().filter(function(x){return x!==k});if(yes)a.unshift(k);localStorage.setItem(OWNKEY,JSON.stringify(a.slice(0,20)))}catch(_e){}}
+var ownSeq=0;
+/* 12/11: 결제했는지 확인. 서버 준비 신호(/health)와 상관없이 돌고, 실패하면 다시 시도한다.
+   서버가 한 번 '산 아이'라고 확인한 키는 이 기기에 기억해서, 다음엔 네트워크가 안 돼도 바로 연다.
+   서버가 정상 응답으로 '없음'이라고 하면(환불 등) 기억을 지운다. */
 async function checkOwned(){
-  var c=state.chart;if(!c||!state.ready||typeof root.guiinApi!=='function')return;
-  try{
-    try{await root.GuiinMemberData&&root.GuiinMemberData.ensureServerGuest&&root.GuiinMemberData.ensureServerGuest()}catch(_e){}
-    var key=await kidKey(c);if(!key)return;
-    var res=await root.guiinApi('/api/me/restore-summary',{method:'GET',cache:'no-store',headers:{'Accept':'application/json'}});
-    var d=await res.json().catch(function(){return {}});
-    var act=(d&&d.restore&&d.restore.activeEntitlements)||[];
-    var owned=act.some(function(x){return x&&x.state==='ACTIVE'&&x.entitlement_type==='kid_temperament'&&String(x.resource_key||'')===key});
-    if(c!==state.chart)return;
-    if(owned!==state.owned){state.owned=owned;paint();}
-  }catch(_e){}
+  var c=state.chart;if(!c||typeof root.guiinApi!=='function')return;
+  var seq=++ownSeq,key=null;
+  try{key=await kidKey(c)}catch(_e){}
+  if(!key||c!==state.chart||seq!==ownSeq)return;
+  if(ownedCache().indexOf(key)>=0&&!state.owned){state.owned=true;paint();}
+  state.checking=!state.owned;state.checkFailed=false;if(state.checking)paint();
+  var waits=[0,1500,3000,6000];
+  for(var i=0;i<waits.length;i++){
+    if(waits[i])await new Promise(function(r){setTimeout(r,waits[i])});
+    if(c!==state.chart||seq!==ownSeq)return;
+    try{
+      try{await root.GuiinMemberData&&root.GuiinMemberData.ensureServerGuest&&root.GuiinMemberData.ensureServerGuest()}catch(_e){}
+      var res=await root.guiinApi('/api/me/restore-summary',{method:'GET',cache:'no-store',headers:{'Accept':'application/json'}});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      var d=await res.json();
+      if(!d||!d.restore)throw new Error('bad_response');
+      var act=d.restore.activeEntitlements||[];
+      var owned=act.some(function(x){return x&&x.state==='ACTIVE'&&x.entitlement_type==='kid_temperament'&&String(x.resource_key||'')===key});
+      if(c!==state.chart||seq!==ownSeq)return;
+      ownedRemember(key,owned);
+      state.checking=false;state.owned=owned;paint();
+      if(owned)T('kid_owned','paid_reopen');
+      return;
+    }catch(_e){}
+  }
+  if(c!==state.chart||seq!==ownSeq)return;
+  state.checking=false;state.checkFailed=!state.owned;paint();
 }
 function buy(){
   T('kid_buy','pay_open');
@@ -327,7 +353,7 @@ function buy(){
 function checkReady(){
   if(typeof root.guiinApi!=='function')return;
   try{root.guiinApi('/health',{method:'GET',headers:{'Accept':'application/json'}}).then(function(r){return r.json()}).then(function(d){
-    var r=!!(d&&d.kidReportReady===true);if(r!==state.ready){state.ready=r;if(state.chart){paint();checkOwned();}}
+    var r=!!(d&&d.kidReportReady===true);if(r!==state.ready){state.ready=r;if(state.chart&&!state.checking)paint();}
   }).catch(function(){})}catch(_e){}
 }
 
@@ -369,11 +395,13 @@ function open(){
 root.guiinKidOpen=open;
 /* 결제 끝나고 돌아왔을 때: 저장해 둔 아이 생일로 다시 계산하고 이용권을 확인한다 */
 root.guiinKidRefresh=function(){
-  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&root.GuiinSaju){state.input=s;state.chart=root.GuiinSaju.calculate(s);root.__guiinKidChart=state.chart;}}catch(_e){}
-  state.owned=false;paint();checkReady();setTimeout(checkOwned,300);
+  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&root.GuiinSaju){var same=state.input&&JSON.stringify(state.input)===JSON.stringify(s);state.input=s;state.chart=root.GuiinSaju.calculate(s);root.__guiinKidChart=state.chart;if(!same){state.owned=false;state.checkFailed=false;}}}catch(_e){}
+  paint();checkReady();setTimeout(checkOwned,300);
 };
 var css=document.createElement('style');css.id='GUIIN_KID_CSS';
 css.textContent='#kidView .card{margin:12px 0;padding:16px;border-radius:18px}'
+ +'.kidChecking{text-align:center;font-weight:800;color:#5c4a22;background:#fbf4e4;border-radius:14px;padding:14px;margin-top:10px}'
+ +'.kidRecheck{display:block;width:100%;margin-top:10px;background:none;border:0;color:#7a6a4a;font-size:13.5px;font-weight:700;text-decoration:underline;padding:8px;min-height:40px}'
  +'.kidPaid{margin:14px 0}'
  +'.kidPHead{background:linear-gradient(160deg,#fff4e0,#fffdf8);border:1px solid #f0d7b0;border-radius:20px;padding:18px 16px}'
  +'.kidPBadge{display:inline-block;font-size:12px;font-weight:800;color:#2f5d46;background:#e6f2ea;border-radius:99px;padding:4px 10px}'

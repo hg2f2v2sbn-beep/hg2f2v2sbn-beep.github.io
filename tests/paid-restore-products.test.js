@@ -22,6 +22,7 @@ async function ctxFor(browser,ua,st){
       let body={};try{body=JSON.parse(req.postData()||'{}')}catch(_){}
       if(u.pathname==='/api/session/guest')return j({ok:true,guestId:'g',guestToken:'gst_mockTOKENabcdefghijklmnopqrstuvwxyz0123456789',expiresAt:'2027-06-01T00:00:00Z'},201);
       if(u.pathname==='/api/chart-snapshots'){const key=sha(JSON.stringify(body.normalized_input)+'|'+body.calculation_rule_version);return j({ok:true,chartSnapshotId:'chart_'+key.slice(0,8),chartKey:key},201);}
+      if(u.pathname==='/api/me/restore-summary'&&(st.rsDown||st.rsFail>0)){if(st.rsFail>0)st.rsFail--;return j({error:'temporarily_unavailable'},503);}
       const act=st.owned?st.ownedKeys.map(k=>({entitlement_type:k[0],resource_key:k[1],state:'ACTIVE'})):[];
       if(u.pathname==='/api/me/restore-summary')return j({ok:true,restore:{activeEntitlements:act,fulfilledOrders:act.length}});
       if(u.pathname==='/api/me/purchased-readings')return j({ok:true,items:[]});
@@ -31,6 +32,7 @@ async function ctxFor(browser,ua,st){
         if(!ok)return j({error:'entitlement_required'},402);
         if(body.kind==='y2027')return j({ok:true,reading:{headline:'복원된 2027 제목',generatedAt:'2026-12-10T08:50:54Z',summary:'복원된 2027 요약',months:MONTHS}});
         return j({ok:true,reading:{headline:'복원 테스트 평생 제목',generatedAt:'2026-12-10T08:50:54Z',sections:[{label:'첫 이야기',title:'복원된 평생 해설 본문',body:'복원된 평생 해설 본문 내용입니다.'}]}});}
+      if(u.pathname==='/health'&&st.healthDown)return j({error:'down'},503);
       if(u.pathname==='/health')return j({ok:true,paymentsEnabled:true,liveCheckoutReady:true,tossPaymentsReady:true,tossKeyMode:'live',productCatalogReady:true,paymentLaunchReady:true,kidReportReady:true});
       return j({ok:true});}
     if(u.origin!==ORIGIN)return r.abort();
@@ -80,10 +82,25 @@ const until=async(p,fn,arg,ms=15000)=>{const t=Date.now();while(Date.now()-t<ms)
     // 4) 한 번 더 새로고침 후 '#result' 로 바로 들어와도
     await p.goto(ORIGIN+'/#result',{waitUntil:'load'});
     r.lifeDirect=await until(p,()=>/복원된 평생 해설 본문/.test(document.getElementById('resultView')?.innerText||''),null,20000);
+    // K1: 서버 준비 확인(/health) 실패 + 결제 내역 조회 2번 실패 → 그래도 열린다
+    st.healthDown=true;st.rsFail=2;
+    await p.goto(ORIGIN+'/#home',{waitUntil:'load'});await p.waitForTimeout(800);
+    await p.evaluate(()=>{localStorage.removeItem('guiin_kid_owned_v1');go('kid');try{guiinKidRefresh()}catch(_){}});
+    r.kidRetry=await until(p,()=>!!document.querySelector('#kidView .kidPaid'),null,20000);
+    // K2: 한 번 확인된 뒤에는 서버가 완전히 안 돼도 이 기기에서 바로 열린다
+    st.rsDown=true;
+    await p.goto(ORIGIN+'/#home',{waitUntil:'load'});await p.waitForTimeout(800);
+    await p.evaluate(()=>{go('kid');try{guiinKidRefresh()}catch(_){}});
+    r.kidOffline=await until(p,()=>!!document.querySelector('#kidView .kidPaid'),null,8000);
+    // K3: 서버가 정상 응답으로 '없음'이면(환불 등) 다시 잠긴다
+    st.rsDown=false;st.healthDown=false;st.ownedKeys=st.ownedKeys.filter(k=>k[0]!=='kid_temperament');
+    await p.goto(ORIGIN+'/#home',{waitUntil:'load'});await p.waitForTimeout(800);
+    await p.evaluate(()=>{go('kid');try{guiinKidRefresh()}catch(_){}});
+    r.kidRevoked=await until(p,()=>!document.querySelector('#kidView .kidPaid')&&!!document.getElementById('kidBuy'),null,12000);
     await ctx.close();
     r.errs=errs;
-    const ok=!r.kidBefore&&r.life&&r.lifeName&&r.y27&&r.kid&&r.kidName&&r.lifeDirect&&!errs.length;
-    console.log((ok?'PASS':'FAIL')+'  '+ua+': 결제 후 새로고침 → 평생사주·2027 운세·아이 기질 풀이 표시'+(ok?'':' '+JSON.stringify(r)));if(!ok)process.exitCode=1;
+    const ok=!r.kidBefore&&r.life&&r.lifeName&&r.y27&&r.kid&&r.kidName&&r.lifeDirect&&r.kidRetry&&r.kidOffline&&r.kidRevoked&&!errs.length;
+    console.log((ok?'PASS':'FAIL')+'  '+ua+': 결제 후 새로고침 → 평생사주·2027 운세·아이 기질 풀이 표시, 아이 기질 서버 장애·재시도·기기 기억·환불 잠금'+(ok?'':' '+JSON.stringify(r)));if(!ok)process.exitCode=1;
   }
   await browser.close();
 })();
