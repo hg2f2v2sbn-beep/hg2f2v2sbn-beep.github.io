@@ -45,7 +45,26 @@ var CSS='.glfCard{margin:14px 0;padding:18px 16px;border-radius:18px;background:
 '.glfCard .glfPeek .glfPeekRow{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.55;color:#3a3127;padding:6px 0;border-top:1px dashed #efdcbc}'+
 '.glfCard .glfPeek .glfPeekRow:first-of-type{border-top:0}'+
 '.glfCard .glfPeek .glfPeekRow i{font-style:normal;flex:0 0 auto}'+
-'.glfCard .glfPeek .glfPeekRow em{font-style:normal;color:#a0784a;font-size:12.5px;display:block;margin-top:2px}';
+'.glfCard .glfPeek .glfPeekRow em{font-style:normal;color:#a0784a;font-size:12.5px;display:block;margin-top:2px}'+
+/* 12/11 읽기 편한 화면: 완성된 해설은 맨 위 한눈에 보기 + 고정 목차 + 칸마다 카드 */
+'.glfCard.glfDone{background:transparent;border:0;padding:0}'+
+'.glfCard.glfDone .glfTop{background:linear-gradient(160deg,#fff4e0,#fffdf8);border:1px solid #f0d7b0;border-radius:20px;padding:18px 16px}'+
+'.glfCard.glfDone .glfTop h3.glfH{font-size:20px}'+
+'.glfCard .glfGl{margin-top:12px;background:#fff;border:1px solid #f1e5c8;border-radius:16px;padding:6px 12px}'+
+'.glfCard .glfGlT{font-size:13px;font-weight:900;color:#5c4a22;padding:8px 0 2px}'+
+'.glfCard button.glfGlR{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px dashed #f1e5c8;padding:10px 0;cursor:pointer;align-items:flex-start}'+
+'.glfCard button.glfGlR:first-of-type{border-top:0}'+
+'.glfCard .glfGlR small{flex:0 0 74px;font-size:12px;font-weight:800;color:#b0874d;padding-top:2px}'+
+'.glfCard .glfGlR span{flex:1;font-size:14.5px;line-height:1.55;font-weight:800;color:#2b2720;word-break:keep-all}'+
+'.glfCard .glfGlR i{font-style:normal;color:#c9b089;padding-top:1px}'+
+'.glfCard.glfDone .glfNav{position:sticky;top:var(--glfStick,76px);z-index:5;margin:10px 0 4px;padding:8px 2px;background:rgba(255,251,243,.97);border-radius:0 0 14px 14px}'+
+'.glfCard.glfDone .glfNav button{padding:8px 12px;font-size:13px;min-height:36px}'+
+'.glfCard.glfDone .glfNav button.on{background:#2f5d46;border-color:#2f5d46;color:#fff}.glfCard.glfDone .glfNav button.on b{color:#cfe6d6}'+
+'.glfCard.glfDone .glfSec{background:#fff;border:1px solid #efe4cc;border-left:5px solid #b0874d;border-radius:18px;padding:16px 16px 6px;margin:12px 0;scroll-margin-top:136px}'+
+'.glfCard.glfDone .glfSec:nth-of-type(3n+2){border-left-color:#3f8f5a}.glfCard.glfDone .glfSec:nth-of-type(3n){border-left-color:#2f6fa8}'+
+'.glfCard.glfDone .glfSec h4{font-size:17.5px}'+
+'.glfCard.glfDone .glfSec p.glfLeadP{font-size:16px;font-weight:700;color:#2b2318;line-height:1.75}'+
+'.glfCard.glfDone .glfFoot{padding:4px 4px 0}';
 function ensureCss(){var d=root.document;if(d.getElementById('glfCss'))return;var s=d.createElement('style');s.id='glfCss';s.textContent=CSS;d.head.appendChild(s);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function ent(){try{return typeof GUIIN_VERIFIED_ENTITLEMENTS!=='undefined'?GUIIN_VERIFIED_ENTITLEMENTS:(root.GUIIN_VERIFIED_ENTITLEMENTS||{});}catch(_){return {};}}
@@ -100,6 +119,15 @@ async function load(kind,key,generate){
   }finally{st.busy=false;rerender();}
 }
 /* v1.1: 목차 바로가기 + 긴 섹션은 앞 3문단만 보이고 '계속 읽기'로 펼침 */
+var GLANCE={saju:['한마디로','재물운','연애·결혼운','지금 대운과 앞으로','나를 살리는 습관'],compat:['한마디로','잘 맞는 부분','부딪히는 부분','관계를 위한 한 줄']};
+/* 화면 위에 붙어 있는 머리 줄(제목·탭)의 아래 끝 */
+function stickTop(){var d=root.document,m=0;['.topbar','.tabs','.guiinReadingTools'].forEach(function(q){[].forEach.call(d.querySelectorAll(q),function(e){var r=e.getBoundingClientRect();if(r.height>0&&r.top<=2&&r.bottom<200&&r.bottom>m)m=r.bottom;});});[].forEach.call(d.querySelectorAll('.topbar,.tabs,.guiinReadingTools'),function(e){var r=e.getBoundingClientRect();if(r.height>0&&r.top>=0&&r.top<160&&r.bottom<220&&r.bottom>m)m=r.bottom;});return m||76;}
+function cut(t,n){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t;}
+function glanceHTML(rd,kind){
+  var secs=(rd&&rd.sections)||[],k=kind||'x',want=GLANCE[kind]||[],rows=[];
+  want.forEach(function(lb){for(var i=0;i<secs.length;i++){var s=secs[i]||{};if(String(s.label||'').indexOf(lb)===0){var first=String(s.body||'').split(/\n+/)[0];rows.push('<button type="button" class="glfGlR" data-glf-jump="glf-'+k+'-'+i+'"><small>'+esc(lb)+'</small><span>'+esc(cut(s.title&&s.title!==s.label?s.title:first,70))+'</span><i>›</i></button>');break;}}});
+  return rows.length?'<div class="glfGl"><div class="glfGlT">한눈에 보기 · 누르면 그 칸으로 가요</div>'+rows.join('')+'</div>':'';
+}
 function readingHTML(rd,kind){
   var secs=((rd&&rd.sections)||[]).map(function(x){return x&&/^지난 몇 년/.test(String(x.label||''))?Object.assign({},x,{label:(typeof root.guiinPastLabel==='function'&&root.guiinPastLabel())||'지난 몇 년, 이랬을 거야'}):x;}),k=kind||'x',SHOW=3;
   var nav=secs.length>3?'<div class="glfNav" role="navigation" aria-label="해설 목차">'+secs.map(function(s,i){return '<button type="button" data-glf-jump="glf-'+k+'-'+i+'"><b>'+(i+1)+'</b>'+esc(s.label||s.title||'')+'</button>';}).join('')+'</div>':'';
@@ -107,7 +135,7 @@ function readingHTML(rd,kind){
     var paras=String(s.body||'').split(/\n{2,}|\n/).map(function(x){return x.trim();}).filter(Boolean);
     var head=paras.slice(0,SHOW),rest=paras.slice(SHOW);
     var restHTML=rest.length?'<div class="glfRest" hidden>'+rest.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div><button type="button" class="glfMoreBtn" data-glf-more="1">계속 읽기 ▾ ('+rest.length+'문단 더)</button>':'';
-    return '<div class="glfSec" id="glf-'+k+'-'+i+'"><span class="glfLabel">'+esc(s.label||'')+'</span><h4><span class="glfNum">'+(i+1)+'/'+secs.length+'</span>'+esc(s.title||s.label||'')+'</h4>'+(s.evidence?'<div class="glfEv">근거 · '+esc(s.evidence)+'</div>':'')+head.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+restHTML+'</div>';
+    return '<div class="glfSec" id="glf-'+k+'-'+i+'"><span class="glfLabel">'+esc(s.label||'')+'</span><h4><span class="glfNum">'+(i+1)+'/'+secs.length+'</span>'+esc(s.title||s.label||'')+'</h4>'+(s.evidence?'<div class="glfEv">근거 · '+esc(s.evidence)+'</div>':'')+head.map(function(p,j){return '<p'+(j===0?' class="glfLeadP"':'')+'>'+esc(p)+'</p>';}).join('')+restHTML+'</div>';
   }).join('')+(typeof root.guiinReviewBoxHTML==='function'?root.guiinReviewBoxHTML(kind==='compat'?'PREMIUM_COMPAT':'LIFETIME_SAJU'):'');
 }
 /* v1.2: 결제 전 '내 사주에서 미리 찾은 것' — 실제 명식으로 계산한 숫자만 보여 주고 풀이는 잠금 */
@@ -179,7 +207,7 @@ function cardHTML(kind,paid,st,name){
   }
   var head='<div class="glfMini">'+mini+'</div>';
   if(st.status==='done'&&st.reading){
-    return head+'<h3 class="glfH">'+esc(st.reading.headline||mini)+'</h3>'+(typeof root.guiinFactsHTML==='function'?root.guiinFactsHTML(kind):'')+readingHTML(st.reading,kind)
+    return '<div class="glfTop">'+head+'<h3 class="glfH">'+esc(st.reading.headline||mini)+'</h3>'+glanceHTML(st.reading,kind)+'</div>'+(typeof root.guiinFactsHTML==='function'?root.guiinFactsHTML(kind):'')+readingHTML(st.reading,kind)
       +'<p class="glfFoot">사주는 타고난 경향과 시기의 흐름을 읽는 도구예요. 중요한 결정은 지금의 상황과 함께 판단해 주세요.</p>';
   }
   if(st.status==='making'){
@@ -235,6 +263,8 @@ function one(kind,force){
   if(!card){card=d.createElement('section');card.id=id;card.className='glfCard';card.setAttribute('data-polish-skip','1');}
   card.setAttribute('data-sig',sig);card.setAttribute('data-glf-key',key);
   card.innerHTML=cardHTML(kind,paid,st,name);
+  card.classList.toggle('glfDone',!!(paid&&st.status==='done'&&st.reading));
+  if(card.classList.contains('glfDone')){try{card.style.setProperty('--glfStick',Math.round(stickTop())+'px');}catch(_){}}
   put(view,card,place);
   if(paid&&!st.checked&&!st.busy){st.checked=true;load(kind,key,false);}
 }
@@ -243,7 +273,11 @@ function onClick(ev){
   var j=ev.target&&ev.target.closest?ev.target.closest('[data-glf-jump],[data-glf-more]'):null;
   if(j){
     if(j.hasAttribute('data-glf-more')){var sec=j.closest('.glfSec'),r=sec&&sec.querySelector('.glfRest');if(r){r.hidden=false;j.remove();}return;}
-    var el=root.document.getElementById(j.getAttribute('data-glf-jump'));if(el){try{el.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){el.scrollIntoView();}}return;
+    var el=root.document.getElementById(j.getAttribute('data-glf-jump'));
+    /* 12/11: 긴 화면은 아래 내용이 늦게 붙어 부드러운 스크롤이 중간에 멈췄다 → 바로 이동하고, 자리가 밀리면 두 번 더 맞춘다 */
+    if(el){var go=function(){var y=el.getBoundingClientRect().top+(root.scrollY||root.pageYOffset||0)-stickTop()-58;root.scrollTo(0,Math.max(0,y));};go();setTimeout(go,250);setTimeout(go,700);}
+    var nav=el&&el.closest('.glfCard')&&el.closest('.glfCard').querySelector('.glfNav');if(nav){[].forEach.call(nav.querySelectorAll('button'),function(b){var on=b.getAttribute('data-glf-jump')===j.getAttribute('data-glf-jump');b.classList.toggle('on',on);if(on){try{b.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}}});}
+    return;
   }
   var t=ev.target&&ev.target.closest?ev.target.closest('[data-glf-make],[data-glf-buy]'):null;if(!t)return;
   var buy=t.getAttribute('data-glf-buy');

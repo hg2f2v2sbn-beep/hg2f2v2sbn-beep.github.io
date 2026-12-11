@@ -50,6 +50,20 @@ var CSS=[
 '.y27Hero{height:0;padding-bottom:34.2%;background:url(y27-hero.webp) center/100% auto no-repeat;border-radius:0 0 18px 18px}',
 '.y27W{padding:14px}',
 '.y27St{text-align:center;font-weight:900;font-size:16px;margin:18px 0 10px;color:#2b2622}',
+'.y27Gl{background:linear-gradient(160deg,#fff4e0,#fffdf8);border:1px solid #f0d7b0;border-radius:18px;padding:14px;margin:0 0 12px}',
+'.y27GlT{font-size:13px;font-weight:900;color:#8a5a1c;margin-bottom:6px}',
+'.y27GlL{font-size:16px;font-weight:800;line-height:1.6;color:#2b2622;margin:0 0 10px;word-break:keep-all}',
+'.y27GlG{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+'.y27GlC{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#fff;border:1px solid #f1e5c8;border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;min-height:72px}',
+'.y27GlC i{font-style:normal;font-size:18px}.y27GlC small{font-size:12px;color:#8a7a5a;font-weight:700}.y27GlC b{font-size:18px;color:#2b2622}',
+'.y27GlS{font-size:13px;font-weight:900;color:#5c4a22;margin:12px 0 6px}',
+'.y27GlM{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}',
+'.y27GlM button{border:1px solid #ead9b3;background:#fff;border-radius:12px;padding:9px 0;font-size:13.5px;font-weight:800;color:#4a3d22;min-height:40px}',
+'.y27GlM button.on{background:#2f5d46;border-color:#2f5d46;color:#fff}',
+'.y27Why{background:#fff;border:1px solid #eadfc8;border-radius:16px;margin:0 0 10px;overflow:hidden}',
+'.y27Why>summary{list-style:none;cursor:pointer;padding:14px;font-weight:800;font-size:14.5px;color:#3a2f1c;display:flex;justify-content:space-between;gap:8px}',
+'.y27Why>summary::-webkit-details-marker{display:none}.y27Why>summary span{flex:0 0 auto;font-size:12.5px;color:#a3741c}',
+'.y27Why[open]>summary span{visibility:hidden}.y27Why>.y27Card,.y27Why>div{margin:0 10px 10px}',
 '.y27G6{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}',
 '.y27G6 div{background:#fff;border:1px solid #eadfc8;border-radius:12px;padding:9px 2px;text-align:center;font-size:11px;font-weight:800;line-height:1.35;word-break:keep-all}',
 '.y27G6 i{display:block;font-style:normal;font-size:20px;margin-bottom:4px}',
@@ -443,6 +457,16 @@ function bridgeHTML(c,demo){
    '<button type="button" class="y27Btn" data-y27-up="bridge">'+(own?'내 평생사주에서 이어서 보기 ›':'평생사주 전체 풀이 보기 · 5,900원 ›')+'</button>'+
    (own?'':'<small>한 번 결제로 계속 다시 볼 수 있어요</small>')+'</div>';
 }
+/* 12/11 읽기 편한 화면: 결제 후 맨 위에 한 줄 총운·좋은 달·조심할 달·달 바로가기 */
+function glanceHTML(rd,sel){
+  var b=rd.best||{},line=String(rd.summary||'').replace(/<[^>]*>/g,'').split(/\n+/)[0]||'';var i=line.indexOf('. ');if(i>0)line=line.slice(0,i+1);
+  var cell=function(ic,lb,o){return o&&o.month?'<button type="button" class="y27GlC" data-y27-m="'+o.month+'" data-y27-go="1"><i>'+ic+'</i><small>'+lb+'</small><b>'+o.month+'월</b></button>':'';};
+  var ct=(rd.caution||[])[0];
+  var cells=cell('💰','돈 들어오는 달',b.money)+cell('💗','인연 가까운 달',b.love)+cell('🚩','일 도전하기 좋은 달',b.work)+(ct&&ct.month?cell('⚠️','조심할 달',{month:ct.month}):'');
+  return '<div class="y27Gl"><div class="y27GlT">한눈에 보기</div>'+(line?'<p class="y27GlL">'+esc(line)+'</p>':'')+
+    (cells?'<div class="y27GlG">'+cells+'</div>':'')+
+    '<div class="y27GlS">📅 달 바로가기</div><div class="y27GlM">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){return '<button type="button" data-y27-m="'+m+'" data-y27-go="1"'+(m===sel?' class="on"':'')+'>'+m+'월</button>';}).join('')+'</div></div>';
+}
 function reportHTML(rd,c,sel){
   var ms=rd.months||[],cur=ms.filter(function(m){return m.month===sel;})[0]||ms[0]||{};
   var b=rd.best||{},nm=nameOf(c),A=rd.areas||{};
@@ -454,11 +478,11 @@ function reportHTML(rd,c,sel){
   var hasDoc=!!(b.doc&&b.doc.month);
   return '<div class="y27Top"><div class="y27Img"></div><small>'+(nm?esc(nm)+'님을 위한 맞춤 리포트':'내 사주 맞춤 리포트')+'</small><h2>2027년 월별 운세</h2><small>정미년(丁未年)</small></div><div class="y27W">'+
   (rd.demo?'<div class="y27Demo">예시 리포트예요 (1995년 5월 20일 낮 12시생 · 신해일주). 실제로는 결제한 사람의 명식으로 새로 만들어져요.</div>':'')+
-  chartHTML(rd.demo?DEMO_CHART:c,rd)+
-  pastCard(rd,rd.demo?DEMO_CHART:c)+
+  glanceHTML(rd,cur.month)+
   '<div class="y27Card y27Sum"><h4>📜 2027년 총운</h4>'+factsHTML(rd.yearFacts)+paras(rd.summary)+
   '<div class="y27B3'+(hasDoc?' y27B4':'')+'">'+cell('💰','재물',b.money)+cell('💗','인연',b.love)+cell('🚩','일·도전',b.work)+(hasDoc?cell('📄','문서·계약',b.doc):'')+'</div>'+
   (ct?'<div class="y27Ct">⚠️ 조심할 달<br>'+ct+'</div>':'')+'</div>'+
+  '<details class="y27Why"><summary>📜 이 운세의 근거 · 내 사주팔자와 지난 몇 년 <span>펼쳐 보기</span></summary>'+chartHTML(rd.demo?DEMO_CHART:c,rd)+pastCard(rd,rd.demo?DEMO_CHART:c)+'</details>'+
   bridgeHTML(rd.demo?DEMO_CHART:c,rd.demo)+
   ((rd.samjae&&!((rd.demo?DEMO_CHART:c)&&(rd.demo?DEMO_CHART:c).pillars))?'<div class="y27Card"><h4>🌀 2027년 삼재</h4><p>'+esc(rd.samjae.label+' · '+(rd.samjae.text||''))+'</p></div>':'')+
   ((A.money||A.love||A.work||A.doc)?'<div class="y27Card"><h4>🔎 2027년 분야별 흐름</h4>'+area('💰','재물운',A.money)+area('💗','연애·인연운',A.love)+(rd.demo?'':'<div class="y27Mup" data-y27-match="1">💞 마음에 둔 사람이 있다면, <b>두 사람 궁합</b>으로 2027년 둘의 흐름까지 확인해 봐요 ›</div>')+area('💼','일·직장운',A.work)+area('📄','문서·계약운',A.doc)+'<div class="y27Dir">🧭 2027년 이사 방위 참고 · 대장군 <b>동쪽</b> · 삼살 <b>서쪽</b> (전통적으로 이 방향으로 큰 이사·공사는 피한다고 봐요)</div></div>':'')+
@@ -639,7 +663,7 @@ doc.addEventListener('click',function(e){
   if(t.closest('[data-y27-back]')){go('home');return;}
   if(t.closest('[data-y27-sample]')){T('y27_sample_click');return;}
   if(t.closest('[data-y27-home]')){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}
-  var m=t.closest('[data-y27-m]');if(m){var c=getChart(),k=IS_DEMO?'demo':personKey(c);SEL[k]=Number(m.getAttribute('data-y27-m'))||1;var fromNav=!!t.closest('.y27Nav');paint();if(fromNav){var tb=doc.querySelector('#y27Body .y27Tabs');if(tb)tb.scrollIntoView({block:'start',behavior:'smooth'});}try{var on=doc.querySelector('#y27Body .y27Tabs .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}return;}
+  var m=t.closest('[data-y27-m]');if(m){var c=getChart(),k=IS_DEMO?'demo':personKey(c);SEL[k]=Number(m.getAttribute('data-y27-m'))||1;var fromNav=!!t.closest('.y27Nav')||m.hasAttribute('data-y27-go');paint();if(fromNav){var tb=doc.querySelector('#y27Body .y27Tabs');if(tb){var gy=function(){var y=tb.getBoundingClientRect().top+(root.scrollY||0)-96;root.scrollTo(0,Math.max(0,y));};gy();setTimeout(gy,250);}}try{var on=doc.querySelector('#y27Body .y27Tabs .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}return;}
   var aq=t.closest('[data-y27-ai]');if(aq){var q=aq.getAttribute('data-y27-ai')||'';T('y27_ai_q');if(IS_DEMO){go('ask');}else{go('ask');}setTimeout(function(){try{if(q&&typeof root.guiinFillQuestion==='function')root.guiinFillQuestion(q);else{var i=doc.getElementById('askQ');if(i&&q){i.value=q;i.focus();}}}catch(_){}},350);return;}
   var sb=t.closest('[data-rv-star]');if(sb){var bx=sb.closest('.gxRev'),n=+sb.getAttribute('data-rv-star');bx.setAttribute('data-rating',n);bx.querySelectorAll('[data-rv-star]').forEach(function(b){b.textContent=(+b.getAttribute('data-rv-star')<=n)?'★':'☆';b.classList.toggle('on',+b.getAttribute('data-rv-star')<=n);});return;}
   var rs=t.closest('[data-rv-send]');if(rs){var bx2=rs.closest('.gxRev'),pc=bx2.getAttribute('data-rv-product'),rt=+bx2.getAttribute('data-rating'),msg=bx2.querySelector('.gxRevMsg');
