@@ -288,7 +288,7 @@
         <div class="manseRow manseHead" role="row">
           <div class="manseLabel" role="columnheader">구분</div>
           ${cols.map(([k,label,p])=>`<div class="manseCell ${k==="day"?"dayCol":""}" role="columnheader">
-            <b>${label}</b><small>${p?esc(p.ko):"-"}</small>
+            <b>${label}</b><small>${p?esc(p.ko):(k==="hour"?"시간 모름":"-")}</small>
           </div>`).join("")}
         </div>
         <div class="manseRow" role="row">
@@ -297,7 +297,7 @@
             <strong class="bigChar ${EL_CLASS[p.stemEl]||""}">${esc(p.stemH)}</strong>
             <span>${esc(p.stem)} · ${esc(p.stemEl)}</span>
             <small>${esc(p.god||"-")}</small>
-          </div>`:`<div class="manseCell empty">-</div>`).join("")}
+          </div>`:(k==="hour"?`<div class="manseCell empty hourUnk"><strong class="bigChar">?</strong><small>시간 모름</small></div>`:`<div class="manseCell empty">-</div>`)).join("")}
         </div>
         <div class="manseRow relRow" role="row">
           <div class="manseLabel" role="rowheader">간 합충</div>
@@ -309,7 +309,7 @@
             <strong class="bigChar ${EL_CLASS[p.branchEl]||""}">${esc(p.branchH)}</strong>
             <span>${esc(p.branch)} · ${esc(p.branchEl)}</span>
             <small>${esc(p.animal||"")}</small>
-          </div>`:`<div class="manseCell empty">-</div>`).join("")}
+          </div>`:(k==="hour"?`<div class="manseCell empty hourUnk"><strong class="bigChar">?</strong><small>시간 모름</small></div>`:`<div class="manseCell empty">-</div>`)).join("")}
         </div>
         <div class="manseRow relRow" role="row">
           <div class="manseLabel" role="rowheader">형충회합</div>
@@ -371,6 +371,7 @@
       <div class="manseChartCard card">
         <div class="manseSectionHead"><div><span>사주팔자</span><h3>네 기둥을 먼저 확인해요</h3></div><small>일주가 ‘나’의 중심입니다.</small></div>
         ${table(c)}
+        ${c.input&&c.input.hourUnknown?`<div class="manseHourNote">출생시간을 몰라서 <b>시주(태어난 시간 기둥)</b>는 비워 두고 세 기둥으로 풀었어요. 시간을 알게 되면 <button type="button" onclick="try{go('saju')}catch(e){}">시간 넣고 다시 보기 ›</button></div>`:""}
         ${notesHTML(c)}
         ${luckFlow(c)}
         ${elementBars(c)}
