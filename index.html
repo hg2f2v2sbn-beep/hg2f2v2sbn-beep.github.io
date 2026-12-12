@@ -2142,6 +2142,7 @@ body.guiinAskKeyboardOpen #ask.active{--guiin-chat-height:var(--guiinAskKeyboard
 #ask .guiinBadge{display:inline-flex!important;align-items:center;gap:3px;height:25px;padding:0 10px;border-radius:999px;font-size:11.5px!important;font-weight:700;white-space:nowrap;line-height:1;}
 #ask .guiinBadge b{font-size:13px!important;font-weight:900;color:inherit!important;}
 #ask .guiinBadgeFree{background:#eef6ea;border:1px solid #d3e5cc;color:#25603f!important;}
+#ask .guiinBadge.guiinBadgeOff{display:none!important}
 #ask .guiinBadgeClover{background:#fff6d6;border:1px solid #efdb9f;color:#6a5214!important;}
 #ask #aiTopicBar{top:54px!important;left:auto!important;right:0!important;width:36%!important;height:34px!important;min-height:34px!important;}
 #ask #askContextCard{position:absolute!important;top:88px!important;left:0!important;width:100%!important;height:28px!important;min-height:28px!important;margin:0!important;padding:2px 12px!important;z-index:5!important;}
@@ -2681,7 +2682,7 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
     <div class="luckyPack card"><div class="packClover">총 6회</div><div class="packBody"><h3>AI 사주상담 질문 6회 패키지</h3><b>기본 5회 + 추가 1회 제공</b><p>결제 승인 후 총 6회의 질문이 한 번에 제공되며 구매 후 30일간 사용할 수 있어요.</p></div><div class="packBuy"><strong>1,990원</strong><small>총 6회</small><button onclick="openPaySheet(6,1990)">구매하기 ›</button></div></div>
     <div class="luckyPack card"><div class="packClover">총 9회</div><div class="packBody"><h3>AI 사주상담 질문 9회 패키지</h3><b>기본 8회 + 추가 1회 제공</b><p>결제 승인 후 총 9회의 질문이 한 번에 제공되며 구매 후 30일간 사용할 수 있어요.</p></div><div class="packBuy"><strong>2,790원</strong><small>총 9회</small><button onclick="openPaySheet(9,2790)">구매하기 ›</button></div></div>
     <div class="luckyPack card best"><div class="packClover">총 18회</div><div class="packBody"><h3>AI 사주상담 질문 18회 패키지</h3><b>기본 13회 + 추가 5회 제공</b><p>결제 승인 후 총 18회의 질문이 한 번에 제공되며 구매 후 30일간 사용할 수 있어요.</p></div><div class="packBuy"><strong>4,990원</strong><small>총 18회</small><button onclick="openPaySheet(18,4990)">구매하기 ›</button></div></div>
-    <div class="utilityCard card"><h3>이용 안내</h3><p>✓ 처음 3번의 무료 질문은 별도로 유지됩니다.<br>✓ 패키지 질문 1회당 AI 사주상담 질문 1회입니다.<br>✓ 모든 패키지는 구매일로부터 30일간 사용할 수 있습니다.<br>✓ 추가 제공 질문은 결제 시 총 질문 횟수에 포함되어 한 번에 지급됩니다.<br>✓ 충전금·예치금·전자화폐가 아니며 현금 전환·양도·선물·다른 상품 구매에 사용할 수 없습니다.<br>✓ 결제가 승인되면 주문을 확인한 뒤 사용 가능한 질문 횟수가 자동 반영됩니다.<br>✓ 미사용·일부 사용 환불 기준은 결제 전 환불정책에서 확인할 수 있습니다.</p><div class="paidDisclaimer">사주와 운세는 전통 명리학을 바탕으로 한 참고 정보이며 의료·법률·투자 등 중요한 의사결정을 대신하지 않습니다.</div></div>
+    <div class="utilityCard card"><h3>이용 안내</h3><p>✓ AI 사주상담은 클로버(질문 이용권)로 이용해요.<br>✓ 패키지 질문 1회당 AI 사주상담 질문 1회입니다.<br>✓ 모든 패키지는 구매일로부터 30일간 사용할 수 있습니다.<br>✓ 추가 제공 질문은 결제 시 총 질문 횟수에 포함되어 한 번에 지급됩니다.<br>✓ 충전금·예치금·전자화폐가 아니며 현금 전환·양도·선물·다른 상품 구매에 사용할 수 없습니다.<br>✓ 결제가 승인되면 주문을 확인한 뒤 사용 가능한 질문 횟수가 자동 반영됩니다.<br>✓ 미사용·일부 사용 환불 기준은 결제 전 환불정책에서 확인할 수 있습니다.</p><div class="paidDisclaimer">사주와 운세는 전통 명리학을 바탕으로 한 참고 정보이며 의료·법률·투자 등 중요한 의사결정을 대신하지 않습니다.</div></div>
     <div class="utilityCard card"><h3>이용 내역</h3><div id="ledger" class="adminNote">아직 내역이 없습니다.</div></div>
   </div>
 </section>
@@ -4330,7 +4331,9 @@ function renderYearLuck(){
 
 const GUIIN_VERIFIED_ENTITLEMENTS={lifetimeSaju:false,compat:false,verifiedAt:null,resourceKeys:{}};
 const GUIIN_PAID_RESOURCE_CONTEXT={LIFETIME_SAJU:null,PREMIUM_COMPAT:null};
-const GUIIN_SERVER_ACCOUNTING={authoritative:false,free:{used:0,reserved:0,limit:3,remaining:3},wallet:{balance:0,reserved:0,available:0},updatedAt:null};
+/* 12/12 AI 무료 질문 끔: 서버가 무료 한도를 주면(다시 켜면) 그 값을 따른다 */
+var GUIIN_FREE_AI_LIMIT=0;
+const GUIIN_SERVER_ACCOUNTING={authoritative:false,free:{used:0,reserved:0,limit:0,remaining:0},wallet:{balance:0,reserved:0,available:0},updatedAt:null};
 
 function guiinPaidSubjectKey(){
  try{return window.GuiinMemberData?.subjectKey?.()||((guiinAuthSession()?.userId||guiinAuthSession()?.token)?'user:'+String(guiinAuthSession()?.userId||guiinAuthSession()?.token):'guest:'+String(window.GuiinMemberData?.serverGuestToken?.()||guiinGuestSession()));}
@@ -4439,7 +4442,7 @@ function guiinClearVerifiedAccess(){
 function guiinApplyServerAccountingSnapshot(raw){
  if(!raw||typeof raw!=='object')return false;
  const q=raw.quota||raw.free||{},w=raw.aiPass||raw.ai_pass||raw.wallet||{};
- const used=Number(q.used??q.used_count??0),reserved=Number(q.reserved??q.reserved_count??0),limit=Number(q.limit??q.limit_count??3);
+ const used=Number(q.used??q.used_count??0),reserved=Number(q.reserved??q.reserved_count??0),limit=Number(q.limit??q.limit_count??GUIIN_FREE_AI_LIMIT);if(Number.isFinite(limit)&&(q.limit!=null||q.limit_count!=null))GUIIN_FREE_AI_LIMIT=Math.max(0,limit);
  const remaining=Number(q.available??q.remaining??Math.max(0,limit-used-reserved));
  const balance=Number(w.remainingUses??w.balance??0),wr=Number(w.reservedUses??w.reserved??w.reserved_balance??0),available=Number(w.availableUses??w.available??Math.max(0,balance-wr));
  GUIIN_SERVER_ACCOUNTING.free={used,reserved,limit,remaining:Math.max(0,remaining)};
@@ -6862,7 +6865,7 @@ function guiinFreeUsageKey(){
 }
 function freeUsed(){const n=Number(localStorage.getItem(guiinFreeUsageKey())||0);return Number.isFinite(n)?Math.max(0,n):0;}
 function setFreeUsed(n){localStorage.setItem(guiinFreeUsageKey(),String(Math.max(0,n)));syncWalletViews();}
-function syncWalletViews(){let freeRemaining=Math.max(0,3-freeUsed()),uses=Number(wallet?.coins||0),expiry=null;try{if(GUIIN_SERVER_ACCOUNTING?.authoritative){freeRemaining=Number(GUIIN_SERVER_ACCOUNTING?.free?.remaining??freeRemaining);uses=Number(GUIIN_SERVER_ACCOUNTING?.wallet?.available||0);expiry=GUIIN_SERVER_ACCOUNTING?.wallet?.nextExpiry||null;}}catch(_e){}if($('freeRemainView'))$('freeRemainView').textContent=Math.max(0,freeRemaining);if($('coinView'))$('coinView').textContent=Math.max(0,uses);const ev=$('aiPassExpiryView');if(ev){if(expiry&&uses>0){const d=new Date(expiry);ev.textContent=Number.isNaN(d.getTime())?'':'가장 가까운 이용권 만료 · '+d.toLocaleDateString('ko-KR');ev.style.display=ev.textContent?'block':'none';}else ev.style.display='none';}}
+function syncWalletViews(){let freeRemaining=Math.max(0,GUIIN_FREE_AI_LIMIT-freeUsed()),uses=Number(wallet?.coins||0),expiry=null;try{if(GUIIN_SERVER_ACCOUNTING?.authoritative){freeRemaining=Number(GUIIN_SERVER_ACCOUNTING?.free?.remaining??freeRemaining);uses=Number(GUIIN_SERVER_ACCOUNTING?.wallet?.available||0);expiry=GUIIN_SERVER_ACCOUNTING?.wallet?.nextExpiry||null;}}catch(_e){}if($('freeRemainView'))$('freeRemainView').textContent=Math.max(0,freeRemaining);try{const fb=document.querySelector('.guiinBadgeFree');if(fb){const lim=Number(GUIIN_SERVER_ACCOUNTING?.authoritative?(GUIIN_SERVER_ACCOUNTING?.free?.limit??0):GUIIN_FREE_AI_LIMIT);fb.classList.toggle('guiinBadgeOff',!(lim>0||freeRemaining>0));}}catch(_e){}if($('coinView'))$('coinView').textContent=Math.max(0,uses);const ev=$('aiPassExpiryView');if(ev){if(expiry&&uses>0){const d=new Date(expiry);ev.textContent=Number.isNaN(d.getTime())?'':'가장 가까운 이용권 만료 · '+d.toLocaleDateString('ko-KR');ev.style.display=ev.textContent?'block':'none';}else ev.style.display='none';}}
 function renderLedger(){if(!$('ledger'))return;$('ledger').innerHTML=(wallet.ledger||[]).slice(0,12).map(r=>`${esc(r.t)} · ${esc(r.text)} (${r.delta>0?'+':''}${r.delta})`).join('<br>')||'아직 내역이 없습니다.';}
 let guiinPaymentState={checked:false,liveEnabled:false,liveCheckoutReady:false,sandboxEnabled:false,serverAccountingReady:false,productCatalogReady:false,error:false};
 let guiinPaySelection={productCode:'AI_CHAT_3',price:1100};
@@ -7970,12 +7973,12 @@ async function sendQ(preset){
 
   guiinAISending=true;
   try{if(!GUIIN_SERVER_ACCOUNTING?.authoritative)await guiinRefreshServerState({silent:true});}catch(_e){}
-  let freeRemaining=Math.max(0,3-freeUsed()),paidRemaining=Number(wallet?.coins||0),serverAuthoritative=false;
+  let freeRemaining=Math.max(0,GUIIN_FREE_AI_LIMIT-freeUsed()),paidRemaining=Number(wallet?.coins||0),serverAuthoritative=false;
   try{if(GUIIN_SERVER_ACCOUNTING?.authoritative){serverAuthoritative=true;freeRemaining=Math.max(0,Number(GUIIN_SERVER_ACCOUNTING?.free?.remaining||0));paidRemaining=Math.max(0,Number(GUIIN_SERVER_ACCOUNTING?.wallet?.available||0));}}catch(_e){}
   if(freeRemaining<=0&&paidRemaining<=0){
     guiinAISending=false;
     if(typeof window.guiinAiUpsell==='function'&&window.guiinAiUpsell('empty')){syncWalletViews();return;}
-    guiinAppend('sysnote','사용할 수 있는 무료 질문이나 클로버가 없어. 클로버(질문 이용권) 상품과 가격을 먼저 확인해줘.');
+    guiinAppend('sysnote','AI 상담은 클로버(질문 이용권)로 이용해. 클로버 상품과 가격을 먼저 확인해줘.');
     const charge=document.createElement('button');charge.type='button';charge.className='ctaGreen';charge.textContent='클로버 상품 확인';charge.onclick=()=>{guiinSaveConsultReturn();go('wallet');};$('msgs')?.append(charge);
     syncWalletViews();
     return;
@@ -8433,7 +8436,7 @@ function logoutGuiin(){
       if($('myBirth'))$('myBirth').textContent='사주를 계산하면 저장할 수 있어요.';
     }catch(_e){}
     guiinClearVerifiedAccess();
-    GUIIN_SERVER_ACCOUNTING.free={used:0,reserved:0,limit:3,remaining:3};
+    GUIIN_SERVER_ACCOUNTING.free={used:0,reserved:0,limit:GUIIN_FREE_AI_LIMIT,remaining:GUIIN_FREE_AI_LIMIT};
     GUIIN_SERVER_ACCOUNTING.wallet={balance:0,reserved:0,available:0};
     if($('resultView'))$('resultView').replaceChildren();
     if($('matchView'))$('matchView').replaceChildren();
@@ -11626,7 +11629,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
  }
 
  // 14. 사람이 읽는 오류 문구
- function humanError(err){const raw=String(err?.message||err||'');const map={session_required:'로그인이 만료됐어. 다시 로그인한 뒤 이어서 해줘.',no_quota_or_wallet:'사용할 수 있는 무료 질문이나 AI 이용권이 없어. 이용권을 확인해줘.',request_in_progress:'같은 질문을 처리 중이야. 잠깐만 기다려줘.',payment_launch_not_ready:'결제 준비 상태를 확인 중이야. 새로 결제하지 말고 잠시 후 상태 확인을 눌러줘.',conversation_not_found:'이 상담기록을 찾지 못했어. 상담목록을 새로 불러와줘.',chart_snapshot_not_found:'이 상담에 연결된 사주 정보를 찾지 못했어. 사주를 다시 선택해줘.'};return map[raw]||(/HTTP 40[13]/.test(raw)?'로그인이나 이용 권한을 다시 확인해줘.':/HTTP 5\d\d/.test(raw)?'서버가 잠깐 불안정해. 이번 요청은 다시 확인한 뒤 시도해줘.':'처리 중 문제가 생겼어. 같은 동작을 반복하기 전에 잠시 후 다시 확인해줘.')}
+ function humanError(err){const raw=String(err?.message||err||'');const map={session_required:'로그인이 만료됐어. 다시 로그인한 뒤 이어서 해줘.',no_quota_or_wallet:'AI 상담은 클로버(질문 이용권)로 이용해. 이용권을 확인해줘.',request_in_progress:'같은 질문을 처리 중이야. 잠깐만 기다려줘.',payment_launch_not_ready:'결제 준비 상태를 확인 중이야. 새로 결제하지 말고 잠시 후 상태 확인을 눌러줘.',conversation_not_found:'이 상담기록을 찾지 못했어. 상담목록을 새로 불러와줘.',chart_snapshot_not_found:'이 상담에 연결된 사주 정보를 찾지 못했어. 사주를 다시 선택해줘.'};return map[raw]||(/HTTP 40[13]/.test(raw)?'로그인이나 이용 권한을 다시 확인해줘.':/HTTP 5\d\d/.test(raw)?'서버가 잠깐 불안정해. 이번 요청은 다시 확인한 뒤 시도해줘.':'처리 중 문제가 생겼어. 같은 동작을 반복하기 전에 잠시 후 다시 확인해줘.')}
  window.guiinHumanizeError=humanError;
 
  // 15. 운영 상태판(공개 health 범위만 표시)
@@ -13147,9 +13150,9 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
    const host=document.getElementById(id);if(!host||!host.children.length||host.querySelector('[data-clover-consult]'))continue;
    const box=document.createElement('div');box.className='card';box.style.cssText='padding:18px;margin:12px 0';box.dataset.cloverConsult=kind;
    const b=document.createElement('button');b.type='button';b.className='ctaGreen';b.textContent=label;b.onclick=()=>guiinOpenResultConsultation(kind);box.append(b);
-   const note=document.createElement('p');note.textContent='무료 질문부터 사용해. 이후 질문 1회에 클로버(질문 이용권) 1개를 사용해. 구매한 클로버는 구매 후 30일 동안 사용할 수 있어.';note.style.cssText='font-size:13px;line-height:1.6';box.append(note);host.append(box);
+   const note=document.createElement('p');note.textContent='질문 1회에 클로버(질문 이용권) 1개를 사용해. 구매한 클로버는 구매 후 30일 동안 사용할 수 있어.';note.style.cssText='font-size:13px;line-height:1.6';box.append(note);host.append(box);
   }
-  const card=document.querySelector('#ask .composer');if(card&&!document.getElementById('cloverConsultCost')){const p=document.createElement('p');p.id='cloverConsultCost';p.className='sysnote';p.textContent='질문 1회 · 무료 우선 → 이후 클로버 1개 · 답변 저장 확인 후 차감';card.before(p);}
+  const card=document.querySelector('#ask .composer');if(card&&!document.getElementById('cloverConsultCost')){const p=document.createElement('p');p.id='cloverConsultCost';p.className='sysnote';p.textContent='질문 1회에 클로버 1개 · 답변 저장 확인 후 차감';card.before(p);}
  }
  if(location.hash==='#ask')setTimeout(()=>window.guiinRestoreConsultReturn?.(),0);
  const hosts=['resultView','matchView'].map(id=>document.getElementById(id)).filter(Boolean);
@@ -13311,7 +13314,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
   function renderWallet(){
     var b=document.getElementById('gsBalance');if(!b)return;
     var f=(document.getElementById('freeRemainView')||{}).textContent||'',c=(document.getElementById('coinView')||{}).textContent||'';
-    b.textContent=(/\d/.test(f)||/\d/.test(c))?('지금 남은 횟수 · 무료 '+f+'회 · 클로버 '+c+'개'):'';
+    b.textContent=(/\d/.test(f)||/\d/.test(c))?('지금 남은 횟수 · '+(Number(f)>0?'무료 '+f+'회 · ':'')+'클로버 '+c+'개'):'';
   }
 
   // ---- 보기 전환 ----
@@ -14272,10 +14275,10 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-love-deep-v1.js?v=20261209-share"></script>
 <script src="guiin-pair-timing-v1.js?v=20261029-pt2"></script>
 <script src="guiin-chat-extras-v1.js?v=20261120-cx3"></script>
-<script src="guiin-ai-upsell-v1.js?v=20261211-up1" defer></script>
+<script src="guiin-ai-upsell-v1.js?v=20261212-nf1" defer></script>
 <script src="guiin-longform-v1.js?v=20261211-r2"></script>
 <script src="guiin-restore-v1.js?v=20261210-kid" defer></script>
-<script src="guiin-home-daily-v1.js?v=20261101-hd1"></script>
+<script src="guiin-home-daily-v1.js?v=20261212-nf1"></script>
 <script src="guiin-reading-polish-v1.js?v=20261028-p1"></script>
 <style id="GUIIN_BOTTOM_NAV_PIN">
 /* 아이폰 앱 속 브라우저에서 스크롤 중 하단 바가 화면 가운데로 떠오르는 현상 방지: 바를 별도 레이어로 고정 */
