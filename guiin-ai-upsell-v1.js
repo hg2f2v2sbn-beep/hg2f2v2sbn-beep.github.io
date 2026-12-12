@@ -9,7 +9,7 @@
       var A=GUIIN_SERVER_ACCOUNTING; /* eslint-disable-line no-undef */
       if(A&&A.authoritative)return Math.max(0,Number(A.free&&A.free.remaining||0))+Math.max(0,Number(A.wallet&&A.wallet.available||0));
     }catch(_){}
-    try{return Math.max(0,3-freeUsed())+Math.max(0,Number(wallet&&wallet.coins||0));}catch(_){} /* eslint-disable-line no-undef */
+    try{return Math.max(0,(typeof GUIIN_FREE_AI_LIMIT==='number'?GUIIN_FREE_AI_LIMIT:0)-freeUsed())+Math.max(0,Number(wallet&&wallet.coins||0));}catch(_){} /* eslint-disable-line no-undef */
     return null;
   }
   function css(){
@@ -36,10 +36,10 @@
     css();
     var old=box.querySelectorAll('.gxAiUp');for(var i=0;i<old.length;i++)old[i].remove();
     var card=doc.createElement('div');card.className='gxAiUp';card.setAttribute('data-polish-skip','1');
-    card.innerHTML='<b class="t">'+(reason==='empty'?'무료 질문을 다 썼어요 🍀':'무료 질문 3번을 다 썼어요 🍀')+'</b>'+
-      '<p>이어서 물어보려면 클로버를 충전해 주세요. 질문 1번에 클로버 1개, 산 날부터 30일 동안 쓸 수 있어요.</p>'+
-      '<div class="row"><button type="button" class="main" data-u="3" data-p="1100">3번 더 묻기<small>1,100원</small></button>'+
-      '<button type="button" data-u="6" data-p="1990">6번 더 묻기<small>1,990원</small></button></div>'+
+    card.innerHTML='<b class="t">'+(reason==='empty'?'AI 상담은 클로버로 이용해요 🍀':'이어서 물어보려면 클로버가 필요해요 🍀')+'</b>'+
+      '<p>질문 1번에 클로버 1개, 산 날부터 30일 동안 쓸 수 있어요.</p>'+
+      '<div class="row"><button type="button" class="main" data-u="3" data-p="1100">3번 묻기<small>1,100원</small></button>'+
+      '<button type="button" data-u="6" data-p="1990">6번 묻기<small>1,990원</small></button></div>'+
       '<button type="button" class="more">다른 이용권 보기</button>';
     card.querySelectorAll('.row button').forEach(function(b){b.onclick=function(){buy(Number(b.getAttribute('data-u')),Number(b.getAttribute('data-p')));};});
     card.querySelector('.more').onclick=function(){track('more');try{window.guiinSaveConsultReturn&&window.guiinSaveConsultReturn();}catch(_){} try{go('wallet');}catch(_){}}; /* eslint-disable-line no-undef */
