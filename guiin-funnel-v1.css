@@ -211,3 +211,6 @@ html body #guiinJourney.gjHero .gjOheng.gjBig{display:block;margin-top:14px;padd
 #guiinJourney.gjHero .gjBig .gjOhT small{font-size:13.5px;color:#f1ebff;white-space:normal}
 #guiinJourney.gjHero .gjBig .gjOhBtn{display:block;margin-top:12px;padding:12px;border-radius:14px;background:#fff;color:#5b3fb8;font-size:16px;font-weight:900}
 .gInvBtn[hidden]{display:none!important}
+
+.gInvChk{display:flex;align-items:center;gap:8px;font-size:14px;color:#33413a;padding:10px 12px;border:1px solid #e3dccb;border-radius:12px;background:#fff}
+.gInvChk input{width:18px;height:18px;accent-color:#1f6b45}

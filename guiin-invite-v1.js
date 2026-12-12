@@ -14,7 +14,23 @@
 
   /* ---------- 1) 초대 링크 만들기 ---------- */
   var busy=false;
-  root.guiinInviteCreate=async function(){
+  /* 12/12: 보내기 전에 무엇이 전달되는지 보여 주고, 태어난 시간은 직접 고를 때만 함께 보낸다(기본: 안 보냄) */
+  root.guiinInviteCreate=function(){
+    var c=null;try{c=(typeof chart!=="undefined"&&chart)?chart:root.chart}catch(_){c=root.chart}
+    if(!c||!c.input){popup("먼저 내 사주를 봐야 초대 링크를 만들 수 있어요.","궁합 초대");try{root.go&&root.go("home")}catch(_){}return;}
+    var hasHour=!c.input.hourUnknown&&c.input.hour!=null&&c.input.hour!=="";
+    var old=$("gInvAsk");if(old)old.remove();
+    var w=doc.createElement("div");w.id="gInvAsk";w.className="gInvSheet";w.setAttribute("role","dialog");w.setAttribute("aria-modal","true");
+    w.innerHTML='<div class="gInvBox"><button type="button" class="gInvX" aria-label="닫기" onclick="this.closest(\'.gInvSheet\').remove();document.body.classList.remove(\'gInvOpen\')">×</button>'+
+      '<div class="gInvKick">💞 궁합 초대 보내기</div><h3>상대는 자기 생일만 넣으면 돼요</h3>'+
+      '<p>상대 화면에는 <b>내 이름만</b> 보여요. 내 생년월일은 궁합 계산에만 쓰이고 화면에 보이지 않아요. 링크는 7일 뒤 만료돼요.</p>'+
+      (hasHour?'<label class="gInvChk"><input type="checkbox" id="gInvHour"> 태어난 시간도 궁합 계산에 함께 쓰기</label>':'')+
+      '<button type="button" class="gInvGo" onclick="guiinInviteSend()">초대 링크 보내기 ›</button></div>';
+    doc.body.appendChild(w);doc.body.classList.add("gInvOpen");
+  };
+  root.guiinInviteSend=async function(){
+    var withHour=!!($("gInvHour")&&$("gInvHour").checked);
+    var ask=$("gInvAsk");if(ask)ask.remove();doc.body.classList.remove("gInvOpen");
     if(busy)return;
     var c=null;try{c=(typeof chart!=="undefined"&&chart)?chart:root.chart}catch(_){c=root.chart}
     if(!c||!c.input){popup("먼저 내 사주를 봐야 초대 링크를 만들 수 있어요.","궁합 초대");try{root.go&&root.go("home")}catch(_){}return;}
@@ -22,7 +38,7 @@
     if(!name||name==="사용자"){popup("초대 링크에는 내 이름이 필요해요. 이름을 넣고 사주를 다시 봐 주세요.","궁합 초대");try{root.go&&root.go("saju")}catch(_){}return;}
     busy=true;var btn=doc.querySelector(".gInvBtn");if(btn)btn.disabled=true;
     try{
-      var sd=i.normalizedSolarDate||i;var body={name:name,year:sd.year,month:sd.month,day:sd.day,hour:i.hourUnknown?null:i.hour,minute:i.hourUnknown?null:i.minute,gender:i.gender};
+      var sd=i.normalizedSolarDate||i;var noHour=i.hourUnknown||!withHour;var body={name:name,year:sd.year,month:sd.month,day:sd.day,hour:noHour?null:i.hour,minute:noHour?null:i.minute,gender:i.gender};
       var r=await api("/api/invite",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});
       var d=null;try{d=await r.json()}catch(_){}
       if(!r.ok||!d||!d.ok||!d.token){popup(d&&d.error==="too_many"?"오늘은 초대 링크를 너무 많이 만들었어요. 내일 다시 해 주세요.":"초대 링크를 만들지 못했어요. 잠시 뒤 다시 해 주세요.","궁합 초대");return;}
@@ -72,7 +88,10 @@
     setVal("bHour",inviter.hour==null?"":inviter.hour);setVal("bMin",inviter.hour==null?"":(inviter.minute==null?0:inviter.minute));
     close();track("invite_done");
     try{api("/api/invite/done",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({t:token})}).catch(function(){})}catch(_){}
-    try{root.go&&root.go("match");if(typeof root.submitMatch==="function")root.submitMatch()}catch(_){}
+    try{root.__guiinInvitePartner=true;root.go&&root.go("match");if(typeof root.submitMatch==="function")root.submitMatch()}catch(_){}
+    /* 12/12: 계산이 끝나면 상대 입력칸을 비운다 → 궁합 입력 화면으로 돌아가도 초대한 사람 생일이 보이지 않게 */
+    try{root.__guiinInvitePartner=false;["bName","bYear","bMonth","bDay","bHour","bMin"].forEach(function(id){setVal(id,"")})}catch(_){}
+    inviter=null;
   };
   root.guiinInvitePick=function(el){el.parentNode.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===el)})};
 
