@@ -2263,7 +2263,8 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
 
 </style>
 </head>
-<body><div class="guiinDemoBadge">DEMO · 전체풀이 무료</div>
+<body><div class="guiinDemoBadge">DEMO · 전체풀이 무료</div><script>/* 2026-12-12: 홍보 영상 녹화용 — demo.html?clean 으로 열면 DEMO 표시를 숨긴다 */
+try{var __q=location.search+location.hash;if(/[?&#]clean\b/.test(__q)||sessionStorage.getItem('guiin_demo_clean')==='1'){sessionStorage.setItem('guiin_demo_clean','1');document.write('<style>.guiinDemoBadge{display:none!important}</style>');}}catch(_e){}</script>
 <div class="app">
 
 <section id="home" class="screen active">
