@@ -29,7 +29,18 @@
     var st=stemOf(c),t=T[st];if(!t)return null;
     var sh=null;try{sh=root.GuiinTenGodShare&&root.GuiinTenGodShare.share(c)}catch(_){}
     var m=sh?(sh.tie?M._tie:M[sh.top]):null;
-    return {stem:st,name:t[0],el:t[1],metaphor:t[2],line:t[3],sub:m?m[0]+' '+t[0]:t[0],keywords:[t[4][0],t[4][1]].concat(m?[m[1]]:[]),slug:t[5],color:C[t[1]],top:sh?sh.top:null,tie:sh?!!sh.tie:false};
+    return build(st,sh?(sh.tie?'_tie':sh.top):null);
+  }
+  /* 12/13: 유형 키(예: eul.gs) — 이름·생일 없이 유형만으로 같은 카드를 다시 그릴 수 있게 */
+  var MC={비겁:'bg',식상:'ss',재성:'jc',관성:'gs',인성:'is',_tie:'tie'},MCR={};Object.keys(MC).forEach(function(k){MCR[MC[k]]=k});
+  function build(st,mk){
+    var t=T[st];if(!t)return null;var m=mk?M[mk]:null;
+    return {stem:st,name:t[0],el:t[1],metaphor:t[2],line:t[3],sub:m?m[0]+' '+t[0]:t[0],keywords:[t[4][0],t[4][1]].concat(m?[m[1]]:[]),slug:t[5],color:C[t[1]],top:mk&&mk!=='_tie'?mk:null,tie:mk==='_tie',key:t[5]+(mk?'.'+MC[mk]:'')};
+  }
+  function fromKey(key){
+    var m=String(key||'').match(/^([a-z]+)(?:\.([a-z]+))?$/);if(!m)return null;
+    var st=null;Object.keys(T).forEach(function(k){if(T[k][5]===m[1])st=k});
+    if(!st)return null;if(m[2]&&!MCR[m[2]])return null;return build(st,m[2]?MCR[m[2]]:null);
   }
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
   function track(name){try{root.__guiinTrack&&root.__guiinTrack.send('share',name)}catch(_){}}
@@ -37,6 +48,7 @@
 
   function cardHTML(c){
     var t=typeOf(c);if(!t)return '';
+    setTimeout(function(){prep(t)},300);
     return '<section class="gType" style="--gt-bg:'+t.color[0]+';--gt-ink:'+t.color[1]+';--gt-btn:'+t.color[2]+'" data-gtype="'+t.slug+'">'+
       '<div class="gTypeKick">나의 사주 유형 · '+esc(t.stem+t.el)+' 일간</div>'+
       '<img class="gTypeImg" src="home-today-penguin.webp" alt="" width="132" height="132" loading="lazy">'+
@@ -44,9 +56,9 @@
       '<div class="gTypeSub">'+esc(t.sub)+'</div>'+
       '<div class="gTypeTags">'+t.keywords.map(function(k){return '<span>#'+esc(k)+'</span>'}).join('')+'</div>'+
       '<p class="gTypeLine">“'+esc(t.line)+'”<br><small>'+esc(t.metaphor)+' 같은 사주</small></p>'+
-      '<button type="button" class="gTypeBtn gTypeSave" onclick="guiinTypeSave(\'story\')">내 사주 유형 이미지 저장</button>'+
+      '<button type="button" class="gTypeBtn gTypeSave" onclick="guiinTypeSave(\'story\')">📸 인스타 스토리에 올리기</button>'+
       '<button type="button" class="gTypeBtn gTypeSend" onclick="guiinTypeSend()">친구는 어떤 사주 유형일까? 보내기</button>'+
-      '<button type="button" class="gTypePost" onclick="guiinTypeSave(\'post\')">게시글용(4:5) 이미지로 저장</button>'+
+      '<button type="button" class="gTypePost" onclick="guiinTypeSave(\'post\')">이미지로 저장 (게시글용 4:5)</button>'+
       '<div class="gTypeNote">유형은 일간과 가장 강한 십성으로 정해져요 · 같은 사주는 항상 같은 유형</div>'+
     '</section>';
   }
@@ -87,34 +99,60 @@
     ctx.fillStyle='#4a453c';ctx.font='700 '+Math.round(38*s)+'px '+F;ctx.fillText('gwiinsaju.com · 내 사주 유형 확인하기',cx,by+(story?110:85));
     return cv;
   }
-  root.guiinTypeImage=function(kind,cb){
-    var t=typeOf(cur());if(!t)return cb&&cb(null);
+  root.guiinTypeImage=function(kind,cb,tt){
+    var t=tt||typeOf(cur());if(!t)return cb&&cb(null);
     loadPenguin(function(img){cb(drawCard(t,1080,kind==='post'?1350:1920,img),t)});
   };
-  root.guiinTypeSave=function(kind){
-    var c=cur();if(!typeOf(c)){try{root.go&&root.go('saju')}catch(_){}return;}
-    track(kind==='post'?'type_save_post':'type_save_story');
-    root.guiinTypeImage(kind,function(cv,t){if(!cv)return;save(cv,'gwiinsaju-type-'+t.slug+(kind==='post'?'-post':'-story')+'.png');});
-  };
-  function save(cv,name){
-    cv.toBlob(function(blob){if(!blob)return;var file=null;try{file=new File([blob],name,{type:'image/png'})}catch(_){}
-      var ua=navigator.userAgent||'',inApp=/Instagram|NAVER|KAKAOTALK|FBAN|FBAV|Line\//i.test(ua);
-      if(!inApp&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'귀인사주'}).then(function(){track('type_save_shared')}).catch(function(){});return}
-      if(inApp||/iPhone|iPad|Android/i.test(ua)){show(blob,/story/.test(name));return}
-      var a=doc.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;doc.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
-    },'image/png');
+  /* 공유창은 버튼을 누른 그 순간에 열어야 해서(아이폰), 스토리 그림을 미리 만들어 둔다 */
+  var cache={};
+  function prep(t,cb){
+    if(!t)return;var k=t.key+':story';if(cache[k]){cb&&cb(cache[k]);return}
+    root.guiinTypeImage('story',function(cv){if(!cv)return;cv.toBlob(function(b){if(b){cache[k]=b;cb&&cb(b)}},'image/png')},t);
   }
-  function show(blob,story){
+  function env(){var ua=navigator.userAgent||'';return {kakao:/KAKAOTALK/i.test(ua),insta:/Instagram/i.test(ua),inApp:/Instagram|NAVER|KAKAOTALK|FBAN|FBAV|Line\//i.test(ua),mobile:/iPhone|iPad|Android/i.test(ua),android:/Android/i.test(ua)}}
+  function storyUrl(t){return 'https://gwiinsaju.com/?mystory='+t.key+'&utm_source=self&utm_medium=story_ext#home'}
+  root.guiinTypeSave=function(kind,tt){
+    var t=tt||typeOf(cur());if(!t){try{root.go&&root.go('saju')}catch(_){}return;}
+    track(kind==='post'?'type_save_post':'type_save_story');
+    var name='gwiinsaju-type-'+t.slug+(kind==='post'?'-post':'-story')+'.png';
+    if(kind!=='post'&&cache[t.key+':story'])return deliver(cache[t.key+':story'],name,true,t);
+    root.guiinTypeImage(kind,function(cv){if(!cv)return;cv.toBlob(function(b){if(b)deliver(b,name,kind!=='post',t)},'image/png')},t);
+  };
+  function deliver(blob,name,story,t){
+    var e=env(),file=null;try{file=new File([blob],name,{type:'image/png'})}catch(_){}
+    if(!e.inApp&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file]}).then(function(){track(story?'story_share_done':'type_save_shared')}).catch(function(err){
+        if(err&&err.name==='AbortError'){track('story_share_cancel');return}
+        show(blob,story,t);
+      });
+      track(story?'story_share_open':'type_save_open');return;
+    }
+    if(e.inApp||e.mobile){show(blob,story,t);return}
+    var a=doc.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;doc.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+  }
+  root.guiinTypeOpenExternal=function(key){
+    var t=fromKey(key);if(!t)return;track('story_open_external');
+    var u=storyUrl(t);
+    if(env().android)location.href='intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;end';
+    else location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+  };
+  root.guiinTypeOpenInsta=function(){track('story_open_insta');location.href='instagram://story-camera';};
+  function show(blob,story,t){
+    var e=env(),extra='';
+    if(story&&t&&e.kakao)extra='<button type="button" data-ext style="margin-top:10px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:#fee500;color:#191600;font-weight:900;font-size:15px">사파리·크롬에서 바로 스토리에 올리기 ›</button>';
+    else if(story&&e.insta)extra='<button type="button" data-ig style="margin-top:10px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:linear-gradient(45deg,#f9a03f,#d6336c,#7b3fe4);color:#fff;font-weight:900;font-size:15px">저장했으면 스토리 카메라 열기 ›</button>';
     var old=doc.getElementById('guiinImgView');if(old)old.remove();
     var url=URL.createObjectURL(blob),w=doc.createElement('div');w.id='guiinImgView';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
     w.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,18,16,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
     w.innerHTML='<div style="color:#fff;font-weight:800;font-size:16px;text-align:center;line-height:1.5;margin-bottom:10px">그림을 길게 눌러 "사진에 저장"을 눌러 주세요</div>'+
       '<img alt="귀인사주 사주 유형 카드" style="max-width:100%;max-height:'+(story?'66vh':'60vh')+';border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4);-webkit-touch-callout:default;user-select:auto">'+
       '<div style="color:#e9e4d6;font-size:13.5px;text-align:center;line-height:1.6;margin-top:10px">'+(story?'저장한 뒤 인스타그램 → 스토리 → 사진 선택에서 올리면 돼요':'저장한 사진을 친구에게 보내거나 인스타에 올려 보세요')+'</div>'+
-      '<button type="button" style="margin-top:14px;min-height:44px;padding:0 28px;border-radius:999px;border:0;background:#fff;color:#222;font-weight:800">닫기</button>';
+      extra+'<button type="button" data-close style="margin-top:12px;min-height:44px;padding:0 28px;border-radius:999px;border:0;background:#fff;color:#222;font-weight:800">닫기</button>';
     w.querySelector('img').src=url;
     var close=function(){w.remove();URL.revokeObjectURL(url)};
-    w.querySelector('button').addEventListener('click',close);w.addEventListener('click',function(e){if(e.target===w)close()});
+    w.querySelector('[data-close]').addEventListener('click',close);
+    var bx=w.querySelector('[data-ext]');if(bx)bx.addEventListener('click',function(){root.guiinTypeOpenExternal(t.key)});
+    var bi=w.querySelector('[data-ig]');if(bi)bi.addEventListener('click',function(){root.guiinTypeOpenInsta()});w.addEventListener('click',function(e){if(e.target===w)close()});
     doc.body.appendChild(w);
   }
 
@@ -191,6 +229,27 @@
     if(hasChart||landSeen(sl))return;
     setTimeout(function(){if(!doc.getElementById('gInvSheet'))landShow(sl)},600);
   }
+  /* 12/13: 카톡 안에서 '사파리·크롬에서 올리기'로 넘어온 경우 — 유형 키만 받아(이름·생일 없음) 공유창 버튼 하나만 보여 준다 */
+  function myStoryInit(){
+    var key=null;try{key=new URLSearchParams(location.search).get('mystory')}catch(_){}
+    var t=fromKey(key);if(!t)return;
+    try{var q=new URLSearchParams(location.search);q.delete('mystory');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash)}catch(_){}
+    var w=doc.createElement('div');w.id='gMyStory';w.className='gInvSheet gLand';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+    w.style.setProperty('--gl-ink',t.color[1]);w.style.setProperty('--gl-btn',t.color[2]);w.style.setProperty('--gl-bg',t.color[0]);
+    w.innerHTML='<div class="gInvBox"><button type="button" class="gInvX" aria-label="닫기" data-x>×</button>'+
+      '<div class="gInvKick">📸 내 사주 유형 카드</div><h3>「'+esc(t.name)+'」 카드를<br>인스타 스토리에 올려 보세요</h3>'+
+      '<div class="gMyPrev"><img alt="사주 유형 카드 미리보기"></div>'+
+      '<button type="button" class="gInvGo" data-go>📸 인스타 스토리에 올리기</button>'+
+      '<div class="gInvNote">공유창에서 Instagram → 스토리를 누르면 돼요</div></div>';
+    doc.body.appendChild(w);doc.body.classList.add('gInvOpen');
+    var close=function(){w.remove();doc.body.classList.remove('gInvOpen')};
+    w.querySelector('[data-x]').addEventListener('click',close);
+    prep(t,function(b){var im=w.querySelector('.gMyPrev img');if(im)im.src=URL.createObjectURL(b)});
+    w.querySelector('[data-go]').addEventListener('click',function(){root.guiinTypeSave('story',t)});
+    track('story_external_view');
+  }
+  root.GuiinTypeFromKey=fromKey;
+  if(doc.readyState==='complete')myStoryInit();else root.addEventListener('load',myStoryInit);
   root.guiinLandType=landShow;
   if(doc.readyState==='complete')landInit();else root.addEventListener('load',landInit);
 
