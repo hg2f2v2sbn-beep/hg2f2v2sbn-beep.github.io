@@ -1,0 +1,142 @@
+/* 12/13 사주 유형 카드 (공유·초대 개선 2단계)
+ * 유형 = 일간(태어난 날의 천간) 10가지 + 세부 성향 = 가장 큰 십성 무리(GuiinTenGodShare, 평생사주 장문과 같은 계산).
+ * 같은 사주는 항상 같은 유형이 나온다. 무작위·점수 없음. 사주 계산 자체는 건드리지 않는다.
+ * 카드·저장 이미지에는 이름·생년월일·태어난 시간·네 기둥을 넣지 않는다. */
+(function(root){
+  'use strict';
+  var doc=root.document;
+  var HJ={'甲':'갑','乙':'을','丙':'병','丁':'정','戊':'무','己':'기','庚':'경','辛':'신','壬':'임','癸':'계'};
+  /* 일간별 유형: [이름, 오행, 비유, 한 줄, 키워드 2개, 링크 slug] — 비유는 공유 문구(GUIIN_SHARE_DM)와 같다 */
+  var T={
+    갑:['자유로운 개척자','목','쭉쭉 뻗어 나가는 큰 나무','남이 안 간 길도 먼저 걸어가 길을 내는 사람',['추진력','정직함'],'gap'],
+    을:['부드러운 카리스마','목','어디서든 뿌리내리는 덩굴','겉은 말랑해도 속은 꺾이지 않는 사람',['유연함','끈기'],'eul'],
+    병:['환하게 빛나는 주인공','화','모두를 비추는 한낮의 해','있는 것만으로 분위기가 밝아지는 사람',['밝음','솔직함'],'byeong'],
+    정:['따뜻한 낭만가','화','한 사람을 오래 비추는 촛불','마음 준 사람을 오래, 깊게 챙기는 사람',['다정함','집중력'],'jeong'],
+    무:['흔들리지 않는 중심','토','듬직하게 버티는 큰 산','흔들려도 중심을 잡아 주는 사람',['듬직함','포용력'],'mu'],
+    기:['다정한 보호자','토','무엇이든 키워 내는 밭','곁에 있는 사람을 조용히 키워 내는 사람',['세심함','실속'],'gi'],
+    경:['타고난 승부사','금','결단이 빠른 단단한 쇠','정하면 끝까지 밀고 가는 사람',['결단력','의리'],'gyeong'],
+    신:['고독한 완벽주의자','금','섬세하게 빛나는 보석','자기 기준이 분명하고 디테일에 강한 사람',['완벽주의','섬세함'],'sin'],
+    임:['조용한 전략가','수','깊고 넓은 바다','큰 그림을 보고 흐름을 읽는 사람',['큰그림','지혜'],'im'],
+    계:['섬세한 관찰자','수','조용히 스며드는 빗물','말없이 마음을 알아채는 사람',['감수성','공감력'],'gye']
+  };
+  /* 가장 큰 십성 무리 → 세부 성향 (1·2위가 3%p 이내면 '고르게 섞인') */
+  var M={비겁:['자기 중심이 단단한','주관뚜렷'],식상:['표현력이 넘치는','표현력'],재성:['현실 감각이 뛰어난','현실감각'],관성:['책임감이 강한','책임감'],인성:['생각이 깊은','생각깊음'],_tie:['기운이 고르게 섞인','균형감']};
+  /* 오행별 파스텔 (배경, 진한 글자색, 버튼색) */
+  var C={목:['#eaf5ec','#1f5a43','#1f6b45'],화:['#fdeceb','#8a2f3a','#b5475a'],토:['#f8f0de','#6b4b1c','#9a6b25'],금:['#efedf6','#4a4470','#5f5799'],수:['#e8f2fa','#1d4a6e','#2f6a99']};
+
+  function stemOf(c){var d=c&&c.pillars&&c.pillars.day;if(!d)return null;var s=d.stemH||d.stem;return HJ[s]||s;}
+  function typeOf(c){
+    var st=stemOf(c),t=T[st];if(!t)return null;
+    var sh=null;try{sh=root.GuiinTenGodShare&&root.GuiinTenGodShare.share(c)}catch(_){}
+    var m=sh?(sh.tie?M._tie:M[sh.top]):null;
+    return {stem:st,name:t[0],el:t[1],metaphor:t[2],line:t[3],sub:m?m[0]+' '+t[0]:t[0],keywords:[t[4][0],t[4][1]].concat(m?[m[1]]:[]),slug:t[5],color:C[t[1]],top:sh?sh.top:null,tie:sh?!!sh.tie:false};
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+  function track(name){try{root.__guiinTrack&&root.__guiinTrack.send('share',name)}catch(_){}}
+  function cur(){try{return (typeof chart!=='undefined'&&chart&&chart.pillars)?chart:root.chart}catch(_){return root.chart}}
+
+  function cardHTML(c){
+    var t=typeOf(c);if(!t)return '';
+    return '<section class="gType" style="--gt-bg:'+t.color[0]+';--gt-ink:'+t.color[1]+';--gt-btn:'+t.color[2]+'" data-gtype="'+t.slug+'">'+
+      '<div class="gTypeKick">나의 사주 유형 · '+esc(t.stem+t.el)+' 일간</div>'+
+      '<img class="gTypeImg" src="home-today-penguin.webp" alt="" width="132" height="132" loading="lazy">'+
+      '<h3 class="gTypeName">'+esc(t.name)+'</h3>'+
+      '<div class="gTypeSub">'+esc(t.sub)+'</div>'+
+      '<div class="gTypeTags">'+t.keywords.map(function(k){return '<span>#'+esc(k)+'</span>'}).join('')+'</div>'+
+      '<p class="gTypeLine">“'+esc(t.line)+'”<br><small>'+esc(t.metaphor)+' 같은 사주</small></p>'+
+      '<button type="button" class="gTypeBtn gTypeSave" onclick="guiinTypeSave(\'story\')">내 사주 유형 이미지 저장</button>'+
+      '<button type="button" class="gTypeBtn gTypeSend" onclick="guiinTypeSend()">친구는 어떤 사주 유형일까? 보내기</button>'+
+      '<button type="button" class="gTypePost" onclick="guiinTypeSave(\'post\')">게시글용(4:5) 이미지로 저장</button>'+
+      '<div class="gTypeNote">유형은 일간과 가장 강한 십성으로 정해져요 · 같은 사주는 항상 같은 유형</div>'+
+    '</section>';
+  }
+
+  /* ---------- 저장 이미지 (1080×1920 스토리 / 1080×1350 게시글) ---------- */
+  var penguin=null;
+  function loadPenguin(cb){
+    if(penguin&&penguin.complete&&penguin.naturalWidth)return cb(penguin);
+    var im=new Image();im.onload=function(){penguin=im;cb(im)};im.onerror=function(){cb(null)};im.src='home-today-penguin.webp';
+  }
+  function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function drawCard(t,W,H,img){
+    var cv=doc.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d'),F='"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+    var story=H>1500,s=story?1:0.8,cx=W/2;
+    var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fffaf0');g.addColorStop(.55,t.color[0]);g.addColorStop(1,'#fffaf0');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    var y=story?190:120;
+    ctx.fillStyle='#2f5d46';ctx.font='800 '+Math.round(38*s)+'px '+F;ctx.fillText('☘ 귀인사주 · MY SAJU TYPE',cx,y);
+    var isz=Math.round((story?560:430));y+=story?50:30;
+    if(img){ctx.save();ctx.fillStyle='rgba(255,255,255,.75)';rr(ctx,cx-isz/2-20,y-10,isz+40,isz+20,60);ctx.fill();ctx.restore();ctx.drawImage(img,cx-isz/2,y,isz,isz);}
+    y+=isz+(story?110:80);
+    ctx.fillStyle='#5c5446';ctx.font='700 '+Math.round(42*s)+'px '+F;ctx.fillText('나의 사주 유형은',cx,y);
+    y+=story?120:95;
+    ctx.fillStyle=t.color[1];var fs=t.name.length>8?(story?104:86):(story?120:98);ctx.font='900 '+fs+'px '+F;ctx.fillText(t.name,cx,y);
+    y+=story?78:62;
+    ctx.fillStyle='#4a453c';ctx.font='700 '+Math.round(40*s)+'px '+F;ctx.fillText(t.sub===t.name?t.metaphor+' 같은 사주':t.sub,cx,y);
+    /* 키워드 3개 */
+    y+=story?90:70;ctx.font='800 '+Math.round(36*s)+'px '+F;
+    var tags=t.keywords.map(function(k){return '#'+k}),pad=28*s,gap=18,ws=tags.map(function(k){return ctx.measureText(k).width+pad*2}),tot=ws.reduce(function(a,b){return a+b},0)+gap*(tags.length-1),x=cx-tot/2,th=Math.round(66*s);
+    tags.forEach(function(k,i){ctx.fillStyle='rgba(255,255,255,.9)';rr(ctx,x,y-th+16*s,ws[i],th,th/2);ctx.fill();ctx.fillStyle=t.color[1];ctx.fillText(k,x+ws[i]/2,y);x+=ws[i]+gap;});
+    y+=story?120:90;
+    ctx.fillStyle='#3d3830';ctx.font='600 '+Math.round(40*s)+'px '+F;ctx.fillText('“'+t.line+'”',cx,y);
+    if(story&&t.sub!==t.name){y+=70;ctx.fillStyle='#6b6457';ctx.font='600 34px '+F;ctx.fillText(t.metaphor+' 같은 사주',cx,y);}
+    /* 아래 */
+    var by=H-(story?250:170);
+    ctx.fillStyle=t.color[2];rr(ctx,cx-330*s,by-70*s,660*s,100*s,50*s);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='800 '+Math.round(40*s)+'px '+F;ctx.fillText('너는 어떤 사주 유형이야?',cx,by);
+    ctx.fillStyle='#4a453c';ctx.font='700 '+Math.round(38*s)+'px '+F;ctx.fillText('gwiinsaju.com · 내 사주 유형 확인하기',cx,by+(story?110:85));
+    return cv;
+  }
+  root.guiinTypeImage=function(kind,cb){
+    var t=typeOf(cur());if(!t)return cb&&cb(null);
+    loadPenguin(function(img){cb(drawCard(t,1080,kind==='post'?1350:1920,img),t)});
+  };
+  root.guiinTypeSave=function(kind){
+    var c=cur();if(!typeOf(c)){try{root.go&&root.go('saju')}catch(_){}return;}
+    track(kind==='post'?'type_save_post':'type_save_story');
+    root.guiinTypeImage(kind,function(cv,t){if(!cv)return;save(cv,'gwiinsaju-type-'+t.slug+(kind==='post'?'-post':'-story')+'.png');});
+  };
+  function save(cv,name){
+    cv.toBlob(function(blob){if(!blob)return;var file=null;try{file=new File([blob],name,{type:'image/png'})}catch(_){}
+      var ua=navigator.userAgent||'',inApp=/Instagram|NAVER|KAKAOTALK|FBAN|FBAV|Line\//i.test(ua);
+      if(!inApp&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'귀인사주'}).then(function(){track('type_save_shared')}).catch(function(){});return}
+      if(inApp||/iPhone|iPad|Android/i.test(ua)){show(blob,/story/.test(name));return}
+      var a=doc.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;doc.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+    },'image/png');
+  }
+  function show(blob,story){
+    var old=doc.getElementById('guiinImgView');if(old)old.remove();
+    var url=URL.createObjectURL(blob),w=doc.createElement('div');w.id='guiinImgView';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+    w.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,18,16,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+    w.innerHTML='<div style="color:#fff;font-weight:800;font-size:16px;text-align:center;line-height:1.5;margin-bottom:10px">그림을 길게 눌러 "사진에 저장"을 눌러 주세요</div>'+
+      '<img alt="귀인사주 사주 유형 카드" style="max-width:100%;max-height:'+(story?'66vh':'60vh')+';border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4);-webkit-touch-callout:default;user-select:auto">'+
+      '<div style="color:#e9e4d6;font-size:13.5px;text-align:center;line-height:1.6;margin-top:10px">'+(story?'저장한 뒤 인스타그램 → 스토리 → 사진 선택에서 올리면 돼요':'저장한 사진을 친구에게 보내거나 인스타에 올려 보세요')+'</div>'+
+      '<button type="button" style="margin-top:14px;min-height:44px;padding:0 28px;border-radius:999px;border:0;background:#fff;color:#222;font-weight:800">닫기</button>';
+    w.querySelector('img').src=url;
+    var close=function(){w.remove();URL.revokeObjectURL(url)};
+    w.querySelector('button').addEventListener('click',close);w.addEventListener('click',function(e){if(e.target===w)close()});
+    doc.body.appendChild(w);
+  }
+
+  /* ---------- 링크 보내기 ---------- */
+  function shareText(t){return '나는 「'+t.name+'」 유형이래 · '+t.metaphor+' 같은 사주 ✨\n“'+t.line+'”\n너는 어떤 사주 유형이야? 생일만 넣으면 30초 👀';}
+  root.guiinTypeShareInfo=function(c){var t=typeOf(c||cur());if(!t)return null;return {title:'나는 '+t.name+' | 귀인사주',text:shareText(t),url:'https://gwiinsaju.com/s-'+t.slug+'?utm_source=share&utm_medium=type'};};
+  root.guiinTypeSend=async function(){
+    var info=root.guiinTypeShareInfo();if(!info)return;
+    track('type_send_open');
+    try{
+      if(navigator.share){await navigator.share(info);track('type_send_done');return}
+      if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(info.text+'\n'+info.url);track('type_send_copy');toast('문구와 주소를 복사했어요. 친구에게 붙여 넣어 보내 주세요.');return}
+      root.prompt('아래 주소를 복사해 주세요.',info.url);
+    }catch(e){
+      if(e&&e.name==='AbortError'){track('type_send_cancel');return}
+      try{await navigator.clipboard.writeText(info.text+'\n'+info.url);track('type_send_copy');toast('문구와 주소를 복사했어요.')}catch(_){root.prompt('아래 주소를 복사해 주세요.',info.url)}
+    }
+  };
+  function toast(m){try{if(typeof root.guiinMiniToast==='function')return root.guiinMiniToast(m)}catch(_){}try{guiinMiniToast(m)}catch(_){}}
+
+  root.GuiinType={of:typeOf,cardHTML:cardHTML,TYPES:T};
+  root.guiinTypeCardHTML=cardHTML;
+  /* 기존 '스토리 카드' 버튼도 같은 유형 카드로 (이미지 디자인 하나로 통일) */
+  root.guiinSaveStoryCard=function(){root.guiinTypeSave('story')};
+})(typeof window!=='undefined'?window:globalThis);
