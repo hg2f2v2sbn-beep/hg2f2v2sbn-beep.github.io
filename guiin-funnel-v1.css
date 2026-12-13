@@ -214,3 +214,18 @@ html body #guiinJourney.gjHero .gjOheng.gjBig{display:block;margin-top:14px;padd
 
 .gInvChk{display:flex;align-items:center;gap:8px;font-size:14px;color:#33413a;padding:10px 12px;border:1px solid #e3dccb;border-radius:12px;background:#fff}
 .gInvChk input{width:18px;height:18px;accent-color:#1f6b45}
+/* 12/13 사주 유형 카드 */
+.gType{margin:14px 0;padding:20px 16px 16px;border-radius:22px;background:linear-gradient(180deg,var(--gt-bg),#fffdf7);border:1px solid rgba(0,0,0,.06);text-align:center;box-shadow:0 6px 18px rgba(60,50,30,.06)}
+.gTypeKick{font-size:13px;font-weight:800;color:var(--gt-ink);opacity:.85}
+.gTypeImg{display:block;margin:8px auto 2px;width:132px;height:132px;object-fit:contain}
+.gTypeName{margin:4px 0 2px;font-size:28px;line-height:1.25;font-weight:900;color:var(--gt-ink);word-break:keep-all}
+.gTypeSub{font-size:14px;color:#5c5446;font-weight:700}
+.gTypeTags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 8px}
+.gTypeTags span{font-size:13px;font-weight:800;color:var(--gt-ink);background:#fff;border-radius:999px;padding:5px 11px;border:1px solid rgba(0,0,0,.06)}
+.gTypeLine{margin:4px 0 12px;font-size:15px;line-height:1.6;color:#3d3830;word-break:keep-all}
+.gTypeLine small{font-size:12.5px;color:#7a7364}
+.gTypeBtn{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:14px;font-size:15.5px;font-weight:800;cursor:pointer}
+.gTypeSave{background:var(--gt-btn);color:#fff;border:0}
+.gTypeSend{background:#fff;color:var(--gt-ink);border:1.5px solid var(--gt-btn)}
+.gTypePost{margin-top:8px;background:none;border:0;color:#6b6457;font-size:13px;text-decoration:underline;cursor:pointer;min-height:36px}
+.gTypeNote{font-size:11.5px;color:#8a8270;margin-top:4px;line-height:1.5}

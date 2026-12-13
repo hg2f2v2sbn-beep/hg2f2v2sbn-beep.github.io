@@ -5454,9 +5454,9 @@ function renderResult(){
   const manseTop=guiinRenderManse(c,{title:c.input.name+'님의 만세력',eyebrow:'내 사주'})+guiinStarGuideButtonHTML(c);
   let body='';
   if(!hasPremiumLifetime()){
-    if(currentTab==='summary') body=manseTop+visualHero+guiinFreeSummaryHTML(c)+premiumSampleHTML(c);
+    if(currentTab==='summary') body=manseTop+visualHero+guiinFreeSummaryHTML(c)+(typeof guiinTypeCardHTML==='function'?guiinTypeCardHTML(c):'')+premiumSampleHTML(c);
     else body=manseTop+visualHero+`<div class="easyIntro card"><div class="easyKicker">프리미엄 심층 풀이</div><h2>${esc(c.input.name)}님의 실제 ${currentTab==='personality'?'성격·기질':currentTab==='fields'?'직업·재물·연애':currentTab==='stars'?'신살·귀인':currentTab==='flow'?'대운·세운':'사주 원국'} 해석은 결제 후 열립니다.</h2><p>결제 전에는 실제 명식에서 계산된 일부 결과와 풀이 예시 1개만 보여드리고, 핵심 심층 해석과 연·월 타이밍은 잠금 상태로 유지합니다.</p></div>`+premiumSampleHTML(c);
-  }else if(currentTab==='summary') body=manseTop+visualHero+longSummaryHTML(c)+personalityReport(c)+fieldsReport(c);
+  }else if(currentTab==='summary') body=manseTop+visualHero+longSummaryHTML(c)+(typeof guiinTypeCardHTML==='function'?guiinTypeCardHTML(c):'')+personalityReport(c)+fieldsReport(c);
   else if(currentTab==='personality') body=visualHero+personalityReport(c);
   else if(currentTab==='fields') body=visualHero+fieldsReport(c);
   else if(currentTab==='stars') body=visualHero+starDetails(c)+foundationReport(c);
@@ -5493,6 +5493,8 @@ function guiinShareDm(){
     const H={'갑':'甲','을':'乙','병':'丙','정':'丁','무':'戊','기':'己','경':'庚','신':'辛','임':'壬','계':'癸'},d=c.pillars.day;
     const D=GUIIN_SHARE_DM[d.stemH]||GUIIN_SHARE_DM[d.stem]||GUIIN_SHARE_DM[H[d.stem]];if(!D)return null;
     let one='';try{const R=window.GuiinPortrait&&window.GuiinPortrait.read(c);const r=R&&R.rows&&R.rows.find(x=>x.k==='넌 이런 사람이야');if(r&&r.t){const m=String(r.t).match(/^[^.!?]*[.!?]/);one=(m?m[0]:String(r.t)).trim();if(one.length>70)one=one.slice(0,68)+'…'}}catch(_e){}
+    /* 12/13: 사주 유형 카드가 있으면 같은 유형 이름으로 보낸다 */
+    try{const ti=window.guiinTypeShareInfo&&window.guiinTypeShareInfo(c);if(ti)return ti;}catch(_e){}
     const text='나는 '+D[0]+D[1]+' 일간, '+D[3]+' 같은 사람이래 '+D[4]+(one?'\n“'+one+'”':'')+'\n너는 무슨 일간이야? 👀 생일만 넣으면 30초';
     return {title:'나는 '+D[0]+D[1]+' 일간 | 귀인사주',text,url:'https://gwiinsaju.com/s-'+D[2]};
   }catch(_e){return null}
@@ -5504,7 +5506,7 @@ async function guiinShareResult(kind){
   const text=dm?dm.text:isCompat
     ?'우리 궁합 봤는데 은근 맞는 말이 많아 😳 너도 궁금한 사람이랑 생일 넣어 봐 💞'
     :'일간·월령·오행·십신·대운을 연결해서 읽는 귀인사주 평생사주를 확인해보세요.';
-  try{window.__guiinTrack&&window.__guiinTrack.send('share',dm?'dm_'+dm.url.split('s-')[1]:(isCompat?'compat_link':'saju_link'))}catch(_e){}
+  try{window.__guiinTrack&&window.__guiinTrack.send('share',dm?'dm_'+dm.url.split('s-')[1].split('?')[0]:(isCompat?'compat_link':'saju_link'))}catch(_e){}
   const url=dm?dm.url:guiinPublicShareUrl();
   try{
     if(navigator.share){
@@ -13844,6 +13846,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 </style>
 <script id="GUIIN_B3_FIX_V1" src="guiin-b3-fix.js?v=20261020-b9"></script>
 <script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261212-private"></script>
+<script id="GUIIN_SHARE_TYPE_V1" src="guiin-share-type-v1.js?v=20261213-type"></script>
 <style id="guiin-ui-products-v1">
 /* 홈 판매 상품 2카드 + 상품·이용권 안내 화면 (UI 전용, 기능 변경 없음) */
 .homeProductReview.duo{padding:15px 12px 12px}
@@ -14338,7 +14341,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
   }catch(_e){}
 })();
 </script>
-<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261212-private">
+<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261213-type">
 <script src="guiin-funnel-v1.js?v=20261209-yearbar" defer></script>
 <script src="guiin-invite-v1.js?v=20261212-private" defer></script>
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
