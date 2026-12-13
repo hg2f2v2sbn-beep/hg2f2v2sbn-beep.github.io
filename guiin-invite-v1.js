@@ -15,8 +15,21 @@
   /* ---------- 1) 초대 링크 만들기 ---------- */
   var busy=false;
   /* 12/12: 보내기 전에 무엇이 전달되는지 보여 주고, 태어난 시간은 직접 고를 때만 함께 보낸다(기본: 안 보냄) */
-  root.guiinInviteCreate=function(){
-    var c=null;try{c=(typeof chart!=="undefined"&&chart)?chart:root.chart}catch(_){c=root.chart}
+  /* 12/13: 궁합 화면에서 누르면 '나' 칸에 넣은 정보로 초대 (사주를 먼저 안 봐도 됨) */
+  var fromMatch=false;
+  function srcChart(){
+    if(fromMatch){
+      var ok=["aYear","aMonth","aDay"].every(function(id){return String(($(id)||{}).value||"").trim()!==""});
+      var nm=String(($("aName")||{}).value||"").trim();
+      if(!ok||!nm){var m=$("gInvMatchMsg");if(m)m.textContent="위 '나' 칸에 이름과 생년월일을 먼저 넣어 주세요.";try{($(nm?"aYear":"aName")||{}).focus()}catch(_){}return false;}
+      try{return root.GuiinSaju.calculate(root.profileInput("a"))}catch(_){return null}
+    }
+    try{return (typeof chart!=="undefined"&&chart)?chart:root.chart}catch(_){return root.chart}
+  }
+  root.guiinInviteFromMatch=function(){var m=$("gInvMatchMsg");if(m)m.textContent="";track("share","invite_open_match");root.guiinInviteCreate("match");};
+  root.guiinInviteCreate=function(src){
+    fromMatch=(src==="match");
+    var c=srcChart();if(c===false)return;
     if(!c||!c.input){popup("먼저 내 사주를 봐야 초대 링크를 만들 수 있어요.","궁합 초대");try{root.go&&root.go("home")}catch(_){}return;}
     var hasHour=!c.input.hourUnknown&&c.input.hour!=null&&c.input.hour!=="";
     var old=$("gInvAsk");if(old)old.remove();
@@ -32,7 +45,7 @@
     var withHour=!!($("gInvHour")&&$("gInvHour").checked);
     var ask=$("gInvAsk");if(ask)ask.remove();doc.body.classList.remove("gInvOpen");
     if(busy)return;
-    var c=null;try{c=(typeof chart!=="undefined"&&chart)?chart:root.chart}catch(_){c=root.chart}
+    var c=srcChart();if(c===false)return;
     if(!c||!c.input){popup("먼저 내 사주를 봐야 초대 링크를 만들 수 있어요.","궁합 초대");try{root.go&&root.go("home")}catch(_){}return;}
     var i=c.input,name=String(i.name||"").trim();
     if(!name||name==="사용자"){popup("초대 링크에는 내 이름이 필요해요. 이름을 넣고 사주를 다시 봐 주세요.","궁합 초대");try{root.go&&root.go("saju")}catch(_){}return;}
