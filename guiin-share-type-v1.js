@@ -135,6 +135,65 @@
   };
   function toast(m){try{if(typeof root.guiinMiniToast==='function')return root.guiinMiniToast(m)}catch(_){}try{guiinMiniToast(m)}catch(_){}}
 
+  /* ---------- 12/13 3단계: 공유 링크로 들어온 사람 전용 첫 화면 ----------
+   * s-○○ 페이지 → /?utm_source=share&utm_medium=type&utm_campaign=<slug>&from=type-<slug>#home
+   * 예전 링크(utm_medium=dm)도 같은 화면. 초대 링크(?inv=)와 이미 사주를 본 사람에게는 띄우지 않는다. */
+  var SLUG={};Object.keys(T).forEach(function(k){SLUG[T[k][5]]=k});
+  function landSlug(){
+    try{var q=new URLSearchParams(location.search);if(q.get('inv'))return null;
+      var f=q.get('from')||'',m=f.match(/^type-([a-z]+)$/);if(m&&SLUG[m[1]])return m[1];
+      if(q.get('utm_source')==='share'&&/^(dm|type)$/.test(q.get('utm_medium')||'')&&SLUG[q.get('utm_campaign')])return q.get('utm_campaign');
+    }catch(_){}return null;
+  }
+  function landSeen(sl){try{var k='guiin_land_type_'+sl;if(sessionStorage.getItem(k))return true;sessionStorage.setItem(k,'1')}catch(_){}return false;}
+  function landShow(sl){
+    var st=SLUG[sl],t=T[st],col=C[t[1]];if(!t)return;
+    var old=doc.getElementById('gLandSheet');if(old)old.remove();
+    var w=doc.createElement('div');w.id='gLandSheet';w.className='gInvSheet gLand';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+    w.style.setProperty('--gl-ink',col[1]);w.style.setProperty('--gl-btn',col[2]);w.style.setProperty('--gl-bg',col[0]);
+    w.innerHTML='<div class="gInvBox"><button type="button" class="gInvX" aria-label="닫기" data-x>×</button>'+
+      '<div class="gInvKick">💌 친구가 보낸 사주 유형</div>'+
+      '<div class="gLandType"><img src="home-today-penguin.webp" alt="" width="96" height="96"><div><small>친구는</small><b>'+esc(t[0])+'</b><span>'+esc(t[2])+' 같은 사주</span></div></div>'+
+      '<h3>친구의 사주 유형을 확인했어요.<br>당신은 어떤 유형인가요?</h3>'+
+      '<input id="gLandBirth" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="생년월일 8자리 (예: 19980315)">'+
+      '<div class="gInvSeg" id="gLandG"><button type="button" class="on" data-v="여">여성</button><button type="button" data-v="남">남성</button></div>'+
+      '<div class="gInvMsg" id="gLandMsg"></div>'+
+      '<button type="button" class="gInvGo" id="gLandGo">무료로 내 유형 보기 ›</button>'+
+      '<button type="button" class="gLandCompat" id="gLandCompat">친구랑 궁합도 보기</button>'+
+      '<div class="gInvNote">회원가입 없이 30초 · 태어난 시간은 몰라도 돼요</div></div>';
+    doc.body.appendChild(w);doc.body.classList.add('gInvOpen');
+    var close=function(){w.remove();doc.body.classList.remove('gInvOpen')};
+    w.querySelector('[data-x]').addEventListener('click',function(){track('land_type_close');close()});
+    w.addEventListener('click',function(e){if(e.target===w){track('land_type_close');close()}});
+    w.querySelectorAll('#gLandG button').forEach(function(b){b.addEventListener('click',function(){w.querySelectorAll('#gLandG button').forEach(function(x){x.classList.toggle('on',x===b)})})});
+    w.querySelector('#gLandCompat').addEventListener('click',function(){track('land_type_compat');close();try{root.go&&root.go('match')}catch(_){}});
+    w.querySelector('#gLandGo').addEventListener('click',function(){
+      var raw=String(doc.getElementById('gLandBirth').value||'').replace(/\D/g,''),msg=doc.getElementById('gLandMsg');
+      var y=+raw.slice(0,4),mo=+raw.slice(4,6),d=+raw.slice(6,8),dt=new Date(y,mo-1,d),now=new Date();
+      if(raw.length!==8||y<1900||dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d||dt>now){msg.textContent='생년월일 8자리를 정확히 넣어 주세요. 예) 19980315';return}
+      var g=(w.querySelector('#gLandG .on')||{}).getAttribute?w.querySelector('#gLandG .on').getAttribute('data-v'):'여';
+      track('land_type_submit');close();
+      try{
+        root.go&&root.go('saju');
+        var set=function(id,v){var e=doc.getElementById(id);if(e){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}};
+        set('year',y);set('month',mo);set('day',d);set('hour','');set('minute','');
+        var hu=doc.getElementById('hourUnknown');if(hu&&!hu.checked){hu.checked=true;hu.dispatchEvent(new Event('change',{bubbles:true}))}
+        var gb=doc.querySelector('#genderSeg button[data-v="'+g+'"]');if(gb&&!gb.classList.contains('on'))gb.click();
+        var cs=doc.querySelector('#calendarSeg button[data-v="양력"]');if(cs&&!cs.classList.contains('on'))cs.click();
+        if(typeof root.submitSaju==='function')root.submitSaju();
+      }catch(_){}
+    });
+    track('land_type_view');
+  }
+  function landInit(){
+    var sl=landSlug();if(!sl)return;
+    var hasChart=false;try{var c=cur();hasChart=!!(c&&c.pillars)}catch(_){}
+    if(hasChart||landSeen(sl))return;
+    setTimeout(function(){if(!doc.getElementById('gInvSheet'))landShow(sl)},600);
+  }
+  root.guiinLandType=landShow;
+  if(doc.readyState==='complete')landInit();else root.addEventListener('load',landInit);
+
   root.GuiinType={of:typeOf,cardHTML:cardHTML,TYPES:T};
   root.guiinTypeCardHTML=cardHTML;
   /* 기존 '스토리 카드' 버튼도 같은 유형 카드로 (이미지 디자인 하나로 통일) */
