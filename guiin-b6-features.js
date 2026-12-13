@@ -135,9 +135,9 @@
   function footer(ctx,W,H){ctx.fillStyle='#8a7d66';ctx.font='500 26px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';ctx.fillText('gwiinsaju.com · 사주는 참고용 해석이야',64,H-64)}
   function sajuImage(c){
     var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
-    var name=given(c.input&&c.input.name)||'나';cardBase(ctx,W,H,name+'의 사주');
-    var P=c.pillars||{},keys=['hour','day','month','year'],lab={hour:'시주',day:'일주',month:'월주',year:'년주'};
-    var x0=64,cw=(W-128)/4,y0=250;
+    /* 12/12: 저장 이미지에는 이름과 네 기둥(생년월일을 거꾸로 알 수 있음)을 넣지 않는다 → 일주 하나만 */cardBase(ctx,W,H,'나의 사주');
+    var P=c.pillars||{},keys=['day'],lab={hour:'시주',day:'나의 일주',month:'월주',year:'년주'};
+    var x0=290,cw=500,y0=250;
     keys.forEach(function(k,i){var p=P[k];var x=x0+i*cw;ctx.fillStyle=k==='day'?'#fff3cf':'#ffffff';ctx.fillRect(x+8,y0,cw-16,300);ctx.strokeStyle='#e5d6b0';ctx.lineWidth=2;ctx.strokeRect(x+8,y0,cw-16,300);
       ctx.fillStyle='#6b5a3a';ctx.font='600 28px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.fillText(lab[k],x+cw/2,y0+44);
       if(p){ctx.font='800 92px "Noto Serif KR","Apple SD Gothic Neo",serif';ctx.fillStyle=EL_COLOR[p.stemEl]||'#2d200c';ctx.fillText(p.stemH||p.stem||'',x+cw/2,y0+150);ctx.fillStyle=EL_COLOR[p.branchEl]||'#2d200c';ctx.fillText(p.branchH||p.branch||'',x+cw/2,y0+260)}
@@ -153,7 +153,7 @@
   }
   function matchImage(m){
     var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
-    var an=given(m.a.input&&m.a.input.name),bn=given(m.b.input&&m.b.input.name);cardBase(ctx,W,H,an+' ♥ '+bn+' 궁합');
+    var an=given(m.a.input&&m.a.input.name),bn=given(m.b.input&&m.b.input.name);cardBase(ctx,W,H,'우리 둘의 궁합');
     ctx.fillStyle='#c0392b';ctx.font='900 160px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';ctx.fillText(String(m.score||'-')+'점',64,400);
     var y=500;ctx.fillStyle='#2d200c';ctx.font='700 34px "Apple SD Gothic Neo","Noto Sans KR",sans-serif';
     var ms=null;try{ms=typeof guiinCompatMetricsV56==='function'?guiinCompatMetricsV56(m.a,m.b):null}catch(_e){}

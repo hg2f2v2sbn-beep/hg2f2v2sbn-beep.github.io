@@ -2439,7 +2439,7 @@ html.gsMenuOpen,body.gsMenuOpen{overflow:hidden!important;overscroll-behavior:no
     <button type="button" onclick="guiinShareResult('saju')">공유하기</button>
     <button type="button" class="primaryAction" onclick="go('ask')" data-guiin-nav="ask">AI로 더 묻기</button>
     <!-- 12/10: 서버 /health 가 compatInviteReady:true 일 때만 guiin-invite-v1.js 가 보이게 켠다 -->
-    <button type="button" class="gInvBtn" hidden onclick="guiinInviteCreate()"><b>💞 친구·애인에게 궁합 초대 보내기</b><small>상대는 생년월일만 넣으면 돼요 · 내 이름·생일이 함께 전달돼요</small></button>
+    <button type="button" class="gInvBtn" hidden onclick="guiinInviteCreate()"><b>💞 친구·애인에게 궁합 초대 보내기</b><small>상대는 생년월일만 넣으면 돼요 · 상대 화면엔 내 이름만 보여요</small></button>
   </div>
   <div id="resultView"></div>
 </section>
@@ -5988,7 +5988,7 @@ function submitMatch(preset){
   if(am){setFormMessage('matchFormMsg','내 정보: '+am);showGuiinPopup('내 정보: '+am,'궁합 정보를 다시 확인해 주세요');try{guiinMarkBirthError('a',am)}catch(_e){}return;}
   const bm=validateBirthInput(bi,{label:'상대방 생년월일',calendar:'양력'});
   if(bm){setFormMessage('matchFormMsg','상대방 정보: '+bm);showGuiinPopup('상대방 정보: '+bm,'궁합 정보를 다시 확인해 주세요');try{guiinMarkBirthError('b',bm)}catch(_e){}return;}
-  const mv=$('matchView');if(mv)mv.innerHTML=resultLoadingHTML((ai.name||'나')+' · '+(bi.name||'상대방'));go('matchResult');const a=GuiinSaju.calculate(ai), b=GuiinSaju.calculate(bi);
+  const mv=$('matchView');if(mv)mv.innerHTML=resultLoadingHTML((ai.name||'나')+' · '+(bi.name||'상대방'));go('matchResult');/* 12/12 초대 링크 궁합: 상대(초대한 사람) 생년월일은 화면·기기에 남기지 않는다 */   if(!preset&&window.__guiinInvitePartner){bi._inv=true;window.__guiinInvitePartner=false;}   const a=GuiinSaju.calculate(ai), b=GuiinSaju.calculate(bi);   if(bi._inv&&b&&b.input)b.input._inv=true;
   try{
     Promise.allSettled([
       window.GuiinMemberData?.syncProfile?.(a),
@@ -6009,13 +6009,13 @@ function submitMatch(preset){
   const pairLead=pairStructure?.archetype?`${pairStructure.archetype}. ${pairStructure.oppositeTemp?'서로 다른 계절의 온도는 끌림이 될 수 있지만 실제 생활 조율을 함께 봐야 합니다.':'성격과 생활 리듬의 합을 함께 봐야 합니다.'}`:(pairNow?.fit||'두 사람의 생활 패턴을 함께 확인해 보세요.');
   const _bandV=guiinCompatBand(score,compatMetrics.q&&compatMetrics.q.sig),_why=(()=>{try{return guiinCompatWhyV1(a,b)}catch(_e){return []}})();
   matchBaseHTML=`<div class="matchHero card"><h3>${esc(_bandV.title||matchHeadline)}</h3><p data-verdict="1">${esc(_bandV.verdict||pairLead)}</p>${_why.length?`<div class="compatWhy" style="text-align:left;margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.65);font-size:14px;line-height:1.6"><b style="display:block;margin-bottom:4px">이렇게 본 이유</b>${_why.map(t=>`<p style="margin:4px 0">· ${esc(t)}</p>`).join('')}</div>`:''}<div class="matchArt"><img loading="lazy" decoding="async" src="guiin-compat-friends.webp" alt=""></div><div style="font-size:9px;margin-top:7px">귀인사주 참고 궁합 지수</div><div class="score">♥ ${score}<small>점</small></div></div>
-   <div class="infoCard card"><div class="pair"><div class="person"><b>나<br>${esc(a.input.name)}</b><br>${a.input.year}.${a.input.month}.${a.input.day}<br>${a.input.gender==='여'?'여성':'남성'}</div><div class="heartSvg">${ICONS.heart}</div><div class="person b"><b>상대방<br>${esc(b.input.name)}</b><br>${b.input.year}.${b.input.month}.${b.input.day}<br>${b.input.gender==='여'?'여성':'남성'}</div></div></div>
+   <div class="infoCard card"><div class="pair"><div class="person"><b>나<br>${esc(a.input.name)}</b><br>${a.input.year}.${a.input.month}.${a.input.day}<br>${a.input.gender==='여'?'여성':'남성'}</div><div class="heartSvg">${ICONS.heart}</div><div class="person b"><b>상대방<br>${esc(b.input.name)}</b><br>${b.input._inv?'생년월일 비공개':`${b.input.year}.${b.input.month}.${b.input.day}`}<br>${b.input.gender==='여'?'여성':'남성'}</div></div></div>
    <div class="infoCard card"><h3>세부 궁합 지수</h3>${[['연애·끌림',love,'pink'],['성격·대화',personality,'mint'],['돈·생활',money,'gold'],['장기조율',future,'purple']].map(x=>`<div class="scoreRow"><span>${x[0]}</span><div class="scoreBar"><i class="${x[2]}" style="width:${x[1]}%"></i></div><b>${x[1]}</b></div>`).join('')}</div>`+
    guiinRenderMansePair(a,b);
   if(typeof GuiinCompat==='undefined') throw new Error('compatibility-interpreter.js가 로드되지 않았습니다.');
   matchMeta.aiRelationship=aiRelationship;
   matchAnalysis=GuiinCompat.build(a,b,score);
-  try{localStorage.setItem('guiin_last_match_v1',JSON.stringify({a:ai,b:bi,at:Date.now()}));}catch(_e){}
+  try{if(bi._inv){sessionStorage.setItem('guiin_last_match_inv_v1',JSON.stringify({a:ai,b:bi,at:Date.now()}));}else{localStorage.setItem('guiin_last_match_v1',JSON.stringify({a:ai,b:bi,at:Date.now()}));try{sessionStorage.removeItem('guiin_last_match_inv_v1')}catch(_e2){}}}catch(_e){}
   GUIIN_VERIFIED_ENTITLEMENTS.compat=false;GUIIN_PAID_RESOURCE_CONTEXT.PREMIUM_COMPAT=null;
   matchTab='summary';
   renderCompatCards();
@@ -6966,7 +6966,7 @@ function closeCompatPay(){$('compatSheet')?.classList.remove('on');}
    마지막으로 본 궁합 입력값을 이 기기에 저장해 두었다가, 결과 화면이 비어 있으면 같은 값으로 다시 계산한다(결제 때와 같은 키). */
 function guiinRestoreLastMatch(){
  if(matchMeta&&matchAnalysis)return true;
- let saved=null;try{saved=JSON.parse(localStorage.getItem('guiin_last_match_v1')||'null');}catch(_e){}
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem('guiin_last_match_inv_v1')||'null')||JSON.parse(localStorage.getItem('guiin_last_match_v1')||'null');}catch(_e){}
  if(!saved||!saved.a||!saved.b)return false;
  try{submitMatch({a:saved.a,b:saved.b});}catch(_e){return false;}
  return !!(matchMeta&&matchAnalysis);
@@ -13843,7 +13843,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 .guiinSeenBar span{flex:1}.guiinSeenBar button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #b9d5c3;background:#fff;color:#1f5a43;font-weight:800}
 </style>
 <script id="GUIIN_B3_FIX_V1" src="guiin-b3-fix.js?v=20261020-b9"></script>
-<script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261211-story2"></script>
+<script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261212-private"></script>
 <style id="guiin-ui-products-v1">
 /* 홈 판매 상품 2카드 + 상품·이용권 안내 화면 (UI 전용, 기능 변경 없음) */
 .homeProductReview.duo{padding:15px 12px 12px}
@@ -14338,9 +14338,9 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
   }catch(_e){}
 })();
 </script>
-<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261210-inv">
+<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261212-private">
 <script src="guiin-funnel-v1.js?v=20261209-yearbar" defer></script>
-<script src="guiin-invite-v1.js?v=20261210-ready" defer></script>
+<script src="guiin-invite-v1.js?v=20261212-private" defer></script>
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
 <link rel="stylesheet" href="guiin-conv-v2.css?v=20261210-sticky">
 <script src="guiin-conv-v2.js?v=20261209-share" defer></script>
