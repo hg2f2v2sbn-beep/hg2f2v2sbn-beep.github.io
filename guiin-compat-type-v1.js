@@ -82,6 +82,10 @@
     if(cache[k])return go(cache[k]);prep(t,go);
   };
   function deliver(blob,name){
+    if(root.guiinInstaDirect&&root.guiinInstaDirect(blob,function(){fallback(blob,name)},'rel'))return;
+    fallback(blob,name);
+  }
+  function fallback(blob,name){
     var ua=navigator.userAgent||'',inApp=/Instagram|NAVER|KAKAOTALK|FBAN|FBAV|Line\//i.test(ua),file=null;try{file=new File([blob],name,{type:'image/png'})}catch(_){}
     if(!inApp&&file&&navigator.canShare&&navigator.canShare({files:[file]})){track('rel_share_open');navigator.share({files:[file]}).then(function(){track('rel_share_done')}).catch(function(e){if(e&&e.name==='AbortError'){track('rel_share_cancel');return}view(blob)});return}
     if(inApp||/iPhone|iPad|Android/i.test(ua))return view(blob);
