@@ -118,7 +118,35 @@
     if(kind!=='post'&&cache[t.key+':story'])return deliver(cache[t.key+':story'],name,true,t);
     root.guiinTypeImage(kind,function(cv){if(!cv)return;cv.toBlob(function(b){if(b)deliver(b,name,kind!=='post',t)},'image/png')},t);
   };
+  /* 12/14: 아이폰은 '인스타 스토리에 올리기'를 누르면 카드 그림을 복사하고 바로 인스타 스토리 카메라를 연다.
+   * 인스타가 열리면 '스티커 추가(붙여넣기)' 안내가 떠서 카드가 바로 들어간다. 복사가 안 되거나 인스타가 안 열리면 기존 방식(공유창·저장)으로. */
+  function isIOS(){var ua=navigator.userAgent||'';return /iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)}
+  function hint(msg){
+    var old=doc.getElementById('gIgHint');if(old)old.remove();
+    var h=doc.createElement('div');h.id='gIgHint';h.setAttribute('role','status');
+    h.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100001;max-width:340px;width:calc(100% - 32px);background:rgba(20,20,20,.92);color:#fff;border-radius:16px;padding:14px 16px;font-size:14.5px;font-weight:700;line-height:1.5;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+    h.textContent=msg;doc.body.appendChild(h);setTimeout(function(){if(h.parentNode)h.remove()},6000);
+  }
+  root.guiinInstaDirect=function(blob,onFail,tag){
+    tag=tag||'story';
+    if(!isIOS()||!blob||!navigator.clipboard||!navigator.clipboard.write||typeof root.ClipboardItem!=='function')return false;
+    var item;try{item=new root.ClipboardItem({'image/png':blob})}catch(_){return false}
+    navigator.clipboard.write([item]).then(function(){
+      track(tag+'_direct_copy');
+      hint('카드를 복사했어요 ✨ 인스타가 열리면 위에 뜨는 "스티커 추가"를 눌러 주세요');
+      var left=false,onHide=function(){if(doc.visibilityState==='hidden')left=true};
+      doc.addEventListener('visibilitychange',onHide);
+      setTimeout(function(){location.href='instagram://story-camera'},400);
+      setTimeout(function(){doc.removeEventListener('visibilitychange',onHide);if(!left){track(tag+'_direct_noapp');onFail&&onFail()}},2600);
+    }).catch(function(){track(tag+'_direct_copy_fail');onFail&&onFail()});
+    return true;
+  };
   function deliver(blob,name,story,t){
+    var e=env(),file=null;try{file=new File([blob],name,{type:'image/png'})}catch(_){}
+    if(story&&root.guiinInstaDirect(blob,function(){fallback(blob,name,story,t)},'story'))return;
+    fallback(blob,name,story,t);
+  }
+  function fallback(blob,name,story,t){
     var e=env(),file=null;try{file=new File([blob],name,{type:'image/png'})}catch(_){}
     if(!e.inApp&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
       navigator.share({files:[file]}).then(function(){track(story?'story_share_done':'type_save_shared')}).catch(function(err){

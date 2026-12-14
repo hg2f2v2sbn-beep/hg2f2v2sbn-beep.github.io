@@ -6,6 +6,7 @@ BASE = 'http://localhost:8771'
 OUT = os.environ.get('SHOT_DIR', '/tmp/share-type'); os.makedirs(OUT, exist_ok=True)
 res = []
 def ok(c, m): res.append(('PASS' if c else 'FAIL') + '  ' + m)
+CLIP_MOCK = """window.__clip=[];window.__clipOK=false;window.ClipboardItem=function(o){this.types=Object.keys(o);this.o=o};try{Object.defineProperty(navigator,'clipboard',{value:{write:(items)=>{window.__clip.push(items.map(i=>i.types).flat());return window.__clipOK?Promise.resolve():Promise.reject(new Error('denied'))},writeText:(t)=>{window.__copied=t;return Promise.resolve()}}})}catch(e){}"""
 SHARE_MOCK = """window.__shares=[];navigator.canShare=(d)=>!!(d&&d.files&&d.files.length);navigator.share=(d)=>{window.__shares.push({files:(d.files||[]).map(f=>({n:f.name,t:f.type,s:f.size})),url:d.url||null,at:performance.now()});return Promise.resolve()};"""
 CALC = "(CALC)=>{window.chart=GuiinSaju.calculate({name:'홍길동',calendar:'양력',year:1988,month:8,day:18,hour:9,minute:20,hourUnknown:false,gender:'여',dayBoundary:'23',trueSolarApply:false,longitude:126.98});try{chart=window.chart}catch(e){};currentTab='summary';go('result');renderResult();}"
 IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
@@ -15,6 +16,7 @@ INSTA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.
 
 def page(b, ua, share=False):
     ctx = b.new_context(user_agent=ua, viewport={'width': 390, 'height': 844})
+    ctx.add_init_script(CLIP_MOCK)
     if share: ctx.add_init_script(SHARE_MOCK)
     else: ctx.add_init_script("navigator.share=undefined;navigator.canShare=undefined;")
     # 앱 주소(kakaotalk://, intent://, instagram://)로 이동하려는 순간을 기록하고 실제 이동은 막는다
@@ -35,6 +37,45 @@ def page(b, ua, share=False):
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    # A0. 12/14 아이폰: 누르면 카드 복사 → 바로 인스타 스토리 카메라
+    for ua, label in [(IOS, 'safari-ios'), (KAKAO, 'kakao-ios'), (INSTA, 'instagram-ios')]:
+        ctx, pg, errs, sent = page(b, ua, share=True)
+        pg.goto(BASE + '/index.html'); pg.wait_for_timeout(2500); pg.evaluate(CALC, None); pg.wait_for_timeout(1500)
+        pg.evaluate("window.__clipOK=true"); pg.click('#resultView .gTypeSave'); pg.wait_for_timeout(900)
+        clip = pg.evaluate("window.__clip")
+        ok(clip == [['image/png']], f'[{label}] 누르면 카드 그림(png) 복사 {clip}')
+        ok(any(x.get('nav', '').startswith('instagram://story-camera') for x in sent), f'[{label}] 바로 인스타 스토리 카메라 열기')
+        ok('스티커 추가' in (pg.evaluate("(document.getElementById('gIgHint')||{}).textContent||''")), f'[{label}] "스티커 추가" 안내')
+        ok(pg.evaluate("window.__shares.length") == 0 and not pg.evaluate("!!document.getElementById('guiinImgView')"), f'[{label}] 공유창·저장 화면은 안 띄움')
+        if label == 'safari-ios': pg.screenshot(path=f'{OUT}/ig_hint.png')
+        # 인스타 앱이 없어서 화면이 그대로면 → 기존 방식으로
+        pg.wait_for_timeout(2300)
+        fb = pg.evaluate("window.__shares.length") == 1 if label == 'safari-ios' else pg.evaluate("!!document.getElementById('guiinImgView')")
+        ok(fb, f'[{label}] 인스타가 안 열리면 기존 방식(공유창/저장)으로')
+        names = [x.get('name') for x in sent if x.get('ev') == 'share']
+        ok('story_direct_copy' in names and 'story_direct_noapp' in names, f'[{label}] 집계 {names}')
+        ok(not errs, f'[{label}] JS 오류 없음 {errs[:2]}')
+        ctx.close()
+    # A1. 복사가 막히면 → 기존 방식 즉시
+    ctx, pg, errs, sent = page(b, IOS, share=True)
+    pg.goto(BASE + '/index.html'); pg.wait_for_timeout(2500); pg.evaluate(CALC, None); pg.wait_for_timeout(1500)
+    pg.click('#resultView .gTypeSave'); pg.wait_for_timeout(400)
+    ok(pg.evaluate("window.__shares.length") == 1 and not any(x.get('nav', '').startswith('instagram://') for x in sent), '[safari-ios] 복사 실패 → 바로 공유창(사진)')
+    ctx.close()
+    # A2. 안드로이드 크롬은 공유창 그대로 (Instagram → 스토리)
+    ctx, pg, errs, sent = page(b, 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36', share=True)
+    pg.goto(BASE + '/index.html'); pg.wait_for_timeout(2500); pg.evaluate(CALC, None); pg.wait_for_timeout(1500)
+    pg.evaluate("window.__clipOK=true"); pg.click('#resultView .gTypeSave'); pg.wait_for_timeout(300)
+    ok(pg.evaluate("window.__shares.length") == 1 and pg.evaluate("window.__clip.length") == 0, '[android-chrome] 공유창(사진) 그대로, 복사 안 함')
+    ctx.close()
+    # A3. 궁합 관계 카드 스토리 버튼도 같은 방식
+    ctx, pg, errs, sent = page(b, IOS, share=True)
+    pg.goto(BASE + '/index.html#match'); pg.wait_for_timeout(2800)
+    pg.evaluate("""()=>{const set=(id,v)=>{document.getElementById(id).value=v};set('aName','a');set('aYear',1990);set('aMonth',2);set('aDay',10);set('bName','b');set('bYear',1991);set('bMonth',6);set('bDay',22);submitMatch()}"""); pg.wait_for_timeout(1800)
+    pg.evaluate("window.__clipOK=true"); pg.click('#matchView .gRelSave'); pg.wait_for_timeout(900)
+    ok(pg.evaluate("window.__clip") == [['image/png']] and any(x.get('nav', '').startswith('instagram://story-camera') for x in sent), '[compat] 궁합 카드도 복사 → 인스타 스토리 카메라')
+    ok(not errs, f'[compat] JS 오류 없음 {errs[:2]}')
+    ctx.close()
     # A. 아이폰 사파리: 버튼 누르면 바로 공유창(사진 파일), 미리 만들어 둔 그림 사용
     ctx, pg, errs, sent = page(b, IOS, share=True)
     pg.goto(BASE + '/index.html'); pg.wait_for_timeout(2500); pg.evaluate(CALC, None); pg.wait_for_timeout(1500)
