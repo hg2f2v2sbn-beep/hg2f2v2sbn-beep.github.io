@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>귀인사주 운영 · 공유·초대 성과</title>
+<style>
+body{margin:0;background:#FBF7EE;color:#1B221E;font:15px/1.6 system-ui,"Noto Sans KR",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;color:#123F30;margin:0 0 6px}h2{font-size:17px;color:#123F30;margin:24px 0 6px}
+p.note,.note{color:#5B635E;font-size:13px;margin:4px 0}
+.box{background:#fff;border:1px solid #E4DCCB;border-radius:12px;padding:14px 16px;margin:14px 0}
+label{font-weight:600;font-size:13px;display:block;margin:6px 0 2px}
+input,select{font:inherit;padding:8px 10px;border:1px solid #cfc6b3;border-radius:8px;width:100%;box-sizing:border-box;background:#fff}
+button{font:inherit;font-weight:700;padding:8px 13px;border-radius:9px;border:0;background:#123F30;color:#fff;cursor:pointer;min-height:38px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+th,td{border-bottom:1px solid #E4DCCB;padding:8px;text-align:left;vertical-align:top}
+th{background:#F3EDDF;white-space:nowrap}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:2fr 2fr 1fr;gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:#fff;border:1px solid #E4DCCB;border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;color:#123F30;font-variant-numeric:tabular-nums}.kpi span{font-size:12.5px;color:#5B635E}
+.bar{height:8px;border-radius:4px;background:#2E7D4F;display:inline-block;vertical-align:middle;margin-left:6px}
+@media(max-width:720px){.row,.kpis{grid-template-columns:1fr 1fr}.tbl{overflow-x:auto}}
+</style>
+</head>
+<body>
+<main>
+<h1>공유·초대 성과</h1>
+<p class="note">관리자 전용. 서버가 숫자로 집계해서 주는 값만 보여 줘요(방문자 ID·주문번호·이름·생일 없음). 관리자 토큰은 이 화면에만 쓰고 저장하지 않아요.</p>
+<p class="note">공유 유입 = 친구가 보낸 유형·궁합 링크(share), 궁합 초대 링크(invite), 카톡에서 바깥 브라우저로 넘어온 내 카드(self)로 들어온 방문자. 결제는 그 방문자가 들어온 뒤 같은 브라우저에서 결제 완료한 주문이에요.</p>
+<div class="box">
+ <div class="row">
+  <div><label for="api">API 주소</label><input id="api" value="https://guiin-saju-api.blue-wls.workers.dev"></div>
+  <div><label for="tok">관리자 토큰 (SUPPORT_ADMIN_TOKEN)</label><input id="tok" type="password" autocomplete="off"></div>
+  <div><label for="days">기간</label><select id="days"><option value="1">오늘·어제</option><option value="7" selected>최근 7일</option><option value="14">최근 14일</option><option value="30">최근 30일</option></select></div>
+ </div>
+ <p style="margin:10px 0 0"><button id="load" type="button">불러오기</button> <span id="status" class="note"></span></p>
+</div>
+<div class="kpis" id="kpis"></div>
+<h2>공유 유입 경로별 성과</h2>
+<div class="tbl"><table><thead><tr><th>경로</th><th>방문자</th><th>신규</th><th>사주 입력</th><th>궁합</th><th>다시 공유</th><th>결제 시작</th><th>결제</th><th>매출</th></tr></thead><tbody id="inflow"><tr><td colspan="9" class="note">불러오기를 눌러 주세요.</td></tr></tbody></table></div>
+<h2>궁합 초대</h2>
+<div class="tbl"><table><thead><tr><th>초대 링크 생성</th><th>열림</th><th>궁합 완료</th><th>열림 비율</th><th>완료 비율</th></tr></thead><tbody id="inv"><tr><td colspan="5" class="note">-</td></tr></tbody></table></div>
+<h2>공유 버튼 사용 (누른 것과 실제 완료를 따로)</h2>
+<div class="tbl"><table><thead><tr><th>기능</th><th>열기·누름</th><th>완료(공유·복사·인스타 이동)</th><th>취소·실패</th><th>사람 수</th></tr></thead><tbody id="act"><tr><td colspan="5" class="note">-</td></tr></tbody></table></div>
+<details style="margin-top:8px"><summary class="note">버튼 이름별 원본 숫자</summary><div class="tbl"><table><thead><tr><th>이름</th><th>횟수</th><th>사람</th></tr></thead><tbody id="raw"></tbody></table></div></details>
+<h2>날짜별</h2>
+<div class="tbl"><table><thead><tr><th>날짜(KST)</th><th>전체 방문자</th><th>공유로 들어옴</th><th>공유 버튼 누름</th><th>초대 보냄</th></tr></thead><tbody id="daily"><tr><td colspan="5" class="note">-</td></tr></tbody></table></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v||0),fmt=v=>num(v).toLocaleString('ko-KR'),pct=(a,b)=>num(b)?Math.round(num(a)/num(b)*1000)/10+'%':'-';
+const ROUTE={'share/type':'친구가 보낸 사주 유형 링크','share/dm':'친구 공유 (예전 일간 링크)','share/result':'친구 공유 (결과 링크)','share/compat':'친구가 보낸 궁합 결과','invite/compat':'궁합 초대 링크','self/story_ext':'카톡 → 바깥 브라우저 (내 카드)'};
+/* 공유 행동 이름 → 기능 · 단계 */
+const FEAT=[
+ [/^type_send_/,'사주 유형 보내기'],[/^type_save_|^story_/,'사주 유형 이미지·인스타 스토리'],[/^rel_send_/,'궁합 결과 보내기'],[/^rel_/,'궁합 카드 인스타 스토리'],
+ [/^land_type_/,'공유받은 사람 첫 화면'],[/^invite_/,'궁합 초대'],[/^dm_/,'예전 일간 공유'],[/^story_card|^story_inline|^save_image/,'예전 스토리·이미지 저장']
+];
+const STEP=n=>/(_done|_copy|_shared|_direct_copy|_submit|_open_insta|_open_external)$/.test(n)?'done':/(_cancel|_fail|_noapp|_close)$/.test(n)?'drop':'open';
+function api(path){
+  const base=$('api').value.replace(/\/+$/,''),tok=$('tok').value.trim();
+  if(!tok)return Promise.reject(new Error('관리자 토큰을 입력해 주세요.'));
+  return fetch(base+path,{headers:{'Authorization':'Bearer '+tok}}).then(async r=>{
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401)throw new Error('토큰이 맞지 않아요.');
+    if(r.status===404)throw new Error('서버에 공유·초대 성과 기능이 아직 배포되지 않았어요.');
+    if(!r.ok||!j.ok)throw new Error('서버 오류: '+(j.error||r.status));
+    return j;
+  });
+}
+function render(j){
+  const T=j.total||{},inflow=Array.isArray(j.inflow)?j.inflow:[],paid=Array.isArray(j.paid)?j.paid:[],inv=j.invites||{};
+  const shareVisitors=inflow.reduce((a,r)=>a+num(r.visitors),0),paidN=paid.reduce((a,r)=>a+num(r.paid),0),rev=paid.reduce((a,r)=>a+num(r.revenue),0);
+  $('kpis').innerHTML=[
+    [fmt(T.visitors),'전체 방문자'],
+    [fmt(T.sharers)+' <small style="font-size:14px">('+pct(T.sharers,T.visitors)+')</small>','공유 버튼 누른 사람 (방문 대비)'],
+    [fmt(shareVisitors),'공유로 들어온 사람'],
+    [fmt(paidN)+'건 · '+fmt(rev)+'원','공유 유입 결제']
+  ].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+  $('inflow').innerHTML=inflow.length?inflow.map(r=>{const k=r.src+'/'+r.med,p=paid.find(x=>x.src===r.src&&x.med===r.med)||{};
+    return `<tr><td><b>${esc(ROUTE[k]||k)}</b><div class="note">${esc(k)}</div></td><td class="n">${fmt(r.visitors)}</td><td class="n">${fmt(r.new_visitors)}</td>
+      <td class="n">${fmt(r.birth)} <span class="note">${pct(r.birth,r.visitors)}</span></td><td class="n">${fmt(r.compat)}</td><td class="n">${fmt(r.reshared)}</td>
+      <td class="n">${fmt(r.pay_start)}</td><td class="n">${fmt(p.paid)}</td><td class="n">${fmt(p.revenue)}원</td></tr>`}).join('')
+    :'<tr><td colspan="9" class="note">이 기간에 공유 링크로 들어온 방문이 아직 없어요.</td></tr>';
+  $('inv').innerHTML=`<tr><td class="n">${fmt(inv.created)}</td><td class="n">${fmt(inv.opened)}</td><td class="n">${fmt(inv.done)}</td><td class="n">${pct(inv.opened,inv.created)}</td><td class="n">${pct(inv.done,inv.created)}</td></tr>`;
+  const acts=Array.isArray(j.actions)?j.actions:[],ie=Array.isArray(j.inviteEvents)?j.inviteEvents:[];
+  const all=acts.concat(ie.map(x=>({name:x.ev,n:x.n,v:x.v})));
+  const g={};all.forEach(a=>{const f=(FEAT.find(x=>x[0].test(a.name))||[0,'기타'])[1],s=a.name==='invite_create'?'open':a.name==='invite_done'?'done':a.name==='invite_open'?'open':STEP(a.name);
+    g[f]=g[f]||{open:0,done:0,drop:0,v:0};g[f][s]+=num(a.n);g[f].v=Math.max(g[f].v,num(a.v));});
+  const keys=Object.keys(g);
+  $('act').innerHTML=keys.length?keys.map(k=>`<tr><td>${esc(k)}</td><td class="n">${fmt(g[k].open)}</td><td class="n">${fmt(g[k].done)}</td><td class="n">${fmt(g[k].drop)}</td><td class="n">${fmt(g[k].v)}</td></tr>`).join('')
+    :'<tr><td colspan="5" class="note">이 기간에 공유 버튼 사용 기록이 없어요.</td></tr>';
+  $('raw').innerHTML=all.map(a=>`<tr><td><code>${esc(a.name||'(이름 없음)')}</code></td><td class="n">${fmt(a.n)}</td><td class="n">${fmt(a.v)}</td></tr>`).join('');
+  const D=Array.isArray(j.daily)?j.daily:[],mx=Math.max(1,...D.map(d=>num(d.from_share)));
+  $('daily').innerHTML=D.length?D.slice().reverse().map(d=>`<tr><td>${esc(d.d)}</td><td class="n">${fmt(d.visitors)}</td><td class="n">${fmt(d.from_share)}${num(d.from_share)?`<span class="bar" style="width:${Math.round(num(d.from_share)/mx*60)}px"></span>`:''}</td><td class="n">${fmt(d.sharers)}</td><td class="n">${fmt(d.inviters)}</td></tr>`).join('')
+    :'<tr><td colspan="5" class="note">-</td></tr>';
+}
+async function load(){
+  $('status').textContent='불러오는 중…';
+  try{const j=await api('/api/support/admin/growth?days='+encodeURIComponent($('days').value));render(j);$('status').textContent='불러옴 '+new Date().toLocaleString('ko-KR',{hour12:false});}
+  catch(e){$('status').textContent=e.message;}
+}
+$('load').onclick=load;$('days').onchange=()=>{if($('tok').value.trim())load()};
+window.__opsGrowthRender=render;
+</script>
+</body>
+</html>
