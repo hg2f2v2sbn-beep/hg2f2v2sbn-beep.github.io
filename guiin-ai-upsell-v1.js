@@ -3,7 +3,8 @@
 (function(){
   'use strict';
   var doc=document;
-  function track(name){try{window.__guiinTrack&&window.__guiinTrack.send('ai_upsell',name)}catch(_){}}
+  /* 12/15: 서버가 받는 이벤트(screen)로 기록. name=ai_upsell_seen_*/tap_*/more */
+  function track(name){try{window.__guiinTrack&&window.__guiinTrack.send('screen','ai_upsell_'+name)}catch(_){}}
   function remaining(){
     try{
       var A=GUIIN_SERVER_ACCOUNTING; /* eslint-disable-line no-undef */
