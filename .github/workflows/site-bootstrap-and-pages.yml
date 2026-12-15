@@ -74,6 +74,7 @@ jobs:
           guiin-longform-v1.js
           guiin-restore-v1.js
           guiin-track-v1.js
+          guiin-seo-quick-v1.js
           guiin-invite-v1.js
           ops-longform-recover.html
           ops-errors.html

@@ -3,7 +3,7 @@
 (function(){
   'use strict';
   var doc=document;
-  /* 12/15: 서버가 받는 이벤트(screen)로 기록. name=ai_upsell_seen_*/tap_*/more */
+  /* 12/15: 서버가 받는 이벤트(screen)로 기록. name: ai_upsell_seen_(이유), ai_upsell_tap_(3|6), ai_upsell_more */
   function track(name){try{window.__guiinTrack&&window.__guiinTrack.send('screen','ai_upsell_'+name)}catch(_){}}
   function remaining(){
     try{
