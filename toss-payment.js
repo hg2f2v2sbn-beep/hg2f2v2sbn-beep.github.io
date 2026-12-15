@@ -341,6 +341,7 @@
     icon.className="payResultIcon"+(kind==="success"?"":kind==="cancel"?" cancel":" fail");
     icon.textContent=kind==="success"?"✓":kind==="cancel"?"–":"!";
     if(badge)badge.textContent=testMode?"토스 테스트":"토스페이먼츠";
+    if(kind==="success")payPendingClear();
     if(kind==="success"&&testMode){
       title.textContent="테스트 결제가 정상 승인됐어요";
       copy.textContent="토스 테스트 승인까지 확인했습니다. 실제 결제 청구와 상품·AI 이용권 지급은 하지 않았어요.";
@@ -441,6 +442,7 @@
       if(String(productCode).startsWith("AI_CHAT_"))root.guiinSaveConsultReturn?.();
       const order=await timed(createOrder(productCode,mode),10000,"order_create_timeout");
       saveLast(productCode,order.id,mode);
+      if(!testMode)payPendingSet(productCode,order.id);
       if(!testMode){try{root.guiinStageLongform?.(productCode);}catch(_e){}}
       const tossPayments=root.TossPayments(cfg.clientKey);
       const widgets=tossPayments.widgets({customerKey:root.TossPayments.ANONYMOUS});
@@ -473,6 +475,7 @@
       /* 12/10: 서버가 '이미 산 이용권'이라고 막으면(409 already_owned) 결제창 대신 산 화면을 연다. 결제는 되지 않았다 */
       if(String(err?.message||"")==="already_owned"){
         try{root.__guiinTrack&&root.__guiinTrack.send("pay_already_owned",String(productCode))}catch(_e){}
+        payPendingClear();
         await showOwned(productCode,messageId);
         return;
       }
@@ -554,6 +557,49 @@
     }
   }
 
+  /* 12/15: 결제창까지 왔다가 결제를 끝내지 않고 떠난 손님(주문만 생기고 돌아오지 않음)에게
+     다음 방문 때 한 번만 '이어서 하기' 안내를 보여 준다. 결제·주문·가격은 건드리지 않고, 누르면 해당 화면으로만 보낸다.
+     결제가 끝났거나(성공 화면) 이미 산 상품이면 지운다. 돈이 빠져나갔는지는 단정하지 않는다. */
+  const PAY_PENDING_KEY="guiin_pay_pending_v1";
+  const PENDING_LABEL={LIFETIME_SAJU:"평생사주 풀이",PREMIUM_COMPAT:"궁합 풀이",YEAR_2027:"2027년 운세",KID_TEMPERAMENT:"우리 아이 기질 상세",AI_CHAT_3:"AI 상담 클로버",AI_CHAT_6:"AI 상담 클로버",AI_CHAT_9:"AI 상담 클로버",AI_CHAT_18:"AI 상담 클로버"};
+  function payPendingSet(p,o){try{localStorage.setItem(PAY_PENDING_KEY,JSON.stringify({p:String(p||""),o:String(o||"").slice(-12),t:Date.now()}))}catch(_e){}}
+  function payPendingClear(){try{localStorage.removeItem(PAY_PENDING_KEY)}catch(_e){}}
+  function payPendingGet(){try{const v=JSON.parse(localStorage.getItem(PAY_PENDING_KEY)||"null");return v&&v.p?v:null}catch(_e){return null}}
+  function resumeTrack(n,p){try{root.__guiinTrack&&root.__guiinTrack.send("screen",("payresume_"+n+"_"+String(p||"")).slice(0,40))}catch(_e){}}
+  function goPendingScreen(p){
+    if(typeof root.go!=="function")return;
+    try{
+      if(p==="LIFETIME_SAJU"){if(typeof root.openResultTab==="function")return root.openResultTab("summary");return root.go("saju");}
+      if(p==="PREMIUM_COMPAT"){let ok=false;try{ok=!!(root.guiinRestoreLastMatch&&root.guiinRestoreLastMatch())}catch(_e){}return root.go(ok?"matchResult":"match");}
+      if(p==="YEAR_2027"){try{root.guiinY27Refresh&&root.guiinY27Refresh()}catch(_e){}return root.go(document.getElementById("y2027")?"y2027":"home");}
+      if(p==="KID_TEMPERAMENT"){root.go("kid");try{root.guiinKidRefresh&&root.guiinKidRefresh()}catch(_e){}return;}
+      if(String(p).startsWith("AI_CHAT_"))return root.go("wallet");
+    }catch(_e){}
+  }
+  function showPayResume(){
+    const v=payPendingGet();if(!v)return;
+    const age=Date.now()-Number(v.t||0);
+    if(!(age>3*60*1000&&age<72*3600*1000)){if(age>=72*3600*1000)payPendingClear();return;}
+    const label=PENDING_LABEL[v.p];if(!label){payPendingClear();return;}
+    if(document.getElementById("guiinPayResume"))return;
+    const d=document.createElement("div");d.id="guiinPayResume";d.setAttribute("role","dialog");d.setAttribute("aria-label","결제 이어서 하기");
+    d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:9990;width:min(92vw,420px);background:#fff;color:#2b2420;border:1px solid #eadfce;border-radius:16px;box-shadow:0 8px 28px rgba(60,40,20,.18);padding:14px 14px 12px;font-size:14px;line-height:1.5";
+    d.innerHTML='<button type="button" data-x aria-label="닫기" style="position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;color:#9a8f85;padding:4px 6px">×</button>'
+      +'<div style="font-weight:800;margin:0 22px 4px 0">아까 보던 '+label+', 결제가 끝나지 않았어요</div>'
+      +'<div style="color:#6d6259;font-size:13px">보던 화면에서 바로 이어서 할 수 있어요. 이미 결제하셨다면 그 화면에서 풀이가 열려요.</div>'
+      +'<button type="button" data-go style="margin-top:10px;width:100%;border:0;border-radius:12px;background:#2b2420;color:#fff;font-weight:800;font-size:15px;padding:12px">이어서 보기 ›</button>';
+    d.querySelector("[data-x]").onclick=function(){payPendingClear();d.remove();resumeTrack("close",v.p);};
+    d.querySelector("[data-go]").onclick=function(){payPendingClear();d.remove();resumeTrack("tap",v.p);goPendingScreen(v.p);};
+    document.body.appendChild(d);resumeTrack("seen",v.p);
+  }
+  function maybeShowPayResume(){
+    try{const u=new URL(location.href);if(u.searchParams.get("tossPayment"))return;}catch(_e){}
+    setTimeout(function(){
+      const cur=document.querySelector(".screen.active");if(cur&&/^payment/.test(cur.id||""))return;
+      showPayResume();
+    },1800);
+  }
+
   root.GuiinTossPayment={provider:PROVIDER,start,refreshPaymentReadiness,handleReturn,state:()=>({...state,paymentBusy})};
   root.setPaymentReadinessUI=setPaymentReadinessUI;
   root.refreshPaymentReadiness=refreshPaymentReadiness;
@@ -573,8 +619,8 @@
   watchResume();
 
   if(document.readyState==="loading"){
-    document.addEventListener("DOMContentLoaded",function(){setButtonLabels();refreshPaymentReadiness();handleReturn();},{once:true});
+    document.addEventListener("DOMContentLoaded",function(){setButtonLabels();refreshPaymentReadiness();handleReturn();maybeShowPayResume();},{once:true});
   }else{
-    setButtonLabels();refreshPaymentReadiness();handleReturn();
+    setButtonLabels();refreshPaymentReadiness();handleReturn();maybeShowPayResume();
   }
 })(window);
