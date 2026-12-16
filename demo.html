@@ -5354,6 +5354,7 @@ async function guiinShareResult(kind){
     :'일간·월령·오행·십신·대운을 연결해서 읽는 귀인사주 평생사주를 확인해보세요.';
   try{window.__guiinTrack&&window.__guiinTrack.send('share',dm?'dm_'+dm.url.split('s-')[1]:(isCompat?'compat_link':'saju_link'))}catch(_e){}
   const url=dm?dm.url:guiinPublicShareUrl();
+  try{if(window.guiinShareSheet&&window.guiinShareSheet({title,text,url,kind:isCompat?'compat':'saju',button:isCompat?'우리 궁합 보기':'나도 보기'}))return;}catch(_e){}
   try{
     if(navigator.share){
       await navigator.share({title,text,url});

@@ -58,6 +58,7 @@
       track("invite_create");
       var url=SITE+"?inv="+encodeURIComponent(d.token)+"&utm_source=invite&utm_medium=compat";
       var text=name+josa(name)+" 우리 궁합 보자고 초대했어 💞\n네 이름이랑 생년월일만 넣으면 바로 나와.";
+      try{if(root.guiinShareSheet&&root.guiinShareSheet({title:"귀인사주 궁합 초대",text:text,url:url,kind:"invite",kakaoTitle:name+josa(name)+" 우리 궁합 보재요 💞",button:"내 생일 넣기"}))return;}catch(_){}
       if(navigator.share){try{await navigator.share({title:"귀인사주 궁합 초대",text:text,url:url});return;}catch(e){if(e&&e.name==="AbortError")return;}}
       var copied=false;try{await navigator.clipboard.writeText(text+"\n"+url);copied=true}catch(_){}
       popup(copied?"초대 링크를 복사했어요. 카톡이나 DM에 붙여넣기 해서 보내 주세요.":"아래 링크를 복사해서 보내 주세요.\n"+url,"궁합 초대 링크");

@@ -190,6 +190,7 @@
   root.guiinTypeSend=async function(){
     var info=root.guiinTypeShareInfo();if(!info)return;
     track('type_send_open');
+    try{if(root.guiinShareSheet&&root.guiinShareSheet({title:info.title,text:info.text,url:info.url,kind:'type',button:'내 유형 보기'}))return;}catch(_){}
     try{
       if(navigator.share){await navigator.share(info);track('type_send_done');return}
       if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(info.text+'\n'+info.url);track('type_send_copy');toast('문구와 주소를 복사했어요. 친구에게 붙여 넣어 보내 주세요.');return}

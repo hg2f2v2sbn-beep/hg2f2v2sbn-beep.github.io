@@ -5508,6 +5508,7 @@ async function guiinShareResult(kind){
     :'일간·월령·오행·십신·대운을 연결해서 읽는 귀인사주 평생사주를 확인해보세요.';
   try{window.__guiinTrack&&window.__guiinTrack.send('share',dm?'dm_'+dm.url.split('s-')[1].split('?')[0]:(isCompat?'compat_link':'saju_link'))}catch(_e){}
   const url=dm?dm.url:guiinPublicShareUrl();
+  try{if(window.guiinShareSheet&&window.guiinShareSheet({title,text,url,kind:isCompat?'compat':'saju',button:isCompat?'우리 궁합 보기':'나도 보기'}))return;}catch(_e){}
   try{
     if(navigator.share){
       await navigator.share({title,text,url});
@@ -13846,8 +13847,9 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 </style>
 <script id="GUIIN_B3_FIX_V1" src="guiin-b3-fix.js?v=20261020-b9"></script>
 <script id="GUIIN_B6_FEATURES_V1" src="guiin-b6-features.js?v=20261212-private"></script>
-<script id="GUIIN_SHARE_TYPE_V1" src="guiin-share-type-v1.js?v=20261214-igdirect"></script>
-<script id="GUIIN_COMPAT_TYPE_V1" src="guiin-compat-type-v1.js?v=20261214-igdirect"></script>
+<script src="guiin-kakao-share-v1.js?v=20261216-k1" defer></script>
+<script id="GUIIN_SHARE_TYPE_V1" src="guiin-share-type-v1.js?v=20261216-k1"></script>
+<script id="GUIIN_COMPAT_TYPE_V1" src="guiin-compat-type-v1.js?v=20261216-k1"></script>
 <style id="guiin-ui-products-v1">
 /* 홈 판매 상품 2카드 + 상품·이용권 안내 화면 (UI 전용, 기능 변경 없음) */
 .homeProductReview.duo{padding:15px 12px 12px}
@@ -14344,7 +14346,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 </script>
 <link rel="stylesheet" href="guiin-funnel-v1.css?v=20261213-rel">
 <script src="guiin-funnel-v1.js?v=20261209-yearbar" defer></script>
-<script src="guiin-invite-v1.js?v=20261213-match" defer></script>
+<script src="guiin-invite-v1.js?v=20261216-k1" defer></script>
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
 <link rel="stylesheet" href="guiin-conv-v2.css?v=20261210-sticky">
 <script src="guiin-conv-v2.js?v=20261209-share" defer></script>

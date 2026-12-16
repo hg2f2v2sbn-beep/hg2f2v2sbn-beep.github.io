@@ -109,6 +109,7 @@
     var t=last;if(!t)return;
     var info={title:'우리는 '+t.name+' | 귀인사주',text:'우리 궁합은 「'+t.name+'」'+(t.score>=80?' ♥'+t.score+'점':'')+'이래 💞\n“'+t.line+'”\n너희는 어떤 인연이야? 두 사람 생일만 넣으면 돼요 👀',url:'https://gwiinsaju.com/?utm_source=share&utm_medium=compat&utm_campaign='+t.key+'#match'};
     track('rel_send_open');
+    try{if(root.guiinShareSheet&&root.guiinShareSheet({title:info.title,text:info.text,url:info.url,kind:'rel',button:'우리 궁합 보기'}))return;}catch(_){}
     try{
       if(navigator.share){await navigator.share(info);track('rel_send_done');return}
       if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(info.text+'\n'+info.url);track('rel_send_copy');toast('문구와 주소를 복사했어요. 붙여 넣어 보내 주세요.');return}

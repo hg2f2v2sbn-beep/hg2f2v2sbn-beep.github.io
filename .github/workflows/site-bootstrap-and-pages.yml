@@ -116,6 +116,7 @@ jobs:
           guiin-paid-restore-v1.js
           guiin-tengod-share-v1.js
           guiin-share-type-v1.js
+          guiin-kakao-share-v1.js
           guiin-compat-type-v1.js
           y27-hero.webp
           y27-sheep.webp
