@@ -6,7 +6,7 @@
  */
 (function(root){
   "use strict";
-  var KAKAO_JS_KEY=""; /* 카카오 개발자 > 내 애플리케이션 > 앱 키 > JavaScript 키 (공개용 키) */
+  var KAKAO_JS_KEY="c9dc31f1658cff4a7c16b567013bbe58"; /* 카카오 개발자 > 내 애플리케이션 > 앱 키 > JavaScript 키 (공개용 키) */
   var SDK="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
   var SITE="https://gwiinsaju.com";
   var doc=root.document;
