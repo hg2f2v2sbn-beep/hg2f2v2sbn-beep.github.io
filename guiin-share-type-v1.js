@@ -57,7 +57,7 @@
       '<div class="gTypeTags">'+t.keywords.map(function(k){return '<span>#'+esc(k)+'</span>'}).join('')+'</div>'+
       '<p class="gTypeLine">“'+esc(t.line)+'”<br><small>'+esc(t.metaphor)+' 같은 사주</small></p>'+
       '<button type="button" class="gTypeBtn gTypeSave" onclick="guiinTypeSave(\'story\')">📸 인스타 스토리에 올리기</button>'+
-      '<button type="button" class="gTypeBtn gTypeSend" onclick="guiinTypeSend()">친구는 어떤 사주 유형일까? 보내기</button>'+
+      '<button type="button" class="gTypeBtn gTypeSend" onclick="guiinTypeSend()" style="background:#FEE500;color:#191919;border:0">💬 친구는 어떤 유형일까? 보내기</button>'+
       '<button type="button" class="gTypePost" onclick="guiinTypeSave(\'post\')">이미지로 저장 (게시글용 4:5)</button>'+
       '<div class="gTypeNote">유형은 일간과 가장 강한 십성으로 정해져요 · 같은 사주는 항상 같은 유형</div>'+
     '</section>';
@@ -286,4 +286,31 @@
   root.guiinTypeCardHTML=cardHTML;
   /* 기존 '스토리 카드' 버튼도 같은 유형 카드로 (이미지 디자인 하나로 통일) */
   root.guiinSaveStoryCard=function(){root.guiinTypeSave('story')};
+
+  /* 12/16: '넌 이런 사람이야' 무료 성격 칸 바로 아래에 친구 유형 물어보기 버튼(카톡 공유 창으로 연결).
+     맨 아래 유형 카드까지 내려가는 손님이 거의 없어서, 공감하는 순간에 보내기를 보여 준다. 이름·생일은 보내지 않는다. */
+  (function(){
+    var seen=false;
+    function place(){
+      var res=doc.getElementById('result');if(!res)return;
+      var g=res.querySelector('.gptrCard .gptrGlance');if(!g||!g.parentNode)return;
+      if(g.parentNode.querySelector('.gTypeAsk'))return;
+      var t=typeOf(cur());if(!t)return;
+      var box=doc.createElement('div');box.className='gTypeAsk';
+      box.style.cssText='margin:12px 0 6px;padding:14px 14px 12px;border-radius:16px;background:#fffbe6;border:1px solid #f3e3a0;text-align:center';
+      box.innerHTML='<div style="font-size:14px;line-height:1.5;color:#3a3128;font-weight:800">나는 「'+esc(t.name)+'」 유형 😳<br><span style="font-weight:700;color:#6d6259">친구는 어떤 유형일까?</span></div>'
+        +'<button type="button" style="margin-top:10px;width:100%;min-height:48px;border:0;border-radius:12px;background:#FEE500;color:#191919;font-weight:900;font-size:15px">💬 친구한테 보내서 비교하기</button>'
+        +'<div style="margin-top:6px;font-size:12px;color:#8a7f75">이름·생년월일은 보내지 않아요</div>';
+      box.querySelector('button').addEventListener('click',function(){track('type_ask_tap');try{root.guiinTypeSend()}catch(_){}});
+      g.parentNode.insertBefore(box,g.nextSibling);
+      if(!seen){seen=true;track('type_ask_seen');}
+    }
+    function start(){
+      var res=doc.getElementById('result');if(!res)return;
+      var pending=false;
+      new MutationObserver(function(){if(pending)return;pending=true;setTimeout(function(){pending=false;place()},120)}).observe(res,{childList:true,subtree:true});
+      place();
+    }
+    if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',start,{once:true});else start();
+  })();
 })(typeof window!=='undefined'?window:globalThis);
