@@ -508,7 +508,7 @@
     let rows=[];
     try{rows=await listProfiles();}catch(_){rows=cachedProfiles();}
     const row=rows.find(x=>String(x.id)===String(id));
-    if(!row)throw new Error("profile_not_found");
+    if(!row){try{root.showGuiinPopup?.("이 프로필을 찾지 못했어요. 목록을 새로 불러올게요.","저장 프로필");const v=root.document?.getElementById("savedProfileView");if(v)await renderProfiles(v);}catch(_){}return null;}
     const input=rowToInput(row);
     set(ls(),"guiin_last",JSON.stringify(input));
     try{if(typeof root.restoreProfile==="function")root.restoreProfile();}catch(_){}
@@ -530,15 +530,26 @@
     }catch(_){}
     return input;
   }
+  /* 12/16: 이미 지워진 프로필(두 번 누름·오래된 목록)은 서버가 not_found로 답한다 → 지워진 것으로 보고 목록만 새로 그린다.
+     onclick에서 부르므로 예외를 다시 던지지 않는다(처리 안 된 오류로 남지 않게). */
+  const removing=new Set();
   async function removeProfile(id){
+    const key=String(id||"");if(!key||removing.has(key))return false;
+    removing.add(key);
+    const v=root.document?.getElementById("savedProfileView");
     try{
-      await deleteProfile(id);
-      const v=root.document?.getElementById("savedProfileView");
+      try{await deleteProfile(key);}
+      catch(err){
+        if(String(err?.message||"")!=="not_found")throw err;
+        try{clearListCache();await listProfiles();}catch(_){}
+      }
       if(v)await renderProfiles(v);
+      return true;
     }catch(err){
       try{root.showGuiinPopup?.("프로필을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.","저장 프로필");}catch(_){}
-      throw err;
-    }
+      try{console.warn("GUIIN_PROFILE_DELETE_FAILED",String(err?.message||err));}catch(_){}
+      return false;
+    }finally{removing.delete(key);}
   }
 
   async function renderHistory(container){
