@@ -119,6 +119,7 @@ jobs:
           guiin-kakao-share-v1.js
           guiin-match-prefill-v1.js
           guiin-daily-return-v1.js
+          guiin-referral-v1.js
           guiin-compat-type-v1.js
           y27-hero.webp
           y27-sheep.webp
