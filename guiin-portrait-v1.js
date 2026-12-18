@@ -125,9 +125,35 @@ function glanceHTML(){
   var t='';try{var c=currentChart();t=c&&root.GuiinGlance?root.GuiinGlance.persona(c):'';}catch(_e){t='';}
   if(!t)return '';
   return '<div class="gptrGlance"><h4>🌱 성격</h4><p>'+esc(t)+'</p></div>'
-    +'<ul class="gptrGlanceLock"><li>🔒 🤝 사람들이 너한테 느끼는 감정</li><li>🔒 🌙 마음이 지칠 때</li><li>🔒 ✨ 나의 장점 5가지</li></ul>'
-    +'<p class="gptrGlanceNote">이런 깊이로 세 칸이 더 이어져요 · 평생사주에서 열려</p>';
+    +feelHTML()
+    +'<ul class="gptrGlanceLock">'+(unlocked()?'':'<li class="gptrUnl"><button type="button" data-gptr-unlock>🔒 🤝 사람들이 너한테 느끼는 감정<b>💬 친구에게 보내면 바로 열려요</b></button></li>')+'<li>🔒 🌙 마음이 지칠 때</li><li>🔒 ✨ 나의 장점 5가지</li></ul>'
+    +'<p class="gptrGlanceNote">이런 깊이로 칸이 더 이어져요 · 평생사주에서 열려</p>';
 }
+/* 12/18 공유하면 한 칸 열기: 친구에게 보내기를 고르면 '사람들이 너한테 느끼는 감정' 한 칸을 무료로 연다.
+ * 결제·이용권과는 무관(이 기기에만 기억). 실제로 보냈는지는 알 수 없어 보내기 창을 고른 시점에 연다. */
+var UNL_KEY='guiin_share_unlock_v1';
+function chartKey(){try{var P=currentChart().pillars;return [P.year,P.month,P.day,P.hour].map(function(x){return x&&x.ko||''}).join('');}catch(_e){return '';}}
+function unlocked(){var k=chartKey();if(!k)return false;try{return (JSON.parse(root.localStorage.getItem(UNL_KEY)||'[]')||[]).indexOf(k)>=0;}catch(_e){return false;}}
+function setUnlocked(){var k=chartKey();if(!k)return;try{var a=JSON.parse(root.localStorage.getItem(UNL_KEY)||'[]')||[];if(a.indexOf(k)<0){a.push(k);root.localStorage.setItem(UNL_KEY,JSON.stringify(a.slice(-30)));}}catch(_e){}}
+function feelText(){try{var c=currentChart();return c&&root.GuiinGlance&&root.GuiinGlance.feel?root.GuiinGlance.feel(c):'';}catch(_e){return '';}}
+function feelHTML(){if(!unlocked())return '';var f=feelText();return f?'<div class="gptrGlance gptrFeel"><h4>🤝 사람들이 너한테 느끼는 감정 <small>공유로 열림</small></h4><p>'+esc(f)+'</p></div>':'';}
+function utrack(n){try{root.__guiinTrack&&root.__guiinTrack.send('share',n)}catch(_e){}}
+function doUnlock(){
+  if(unlocked())return;setUnlocked();utrack('unlock_done');
+  var li=root.document.querySelector('#resultView .gptrCard [data-gptr-unlock]');li=li&&li.closest('li');
+  var ul=li&&li.parentNode;if(li)li.remove();
+  var f=feelHTML();if(ul&&f){var d=root.document.createElement('div');d.innerHTML=f;var el=d.firstChild;ul.parentNode.insertBefore(el,ul);try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(_e){}}
+  try{if(typeof root.guiinMiniToast==='function')root.guiinMiniToast('고마워요! 한 칸이 열렸어요 🎉')}catch(_e){}
+}
+var unlWait=false;
+function startUnlock(){
+  utrack('unlock_tap');unlWait=true;
+  try{if(typeof root.guiinTypeSend==='function')root.guiinTypeSend();}catch(_e){}
+  /* 카카오 고르기 창이 안 떴으면(키 없음·SDK 실패) 기존 공유가 바로 열린 것이므로 그대로 연다 */
+  setTimeout(function(){if(unlWait&&!root.document.getElementById('gKShare')){unlWait=false;doUnlock();}},1200);
+}
+root.addEventListener&&root.addEventListener('guiin:shared',function(){if(!unlWait)return;unlWait=false;doUnlock();});
+root.addEventListener&&root.addEventListener('guiin:shareclose',function(){unlWait=false;});
 function cardHTML(R,name,full){
   var FREE=6,G=full?'':glanceHTML(),list=R.rows;
   /* 위에 🌱 성격 문단이 나오면 같은 이야기인 '성격' 줄은 뺀다. 무료로 보이는 다른 줄·잠긴 줄은 그대로. */
@@ -145,7 +171,8 @@ var CSS='#resultView.gR1 > .gptrCard{order:4}#resultView .gptrCard{margin:14px 0
  +'#resultView .gptrCard .gptrList p.gptrD{font-size:13.5px;font-weight:400;color:#5c5446;margin-top:4px;line-height:1.65}'
  +'#resultView .gptrCard .gptrGlance{background:#f6f3ea;border-radius:16px;padding:16px 15px;margin:4px 0 10px}#resultView .gptrCard .gptrGlance h4{margin:0 0 8px;font-size:16px;color:#2f6b4a}#resultView .gptrCard .gptrGlance p{margin:0;font-size:15.5px;line-height:1.75;color:#2b2720;font-weight:400}'
  +'#resultView .gptrCard .gptrGlanceLock{list-style:none;margin:0;padding:0}#resultView .gptrCard .gptrGlanceLock li{padding:9px 2px;font-size:14px;color:#7d7362;border-top:1px dashed #eadfc6}#resultView .gptrCard .gptrGlanceLock li:first-child{border-top:0}'
- +'#resultView .gptrCard p.gptrGlanceNote{font-size:12.5px;color:#a07a2c;margin:2px 0 12px;font-weight:700}'
+ +'#resultView .gptrCard .gptrUnl button{display:block;width:100%;text-align:left;border:1.5px solid #f0c94a;background:#fffbe6;border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;color:#5b4a1c;cursor:pointer}#resultView .gptrCard .gptrUnl button b{display:block;margin-top:4px;font-size:13.5px;color:#191919;background:#FEE500;border-radius:8px;padding:7px 10px;text-align:center}#resultView .gptrCard .gptrUnl{border-top:0!important;padding:4px 0 8px!important}#resultView .gptrCard .gptrFeel h4 small{font-size:11.5px;color:#a07a2c;font-weight:700;margin-left:4px}'
++'#resultView .gptrCard p.gptrGlanceNote{font-size:12.5px;color:#a07a2c;margin:2px 0 12px;font-weight:700}'
 +'#resultView .gptrList span{display:block;font-size:11.5px;color:#9b9180;margin-top:3px}#resultView .gptrCard p.gptrNote{font-size:12.5px;color:#7d7362;margin:10px 0 0}';
 function ensureCss(){if(root.document.getElementById('gptrCss'))return;var s=root.document.createElement('style');s.id='gptrCss';s.textContent=CSS;root.document.head.appendChild(s);}
 function currentChart(){try{return typeof chart!=='undefined'?chart:null;}catch(_e){return null;}}
@@ -166,7 +193,7 @@ function enhance(){
   if(!a)card.classList.add('free');before.parentNode.insertBefore(card,before);
   try{var o=root.getComputedStyle(before).order;if(o&&o!=='0'&&!a)card.style.order=o;}catch(_e){}
 }
-function onClick(e){var t=e.target&&e.target.closest?e.target.closest('[data-gptr-buy]'):null;if(!t)return;try{if(typeof root.guiinPaymentCenterStart==='function')root.guiinPaymentCenterStart('LIFETIME_SAJU');}catch(_e){}}
+function onClick(e){var u=e.target&&e.target.closest?e.target.closest('[data-gptr-unlock]'):null;if(u){e.preventDefault();startUnlock();return;}var t=e.target&&e.target.closest?e.target.closest('[data-gptr-buy]'):null;if(!t)return;try{if(typeof root.guiinPaymentCenterStart==='function')root.guiinPaymentCenterStart('LIFETIME_SAJU');}catch(_e){}}
 if(root.document&&root.MutationObserver){
   var pending=false;
   var mo=new root.MutationObserver(function(){if(pending)return;pending=true;root.requestAnimationFrame(function(){pending=false;try{enhance();}catch(_e){}});});
