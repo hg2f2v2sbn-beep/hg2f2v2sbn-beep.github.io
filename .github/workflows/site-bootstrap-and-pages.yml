@@ -117,6 +117,7 @@ jobs:
           guiin-tengod-share-v1.js
           guiin-share-type-v1.js
           guiin-kakao-share-v1.js
+          guiin-match-prefill-v1.js
           guiin-compat-type-v1.js
           y27-hero.webp
           y27-sheep.webp

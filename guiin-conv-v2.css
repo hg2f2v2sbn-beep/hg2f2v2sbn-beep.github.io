@@ -72,3 +72,7 @@
 #premiumSheet label.payConsent{position:sticky;bottom:62px;z-index:3;box-shadow:0 -10px 14px 2px #fffdf8,0 14px 0 6px #fffdf8}
 #premiumSheet #premiumPayBtn{position:sticky;bottom:0;z-index:3;box-shadow:0 0 0 10px #fffdf8,0 40px 0 14px #fffdf8}
 #premiumSheet #premiumPayBtn:disabled{opacity:1!important;filter:none!important;background:#ece5d6!important;color:#8f846f!important}
+/* 12/18 궁합 결제창도 같은 방식: 7,900원 결제 버튼이 첫 화면 아래로 밀려 보이지 않던 문제 */
+#compatSheet label.payConsent{position:sticky;bottom:62px;z-index:3;box-shadow:0 -10px 14px 2px #fffdf8,0 14px 0 6px #fffdf8}
+#compatSheet #compatPayBtn{position:sticky;bottom:0;z-index:3;box-shadow:0 0 0 10px #fffdf8,0 40px 0 14px #fffdf8}
+#compatSheet #compatPayBtn:disabled{opacity:1!important;filter:none!important;background:#ece5d6!important;color:#8f846f!important}
