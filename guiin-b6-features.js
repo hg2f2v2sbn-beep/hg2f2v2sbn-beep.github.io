@@ -660,7 +660,14 @@ function persText(m){
   var st=(m.P&&m.P.stars||[]).map(function(x){return x&&x.name}).filter(function(n){return PSTAR[n]})[0]||'';
   return [base,PSEASON[sea]||'',PTOP[m.top]||'',(m.second&&m.second!==m.top?PSEC[m.second]:'')||'',PDAYB[db]||'',st?PSTAR[st][0]:'',TIERSELF[m.tier]||''].filter(Boolean).join(' ');
 }
-try{window.GuiinGlance={persona:function(c){var m=model(c);return m?persText(m):''}}}catch(_e){}
+function feelText(m){
+  var CP=(m.c&&m.c.pillars)||{},key=String(CP.year&&CP.year.ko||'')+(CP.month&&CP.month.ko||'')+(CP.day&&CP.day.ko||'')+String(CP.hour&&CP.hour.ko||'');
+  var hv=hsh(key),ft=FEELT[m.top]||FEELT.비겁;
+  var st=(m.P&&m.P.stars||[]).map(function(x){return x&&x.name}).filter(function(n){return PSTAR[n]})[0]||'';
+  var f1=(hv>>3)%2?FIRSTF2[m.face]:FIRSTF[m.face],c1=(hv>>5)%2?CLOSEF2[m.dayG]:CLOSEF[m.dayG];
+  return [f1,st?PSTAR[st][1]:'',c1,'그래서 사람들은 너한테 '+J(ft[0],'를','을')+' 느껴. 다만 '+ft[1]+'.'].filter(Boolean).join(' ');
+}
+try{window.GuiinGlance={persona:function(c){var m=model(c);return m?persText(m):''},feel:function(c){var m=model(c);return m?feelText(m):''}}}catch(_e){}
 function enhanceResult(){
   var v=document.getElementById('resultView');if(!v)return;var secs=v.querySelectorAll(':scope>.expertSection[data-human-section]');if(!secs.length){if(v.classList.contains('gR1Sec')||v.classList.contains('gR1')){v.classList.remove('gR1','gR1Sec','gR1Open');delete v.dataset.gR1Key;var nb=document.getElementById('gR1Now');if(nb)nb.classList.remove('on')}return;}
   var c=getChart(),m=model(c);if(!m)return;
@@ -679,7 +686,7 @@ function enhanceResult(){
   var elc=(m.c&&m.c.elCount)||{},maxEl=['목','화','토','금','수'].sort(function(a,b){return (elc[b]||0)-(elc[a]||0)})[0];
   var pers=persText(m);
   var f1=(hv>>3)%2?FIRSTF2[m.face]:FIRSTF[m.face],c1=(hv>>5)%2?CLOSEF2[m.dayG]:CLOSEF[m.dayG];
-  var feel=[f1,st?PSTAR[st][1]:'',c1,'그래서 사람들은 너한테 '+J(ft[0],'를','을')+' 느껴. 다만 '+ft[1]+'.'].filter(Boolean).join(' ');
+  var feel=feelText(m);
   var pool=[gs[hv%2],BRGOOD[db],GTOP[m.top],ELGOOD[maxEl],st?PSTAR[st][2]:null,sec,GTIER[m.tier],gs[(hv+1)%2]];
   var goods=pool.filter(function(x,k,a){return x&&a.indexOf(x)===k;}).slice(0,5);
   var stAll=(m.P&&m.P.stars||[]).map(function(x){return x&&x.name});var md=moodLines(m,elc,stAll.indexOf('화개')>=0?'화개':stAll.indexOf('고신')>=0?'고신':stAll.indexOf('과숙')>=0?'과숙':'');

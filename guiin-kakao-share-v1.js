@@ -71,10 +71,10 @@
       +'<button type="button" data-o style="width:100%;min-height:48px;margin-top:8px;border:1px solid #e6ddd2;border-radius:14px;background:#fff;color:#2b2420;font-weight:800;font-size:15px">다른 앱 · 링크 복사</button>'
       +'<button type="button" data-x style="width:100%;min-height:40px;margin-top:6px;border:0;background:none;color:#9a8f85;font-size:14px">닫기</button></div>';
     var close=function(){w.remove()};
-    w.addEventListener("click",function(e){if(e.target===w){close();track("ks_close_"+kind)}});
-    w.querySelector("[data-x]").onclick=function(){close();track("ks_close_"+kind)};
-    w.querySelector("[data-k]").onclick=function(){close();track("ks_kakao_"+kind);try{sendKakao(info)}catch(_){shareOther(info,kind)}};
-    w.querySelector("[data-o]").onclick=function(){close();track("ks_other_"+kind);shareOther(info,kind)};
+    w.addEventListener("click",function(e){if(e.target===w){close();track("ks_close_"+kind);try{root.dispatchEvent(new CustomEvent("guiin:shareclose",{detail:{kind:kind}}))}catch(_){}}});
+    w.querySelector("[data-x]").onclick=function(){close();track("ks_close_"+kind);try{root.dispatchEvent(new CustomEvent("guiin:shareclose",{detail:{kind:kind}}))}catch(_){}};
+    w.querySelector("[data-k]").onclick=function(){close();track("ks_kakao_"+kind);try{root.dispatchEvent(new CustomEvent("guiin:shared",{detail:{kind:kind}}))}catch(_){}try{sendKakao(info)}catch(_){shareOther(info,kind)}};
+    w.querySelector("[data-o]").onclick=function(){close();track("ks_other_"+kind);try{root.dispatchEvent(new CustomEvent("guiin:shared",{detail:{kind:kind}}))}catch(_){}shareOther(info,kind)};
     doc.body.appendChild(w);track("ks_open_"+kind);
     return true;
   };
