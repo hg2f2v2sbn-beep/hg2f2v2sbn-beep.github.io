@@ -62,6 +62,8 @@
     if(!ready||!info||!info.url)return false;
     var kind=String(info.kind||"etc");
     var old=doc.getElementById("gKShare");if(old)old.remove();
+    /* 12/18 결제창이 열린 채 공유창이 겹치지 않게 먼저 닫는다 */
+    try{var ps=doc.getElementById("premiumSheet");if(ps&&ps.classList.contains("on")&&root.closePremiumPay)root.closePremiumPay();var cs=doc.getElementById("compatSheet");if(cs&&cs.classList.contains("on")&&root.closeCompatPay)root.closeCompatPay();}catch(_){}
     var w=doc.createElement("div");w.id="gKShare";w.setAttribute("role","dialog");w.setAttribute("aria-label","공유하기");
     w.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(20,16,12,.45);display:flex;align-items:flex-end;justify-content:center";
     w.innerHTML='<div style="width:min(100%,480px);background:#fff;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.15)">'
