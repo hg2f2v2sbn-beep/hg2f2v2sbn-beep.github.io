@@ -229,7 +229,7 @@ function sajuPlace(view){
      guiin-conv-v2.js(freeOrder)가 '미리 찾은 것 → 장문 미리 보기' 순서를 지키므로, 여기서 만세력 뒤를 고집하면 두 규칙이
      서로 상자를 옮기며 끝없이 반복됐다(초당 약 13번, 상자 순서가 열 때마다 달라짐). */
   var hk=view.querySelector(':scope > .gcvHook');if(hk)return {after:hk,paidView:false};
-  var m=view.querySelector(':scope > .manseSnapshot');if(m)return {after:m,paidView:false};
+  var m=view.querySelector(':scope > .manseSnapshot');if(m){var tn=m.nextElementSibling;return {after:(tn&&tn.matches('.guiinTimeNotice'))?tn:m,paidView:false};}
   return null;
 }
 function compatPlace(view){
