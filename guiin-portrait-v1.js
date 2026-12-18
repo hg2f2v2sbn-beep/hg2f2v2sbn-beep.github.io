@@ -185,7 +185,7 @@ function enhance(){
   var old=view.querySelector('[data-gptr]');
   if(tabNow()!=='summary'){if(old)old.remove();return;}
   var full=paid(),a=anchor(view),before=a;
-  if(!a){var m=view.querySelector(':scope > .manseSnapshot');if(!m)return;before=m.nextElementSibling;full=false;}
+  if(!a){var m=view.querySelector(':scope > .manseSnapshot');if(!m)return;before=m.nextElementSibling;if(before&&before.matches('.guiinTimeNotice'))before=before.nextElementSibling;full=false;}
   if(old&&old.getAttribute('data-full')===(full?'1':'0'))return;
   var c=currentChart();var R=null;try{R=read(c);}catch(e){try{console.warn('GUIIN_PORTRAIT',e);}catch(_){}}
   if(!R||!before||!before.parentNode)return;if(old)old.remove();ensureCss();

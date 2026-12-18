@@ -294,6 +294,8 @@
       var rt=v.querySelector(':scope > .guiinReadingTools');
       var top=rt?rt.nextElementSibling:v.firstElementChild;
       if(top!==ms)v.insertBefore(ms,top);
+      /* 12/18: 절기 경계 안내는 항상 만세력 표 바로 아래 (index.html uncertainty와 같은 규칙) */
+      var tn=v.querySelector(':scope > .guiinTimeNotice');if(tn&&ms.nextElementSibling!==tn)ms.after(tn);
     }
     /* D단계: AI 추천 질문(기존 '조금 더 물어보고 싶다면' 카드)을 맨 아래에서 무료 맛보기 바로 뒤로.
        버튼은 기존 openTailQuestion으로 입력창만 채우고, 보내기는 사용자가 직접 눌러야 해서 이용권이 차감되지 않음 */
