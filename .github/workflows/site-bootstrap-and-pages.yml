@@ -118,6 +118,7 @@ jobs:
           guiin-share-type-v1.js
           guiin-kakao-share-v1.js
           guiin-match-prefill-v1.js
+          guiin-daily-return-v1.js
           guiin-compat-type-v1.js
           y27-hero.webp
           y27-sheep.webp
@@ -190,6 +191,7 @@ jobs:
           privacy.html
           refund.html
           robots.txt
+          manifest.webmanifest
           rss.xml
           saju-compatibility-guide.html
           saju-engine.js

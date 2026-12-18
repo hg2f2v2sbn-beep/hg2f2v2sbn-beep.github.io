@@ -1,0 +1,15 @@
+{
+  "name": "귀인사주",
+  "short_name": "귀인사주",
+  "description": "생년월일로 보는 내 사주와 오늘의 운세",
+  "start_url": "/?utm_source=homescreen#home",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffaf1",
+  "theme_color": "#fffaf1",
+  "lang": "ko",
+  "icons": [
+    {"src": "/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
