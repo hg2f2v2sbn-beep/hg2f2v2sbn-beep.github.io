@@ -175,22 +175,8 @@
     [].forEach.call(document.querySelectorAll('.manseTable'),function(tb){
       var row=[].slice.call(tb.querySelectorAll('.manseRow')).filter(function(r){var l=r.querySelector('.manseLabel');return l&&norm(l.textContent)==='신살'})[0];
       if(!row||row.getAttribute('data-b3'))return;
-      var hidden=0;
-      [].forEach.call(row.querySelectorAll('.manseCell'),function(cell){
-        var list=cell.querySelectorAll('.pillarStarName');var chips=[].slice.call(list.length?list:cell.children).filter(function(x){return norm(x.textContent)});
-        if(chips.length<=3)return;
-        var shown=0;
-        chips.forEach(function(ch){var good=GOOD.test(ch.textContent);if(good||shown<2){if(!good)shown++;return}ch.classList.add('guiinStarMore');hidden++});
-      });
+      /* 12/19 요청: 신살은 접지 않고 전부 보여 준다 ('더 보기/접기' 버튼 없음) */
       row.setAttribute('data-b3','1');
-      if(!hidden)return;
-      tb.classList.add('guiinStarMoreHide');
-      var wrap=tb.closest('.manseTableWrap')||tb;
-      var box=document.createElement('div');box.className='guiinStarMoreRow';
-      var b=document.createElement('button');b.type='button';b.className='guiinStarMoreBtn';
-      var label=function(){b.textContent=tb.classList.contains('guiinStarMoreHide')?'신살 '+hidden+'개 더 보기':'신살 접기'};label();
-      b.addEventListener('click',function(){tb.classList.toggle('guiinStarMoreHide');label()});
-      box.appendChild(b);wrap.parentNode.insertBefore(box,wrap.nextSibling);
     });
   }
 
