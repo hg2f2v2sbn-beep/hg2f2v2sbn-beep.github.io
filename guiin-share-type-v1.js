@@ -296,12 +296,18 @@
       var g=res.querySelector('.gptrCard .gptrGlance');if(!g||!g.parentNode)return;
       if(g.parentNode.querySelector('.gTypeAsk'))return;
       var t=typeOf(cur());if(!t)return;
+      /* 12/20: 바로 아래 '보내면 열려요' 칸과 노란 버튼이 두 개 겹쳐 보였다. 잠긴 칸이 있으면 이 버튼 하나로 합친다(보내면 그 칸도 열림) */
+      var unl=g.parentNode.querySelector('[data-gptr-unlock]');
       var box=doc.createElement('div');box.className='gTypeAsk';
       box.style.cssText='margin:12px 0 6px;padding:14px 14px 12px;border-radius:16px;background:#fffbe6;border:1px solid #f3e3a0;text-align:center';
       box.innerHTML='<div style="font-size:14px;line-height:1.5;color:#3a3128;font-weight:800">나는 「'+esc(t.name)+'」 유형 😳<br><span style="font-weight:700;color:#6d6259">친구는 어떤 유형일까?</span></div>'
         +'<button type="button" style="margin-top:10px;width:100%;min-height:48px;border:0;border-radius:12px;background:#FEE500;color:#191919;font-weight:900;font-size:15px">💬 친구한테 보내서 비교하기</button>'
+        +(unl?'<div style="margin-top:7px;font-size:13px;font-weight:800;color:#7a5a12">🎁 보내면 아래 🔒 칸 하나가 바로 열려요</div>':'')
         +'<div style="margin-top:6px;font-size:12px;color:#8a7f75">이름·생년월일은 보내지 않아요</div>';
-      box.querySelector('button').addEventListener('click',function(){track('type_ask_tap');try{root.guiinTypeSend()}catch(_){}});
+      box.querySelector('button').addEventListener('click',function(){track('type_ask_tap');var u=res.querySelector('.gptrCard [data-gptr-unlock]');if(u){u.click();return;}try{root.guiinTypeSend()}catch(_){}});
+      if(unl){var ub=unl.querySelector('b');if(ub)ub.textContent='👆 위 버튼으로 친구에게 보내면 열려요';}
+      /* 실제로 화면에 보였는지 따로 센다 (type_ask_seen은 상자를 만든 시점이라 실제보다 많이 잡힘) */
+      try{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){track('type_ask_view');io.disconnect();}})},{threshold:0.6});io.observe(box);}catch(_){}
       g.parentNode.insertBefore(box,g.nextSibling);
       if(!seen){seen=true;track('type_ask_seen');}
     }

@@ -126,7 +126,7 @@ function glanceHTML(){
   if(!t)return '';
   return '<div class="gptrGlance"><h4>🌱 성격</h4><p>'+esc(t)+'</p></div>'
     +feelHTML()
-    +'<ul class="gptrGlanceLock">'+(unlocked()?'':'<li class="gptrUnl"><button type="button" data-gptr-unlock>🔒 🤝 사람들이 너한테 느끼는 감정<b>💬 친구에게 보내면 바로 열려요</b></button></li>')+'<li>🔒 🌙 마음이 지칠 때</li><li>🔒 ✨ 나의 장점 5가지</li></ul>'
+    +'<ul class="gptrGlanceLock">'+(unlocked()?'':teaseHTML())+'<li>🔒 🌙 마음이 지칠 때</li><li>🔒 ✨ 나의 장점 5가지</li></ul>'
     +'<p class="gptrGlanceNote">이런 깊이로 칸이 더 이어져요 · 평생사주에서 열려</p>';
 }
 /* 12/18 공유하면 한 칸 열기: 친구에게 보내기를 고르면 '사람들이 너한테 느끼는 감정' 한 칸을 무료로 연다.
@@ -136,6 +136,9 @@ function chartKey(){try{var P=currentChart().pillars;return [P.year,P.month,P.da
 function unlocked(){var k=chartKey();if(!k)return false;try{return (JSON.parse(root.localStorage.getItem(UNL_KEY)||'[]')||[]).indexOf(k)>=0;}catch(_e){return false;}}
 function setUnlocked(){var k=chartKey();if(!k)return;try{var a=JSON.parse(root.localStorage.getItem(UNL_KEY)||'[]')||[];if(a.indexOf(k)<0){a.push(k);root.localStorage.setItem(UNL_KEY,JSON.stringify(a.slice(-30)));}}catch(_e){}}
 function feelText(){try{var c=currentChart();return c&&root.GuiinGlance&&root.GuiinGlance.feel?root.GuiinGlance.feel(c):'';}catch(_e){return '';}}
+/* 12/20: 잠긴 칸 앞부분을 살짝 보여 주고 뒤는 흐리게 (누른 사람 0명 → 무엇이 열리는지 보이게) */
+function teaseHTML(){var f=feelText(),h='',r='';if(f){var cut=Math.min(18,Math.max(8,Math.floor(f.length*0.25)));h=f.slice(0,cut);r=f.slice(cut,cut+60);}
+  return '<li class="gptrUnl"><button type="button" data-gptr-unlock><span class="gptrUnlT">🔒 🤝 사람들이 너한테 느끼는 감정</span>'+(h?'<span class="gptrTease">'+esc(h)+'<i aria-hidden="true">'+esc(r)+'</i>…</span>':'')+'<b>💬 친구에게 보내면 바로 열려요</b></button></li>';}
 function feelHTML(){if(!unlocked())return '';var f=feelText();return f?'<div class="gptrGlance gptrFeel"><h4>🤝 사람들이 너한테 느끼는 감정 <small>공유로 열림</small></h4><p>'+esc(f)+'</p></div>':'';}
 function utrack(n){try{root.__guiinTrack&&root.__guiinTrack.send('share',n)}catch(_e){}}
 function doUnlock(){
@@ -171,7 +174,7 @@ var CSS='#resultView.gR1 > .gptrCard{order:4}#resultView .gptrCard{margin:14px 0
  +'#resultView .gptrCard .gptrList p.gptrD{font-size:13.5px;font-weight:400;color:#5c5446;margin-top:4px;line-height:1.65}'
  +'#resultView .gptrCard .gptrGlance{background:#f6f3ea;border-radius:16px;padding:16px 15px;margin:4px 0 10px}#resultView .gptrCard .gptrGlance h4{margin:0 0 8px;font-size:16px;color:#2f6b4a}#resultView .gptrCard .gptrGlance p{margin:0;font-size:15.5px;line-height:1.75;color:#2b2720;font-weight:400}'
  +'#resultView .gptrCard .gptrGlanceLock{list-style:none;margin:0;padding:0}#resultView .gptrCard .gptrGlanceLock li{padding:9px 2px;font-size:14px;color:#7d7362;border-top:1px dashed #eadfc6}#resultView .gptrCard .gptrGlanceLock li:first-child{border-top:0}'
- +'#resultView .gptrCard .gptrUnl button{display:block;width:100%;text-align:left;border:1.5px solid #f0c94a;background:#fffbe6;border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;color:#5b4a1c;cursor:pointer}#resultView .gptrCard .gptrUnl button b{display:block;margin-top:4px;font-size:13.5px;color:#191919;background:#FEE500;border-radius:8px;padding:7px 10px;text-align:center}#resultView .gptrCard .gptrUnl{border-top:0!important;padding:4px 0 8px!important}#resultView .gptrCard .gptrFeel h4 small{font-size:11.5px;color:#a07a2c;font-weight:700;margin-left:4px}'
+ +'#resultView .gptrCard .gptrUnl button{display:block;width:100%;text-align:left;border:1.5px solid #f0c94a;background:#fffbe6;border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;color:#5b4a1c;cursor:pointer}#resultView .gptrCard .gptrUnl button b{display:block;margin-top:4px;font-size:13.5px;color:#191919;background:#FEE500;border-radius:8px;padding:7px 10px;text-align:center}#resultView .gptrCard .gptrUnl{border-top:0!important;padding:4px 0 8px!important}#resultView .gptrCard .gptrTease{display:block;margin-top:6px;font-size:13.5px;line-height:1.55;color:#3a3128}#resultView .gptrCard .gptrTease i{font-style:normal;filter:blur(4px);-webkit-user-select:none;user-select:none}#resultView .gptrCard .gptrFeel h4 small{font-size:11.5px;color:#a07a2c;font-weight:700;margin-left:4px}'
 +'#resultView .gptrCard p.gptrGlanceNote{font-size:12.5px;color:#a07a2c;margin:2px 0 12px;font-weight:700}'
 +'#resultView .gptrList span{display:block;font-size:11.5px;color:#9b9180;margin-top:3px}#resultView .gptrCard p.gptrNote{font-size:12.5px;color:#7d7362;margin:10px 0 0}';
 function ensureCss(){if(root.document.getElementById('gptrCss'))return;var s=root.document.createElement('style');s.id='gptrCss';s.textContent=CSS;root.document.head.appendChild(s);}
