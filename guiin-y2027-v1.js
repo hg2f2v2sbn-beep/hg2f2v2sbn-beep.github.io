@@ -160,6 +160,7 @@ var CSS=[
 '.y27Wait{text-align:center;padding:40px 16px;color:#555;font-size:14px;line-height:1.7}',
 '.y27Wait .sp{width:34px;height:34px;border:3px solid #e8dcc0;border-top-color:#1e2147;border-radius:50%;margin:0 auto 12px;animation:y27spin 1s linear infinite}',
 '@keyframes y27spin{to{transform:rotate(360deg)}}',
+'.y27RStrip{display:flex;align-items:center;gap:10px;margin:10px 0;padding:11px 14px;border-radius:14px;background:linear-gradient(120deg,#1e2147,#3a2f63);color:#fff;cursor:pointer;font-size:13.5px;line-height:1.45}.y27RStrip b{color:#f5d27a}.y27RStrip .y27RsT{flex:1;min-width:0}.y27RStrip em{font-style:normal;flex:none;background:#f5d27a;color:#1e2147;font-weight:900;font-size:12.5px;border-radius:999px;padding:6px 10px}'+
 '.y27Free{display:block;margin:10px 0;padding:12px 14px;border-radius:16px;background:linear-gradient(120deg,#1e2147,#30346b);border:1.5px solid #c9a35a;color:#fff;cursor:pointer}',
 '.y27Free ul,.y27Tz ul{list-style:none;margin:8px 0 0;padding:0}.y27Free li,.y27Tz li{display:flex;gap:7px;align-items:flex-start;font-size:13px;line-height:1.5;margin:4px 0}.y27Free li i,.y27Tz li i{font-style:normal;flex:0 0 auto}.y27Free li{color:#ecebfa}.y27Free li b{color:#f6dfa2}.y27Free li.lk,.y27Tz li.lk{opacity:.75}',
 '.y27Tz{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#fff;border:1.5px solid #c9a35a}.y27TzH{font-weight:900;font-size:14px;color:#1e2147}.y27Tz li{color:#333}.y27Tz li b{color:#1e2147}.y27TzN{font-size:11.5px;color:#888;margin-top:6px}',
@@ -555,6 +556,20 @@ function ensureDuoUp(){
   var mini=v.querySelector(':scope > .hv2Mini');
   if(mini&&v.lastElementChild!==mini)v.appendChild(mini);
 }
+/* 12/20 신년운세 시즌: 무료 결과 만세력 표 바로 아래 한 줄 띠 (전체 카드는 화면 8장 아래라 거의 안 보였다) */
+function ensureResultStrip(){
+  if(IS_DEMO)return;
+  var v=doc.getElementById('resultView'),ms=v&&v.querySelector(':scope > .manseSnapshot');
+  var a=v&&v.querySelector(':scope > .y27RStrip');
+  if(!ms){if(a)a.remove();return;}
+  var c=getChart(),f=teaser(c);if(!f){if(a)a.remove();return;}
+  var fk=personKey(c);
+  if(!a){a=doc.createElement('div');a.className='y27RStrip';a.setAttribute('role','button');a.setAttribute('tabindex','0');a.setAttribute('data-y27-open','rstrip');T('y27_rstrip_show');}
+  if(a.getAttribute('data-k')!==fk){a.setAttribute('data-k',fk);
+    a.innerHTML='<span class="y27RsT">🐑 2027년 정미년, 나에게는 <b>'+esc(f.tgl||f.tg)+' 해</b>'+(f.gm.length?' · 귀인 달 <b>'+esc(f.gm.join('·'))+'</b>':'')+'</span><em>열두 달 보기 ›</em>';}
+  var at=ms,nx=ms.nextElementSibling;if(nx&&nx.classList.contains('guiinTimeNotice'))at=nx;
+  if(at.nextElementSibling!==a)at.parentNode.insertBefore(a,at.nextSibling);
+}
 function ensureFreeCard(){
   if(IS_DEMO)return;
   var hooks=[].filter.call(doc.querySelectorAll('.gcvHook'),function(h){return h.offsetParent!==null||h.getClientRects().length;});
@@ -566,7 +581,8 @@ function ensureFreeCard(){
   var c=getChart(),f=teaser(c),fk=f?personKey(c):'none';
   if(d.getAttribute('data-k')!==fk){d.setAttribute('data-k',fk);
     d.innerHTML=f?'<b>'+esc(f.who)+'의 2027년</b><ul>'+teaserRows(f)+'</ul><em>내 2027년 열두 달 열기 · 1,900원 ›</em>':'<b>2027년, 연애운·돈은 몇 월에 들어올까?</b><span>내 명식으로 1~12월 재물·인연·일 흐름과 좋은 달 TOP 3를 풀어 드려요.</span><em>2027년 내 운세 · 1,900원 ›</em>';}
-  var after=(h.parentNode&&h.parentNode.querySelector(':scope > .glfCard'))||h;
+  /* 12/20: 장문 미리 보기 뒤 → '미리 찾은 것'(gcvHook) 바로 뒤로 (guiin-conv-v2 freeOrder와 같은 자리) */
+  var after=(h.closest&&h.closest('#resultView'))?h:((h.parentNode&&h.parentNode.querySelector(':scope > .glfCard'))||h); /* 궁합 화면은 예전 자리 유지 */
   if(after.nextElementSibling!==d)after.parentNode.insertBefore(d,after.nextSibling);
 }
 
@@ -654,7 +670,7 @@ function ensureDownsell(){
 }
 var tick=0;
 function shortPh(){var i=doc.getElementById('gjqBirth');if(i&&!IS_DEMO&&/8자리/.test(i.placeholder||''))i.placeholder='생년월일 예) 19980315';}
-function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();ensureAcc();ensureReviews();ensureDownsell();doc.querySelectorAll('.gxTf').forEach(function(x){x.remove();});}catch(e){console.warn('Y27_SWEEP',e);}}
+function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();ensureResultStrip();ensureAcc();ensureReviews();ensureDownsell();doc.querySelectorAll('.gxTf').forEach(function(x){x.remove();});}catch(e){console.warn('Y27_SWEEP',e);}}
 function schedule(){if(tick)return;tick=setTimeout(sweep,120);}
 
 doc.addEventListener('click',function(e){

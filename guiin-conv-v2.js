@@ -286,7 +286,11 @@
     var trc=v.querySelector(':scope > .gcvTraits'),anchor=trc||pt;
     if(trc&&pt&&pt.nextElementSibling!==trc)v.insertBefore(trc,pt.nextSibling);
     if(hook&&anchor&&anchor.nextElementSibling!==hook)v.insertBefore(hook,anchor.nextSibling);
-    var glf=v.querySelector(':scope > .glfCard');if(hook&&glf&&hook.nextElementSibling!==glf)v.insertBefore(glf,hook.nextSibling);
+    /* 12/20 신년운세 시즌: 2027 무료 카드(y27Free)를 '미리 찾은 것' 바로 아래로 올린다 (예전엔 장문 미리 보기 뒤, 화면 10장 아래라 연 사람 444명 중 6명).
+       guiin-y2027-v1.js ensureFreeCard도 같은 자리(gcvHook 바로 뒤)를 쓴다 */
+    var y27=v.querySelector(':scope > .y27Free');if(hook&&y27&&hook.nextElementSibling!==y27)v.insertBefore(y27,hook.nextSibling);
+    var glfA=(hook&&y27&&hook.nextElementSibling===y27)?y27:hook;
+    var glf=v.querySelector(':scope > .glfCard');if(glfA&&glf&&glfA.nextElementSibling!==glf)v.insertBefore(glf,glfA.nextSibling);
     /* 12/04: 사주 조회하면 만세력 표가 맨 먼저 보이게 — 접지 않고 '읽는 방식' 바로 아래(한눈에 보는 나 위)로 */
     if(ms){
       ms.classList.remove('gfFold','gfShut');ms.removeAttribute('data-gcv-fold');
