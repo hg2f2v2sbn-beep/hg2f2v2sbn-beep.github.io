@@ -16,6 +16,7 @@ var CSS='.glfCard{margin:14px 0;padding:18px 16px;border-radius:18px;background:
 '.glfCard .glfToc li.lock{opacity:.6}'+
 '.glfCard .glfPrev{margin:12px 0 14px;padding:14px 14px 12px;border-radius:16px;background:#fffaf0;border:1px dashed #e2cc9c}'+
 '.glfCard .glfPrevT{display:block;font-size:14px;color:#7a5a20;margin-bottom:4px}'+
+'.glfCard .glfPrevI[data-glf-prev]{cursor:pointer;border-radius:10px;padding:6px 8px;margin-left:-8px;margin-right:-8px}.glfCard .glfPrevI[data-glf-prev]:active{background:#f6eedf}.glfCard .glfPrevGo{float:right;font-size:12px;font-weight:800;color:#1a6e48}'+
 '.glfCard .glfPrevI{margin-top:10px}.glfCard .glfPrevI b{font-size:12.5px;color:#9a7a3e}'+
 '.glfCard .glfPrevI p{margin:3px 0 0;font-size:14.5px;line-height:1.65;color:#3b3428;word-break:keep-all}'+
 '.glfCard .glfBlr{filter:blur(4.5px);user-select:none;-webkit-user-select:none;pointer-events:none}'+
@@ -191,7 +192,7 @@ function lockPreview(c){
   if(!items.length)return '';
   /* 11/29 B단계: 실제 14편 목차에 있는 것만 5가지로. 직업은 바로 아래 무료 1편, 대운은 장문 해설에서 */
   items.splice(Math.min(2,items.length),0,['나에게 맞는 일','아래에 1편을 무료로 열어 뒀어요. 맞는 직업 이름까지 직접 확인해 보세요.',''],['지금 대운과 앞으로','지금 10년이 나에게 어떤 시기인지, 다음 대운에서 무엇이 바뀌는지.','언제 움직이고 언제 버텨야 하는지 대운이 바뀌는 해를 기준으로 짚어 줄게.']);
-  return '<div class="glfPrev"><b class="glfPrevT">🔒 평생사주에서 열리는 '+items.length+'가지 미리 보기</b>'+items.map(function(x){return '<div class="glfPrevI"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+' <span class="glfBlr" aria-hidden="true">'+esc(x[2])+'</span></p></div>';}).join('')+'<small class="glfPrevS">●● 부분과 흐린 문장은 평생사주를 열면 전부 보여요</small></div>';
+  return '<div class="glfPrev"><b class="glfPrevT">🔒 평생사주에서 열리는 '+items.length+'가지 미리 보기</b>'+items.map(function(x){return '<div class="glfPrevI"'+(x[2]?' data-glf-prev="'+esc(x[0])+'" role="button" tabindex="0"':'')+'><b>'+esc(x[0])+(x[2]?' <span class="glfPrevGo">열어 보기 ›</span>':'')+'</b><p>'+esc(x[1])+' <span class="glfBlr" aria-hidden="true">'+esc(x[2])+'</span></p></div>';}).join('')+'<small class="glfPrevS">●● 부분과 흐린 문장은 평생사주를 열면 전부 보여요</small></div>';
 }
 function pkBox(t,rows){return '<div class="glfPeek"><b class="glfPeekT">🔍 '+esc(t)+'</b>'+rows.map(function(r){return '<div class="glfPeekRow"><i>'+r[0]+'</i><div>'+r[1]+'<em>'+esc(r[2])+'</em></div></div>';}).join('')+'</div>';}
 function cardHTML(kind,paid,st,name){
@@ -279,6 +280,9 @@ function onClick(ev){
     var nav=el&&el.closest('.glfCard')&&el.closest('.glfCard').querySelector('.glfNav');if(nav){[].forEach.call(nav.querySelectorAll('button'),function(b){var on=b.getAttribute('data-glf-jump')===j.getAttribute('data-glf-jump');b.classList.toggle('on',on);if(on){try{b.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}}});}
     return;
   }
+  /* 12/20: 잠긴 항목을 직접 누르는 사람이 결제창을 가장 많이 연다(rlock_buy). 미리 보기 항목도 누르면 결제창으로 */
+  var pv=ev.target&&ev.target.closest?ev.target.closest('[data-glf-prev]'):null;
+  if(pv){try{root.__guiinTrack&&root.__guiinTrack.send('screen','rprev_buy');}catch(_){}try{root.guiinPaymentCenterStart&&root.guiinPaymentCenterStart('LIFETIME_SAJU');}catch(_){}return;}
   var t=ev.target&&ev.target.closest?ev.target.closest('[data-glf-make],[data-glf-buy]'):null;if(!t)return;
   var buy=t.getAttribute('data-glf-buy');
   if(buy){try{root.guiinPaymentCenterStart&&root.guiinPaymentCenterStart(buy==='saju'?'LIFETIME_SAJU':'PREMIUM_COMPAT');}catch(_){}return;}
