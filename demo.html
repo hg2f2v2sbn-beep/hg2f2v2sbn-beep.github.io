@@ -2823,6 +2823,7 @@ function go(id){
  const el=$(id); if(!el||!el.classList.contains('screen'))return;
  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
  el.classList.add('active');
+ if(id==='yearLuck'){try{const yv=$('yearView');if(yv&&!yv.innerHTML.trim()&&typeof renderYearLuck==='function')renderYearLuck();}catch(_e){}}
  document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));
  if(id==='home'&&$('navHome'))$('navHome').classList.add('active');
  else if(id==='mypage'&&$('navMy'))$('navMy').classList.add('active');

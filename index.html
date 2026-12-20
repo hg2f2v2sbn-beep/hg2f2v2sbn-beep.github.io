@@ -2893,6 +2893,8 @@ function go(id){
  const el=$(id); if(!el||!el.classList.contains('screen'))return;
  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
  el.classList.add('active');
+ /* 12/20: 주소(#yearLuck)로 바로 열거나 새로고침하면 대운 화면이 탭만 있고 비어 있었다 → 비어 있으면 그린다 */
+ if(id==='yearLuck'){try{const yv=$('yearView');if(yv&&!yv.innerHTML.trim()&&typeof renderYearLuck==='function')renderYearLuck();}catch(_e){}}
  document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));
  if(id==='home'&&$('navHome'))$('navHome').classList.add('active');
  else if(id==='mypage'&&$('navMy'))$('navMy').classList.add('active');
@@ -14285,7 +14287,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-pair-timing-v1.js?v=20261029-pt2"></script>
 <script src="guiin-chat-extras-v1.js?v=20261120-cx3"></script>
 <script src="guiin-ai-upsell-v1.js?v=20261215-tr2" defer></script>
-<script src="guiin-longform-v1.js?v=20261218-tn2"></script>
+<script src="guiin-longform-v1.js?v=20261220-pv1"></script>
 <script src="guiin-restore-v1.js?v=20261218-slim" defer></script>
 <script src="guiin-home-daily-v1.js?v=20261212-nf1"></script>
 <script src="guiin-daily-return-v1.js?v=20261218-dr1" defer></script>
