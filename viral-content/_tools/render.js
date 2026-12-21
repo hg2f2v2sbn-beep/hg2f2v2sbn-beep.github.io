@@ -27,7 +27,7 @@ const jobs = JSON.parse(fs.readFileSync(`${out}/_html/jobs.json`, 'utf8'));
     });
     const dir = j.h === 1920 ? 'reels' : 'feed';
     fs.mkdirSync(`${out}/${dir}`, { recursive: true });
-    const fname = j.h === 1920 ? `S01_reels_${j.name.slice(1).padStart(2,'0')}_1080x1920.png` : `S01_card_${j.name}_1080x1350.png`;
+    const fname = j.h === 1920 ? `${j.series||"S01"}_reels_${j.name.slice(1).padStart(2,'0')}_1080x1920.png` : `${j.series||"S01"}_card_${j.name}_1080x1350.png`;
     await p.screenshot({ path: `${out}/${dir}/${fname}` });
     console.log(fname, issues.length ? issues : 'ok');
     await p.close();
