@@ -35,6 +35,7 @@
       +"#gDrA2hs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(92%,440px);z-index:9998;background:#fff;border:1px solid #e6ddd2;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:14px 14px 12px}"
       +"#gDrA2hs b{display:block;font-size:15px;color:#2b2420;margin-bottom:3px}#gDrA2hs span{display:block;font-size:13px;color:#6f655b;line-height:1.5}"
       +"#gDrA2hs .row{display:flex;gap:8px;margin-top:10px}#gDrA2hs .row button{flex:1;min-height:42px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer}"
+      +".gDrKeep{margin:12px 0;padding:14px;border-radius:16px;background:#fff8e6;border:1px solid #efd99a}.gDrKeep>b{display:block;font-size:15px;color:#2b2720;margin-bottom:4px}.gDrKeep p{margin:0 0 10px;font-size:14px;line-height:1.55;color:#4d4438;word-break:keep-all}.gDrKeep button{width:100%;min-height:46px;border:0;border-radius:12px;background:#FEE500;color:#191919;font-weight:900;font-size:15px;cursor:pointer}.gDrKeep small{display:block;margin-top:7px;font-size:12px;color:#8a7f75;line-height:1.5}"
       +"#gDrA2hs .ok{border:0;background:#285d32;color:#fff}#gDrA2hs .no{border:1px solid #e6ddd2;background:#fff;color:#6f655b}";
     doc.head.appendChild(s);
   }
@@ -97,8 +98,32 @@
     doc.body.appendChild(w);track(deferred?"dr_a2hs_seen":"dr_a2hs_seen_ios");
   }
 
+  /* 4) 12/21 다시 오게: 무료 결과에서 '카톡 나와의 채팅에 저장' (사주 본 사람 중 다른 날 다시 오는 사람 약 9%).
+        생년월일은 링크에 넣지 않는다(오류 기록 등에 주소가 남을 수 있음). 같은 기기·브라우저면 내 사주가 그대로 열린다 */
+  var KEEP_URL="https://gwiinsaju.com/?utm_source=kakao&utm_medium=self&utm_campaign=daily#today";
+  function tabNow(){try{return typeof currentTab!=="undefined"?currentTab:"summary"}catch(_){return "summary"}}
+  function paintKeep(){
+    var v=doc.getElementById("resultView"),old=v&&v.querySelector(":scope > .gDrKeep");
+    var res=doc.getElementById("result");
+    if(!v||!res||!res.classList.contains("active")||tabNow()!=="summary"){if(old)old.remove();return;}
+    var c=chartNow(),t=c&&todayInfo(c),save=v.querySelector(":scope > .guiinSaveImg");
+    if(!t||!save){if(old)old.remove();return;}
+    if(!old){css();old=doc.createElement("div");old.className="gDrKeep";
+      old.innerHTML='<b>🗓️ 내일 운세는 내일 열려요</b><p>오늘은 <b>'+esc(t.god)+'의 날</b>이에요. '+esc(t.line)+'</p>'
+        +'<button type="button" data-dr-keep>💬 카톡 \'나와의 채팅\'에 저장해 두기</button>'
+        +'<small>내일, 그리고 2027년 1월 1일에 이 링크로 들어오면 내 사주 기준 오늘 운세가 바로 떠요.</small>';
+      track("dr_keep_seen");}
+    if(save.nextElementSibling!==old)save.after(old);
+  }
+  function keep(){
+    track("dr_keep_tap");
+    var c=chartNow(),n=name(c),info={url:KEEP_URL,kakaoTitle:"📅 "+(n?n+"님 ":"")+"내일 다시 볼 오늘의 운세",text:"내 사주 기준 오늘의 운세\n매일 바뀌는 한 줄 운세와 2027년 새해 운세를 여기서 다시 볼 수 있어요.",button:"오늘 운세 보기"};
+    try{if(root.guiinKakaoShareReady&&root.guiinKakaoShareReady()&&root.Kakao&&root.Kakao.Share){root.Kakao.Share.sendDefault({objectType:"feed",content:{title:info.kakaoTitle.slice(0,60),description:"매일 바뀌는 내 사주 기준 한 줄 운세 · 2027년 1월 1일엔 새해 첫 운세도",imageUrl:"https://gwiinsaju.com/og-card.jpg",imageWidth:1200,imageHeight:630,link:{mobileWebUrl:KEEP_URL,webUrl:KEEP_URL}},buttons:[{title:info.button,link:{mobileWebUrl:KEEP_URL,webUrl:KEEP_URL}}]});track("dr_keep_kakao");return;}}catch(_){}
+    try{root.navigator.clipboard.writeText(KEEP_URL).then(function(){track("dr_keep_copy");try{root.guiinMiniToast&&root.guiinMiniToast("링크를 복사했어요. 카톡 '나와의 채팅'이나 메모에 붙여 두세요.")}catch(_){}},function(){root.prompt("이 링크를 저장해 두세요",KEEP_URL)})}catch(_){try{root.prompt("이 링크를 저장해 두세요",KEEP_URL)}catch(__){}}
+  }
+  doc.addEventListener("click",function(e){var k=e.target&&e.target.closest?e.target.closest("[data-dr-keep]"):null;if(k){e.preventDefault();keep();}});
   doc.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("[data-dr-today]"):null;if(b){e.preventDefault();goToday(b.getAttribute("data-dr-today"))}});
-  function tick(){if(root.GUIIN_DAILY_RETURN_OFF)return;try{paintHome()}catch(_){}try{paintTop()}catch(_){}}
+  function tick(){if(root.GUIIN_DAILY_RETURN_OFF)return;try{paintHome()}catch(_){}try{paintTop()}catch(_){}try{paintKeep()}catch(_){}}
   var pend=false;
   function start(){
     tick();
