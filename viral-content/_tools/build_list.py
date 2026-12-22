@@ -1,0 +1,37 @@
+import runpy,sys,os,json
+REPO='/home/user/hg2f2v2sbn-beep.github.io/viral-content'
+FONTS="/tmp/claude-0/s/142607524212/scratchpad/fonts"
+OUT=sys.argv[1]; os.makedirs(OUT+'/_html',exist_ok=True)
+FONT_CSS="".join(f"@font-face{{font-family:'{f}';font-weight:{w};src:url('file://{FONTS}/{f.replace(' ','')}-{w}.ttf');}}" for f in("Noto Serif KR","Noto Sans KR") for w in(400,500,700,900) if os.path.exists(f"{FONTS}/{f.replace(' ','')}-{w}.ttf"))
+E4="🤔 🗑️ 🎒 🤐 🏗️ ⚖️ 😮‍💨 💭 💔 🙄 😤 🧍 🎩 🎁 💥 👑 😐 🙉 🥀 🤷 🚪 🔍 🫸 🥊 🪨 📏 💸 😩 🗣️ 🙊 👂 ⏳ 🐢 🪙 🧾 🤏 🙋 🧱 🧮 🔪 🌀 🍚 🫥 ✋ 💅 🌑 🗡️ 😪 ☁️ 🎭 🏋️ 🆕 📍 🔓 🧐 😶 ➗ 🍼 🌧️ 🏃".split()
+E5="📚 ⛺ 💼 🎨 ✈️ 🏃 ☕ 📖 🤝 💐 📱 👯 💒 🍜 🎡 ⚽ 🎸 🎤 📕 🧁 🏢 🧶 🤲 🏆 🍻 ⛰️ 📊 🏘️ 🍱 🎓 ✏️ 👔 🛠️ 💌 🏺 👨‍👩‍👧 🏛️ 🔬 🚄 🎙️ 🧘 🏋️ 🖼️ 🥂 🛍️ 💻 🎧 💎 🌏 🎉 🏙️ 🌊 🎂 💬 🔮 🫶 🌿 🍰 🧪 🎵".split()
+S='甲乙丙丁戊己庚辛壬癸';B='子丑寅卯辰巳午未申酉戌亥'
+CFG={'S04':('build_s04.py',E4,'일주별 절대 하면 안 되는 말',lambda s:f'"{s}"'),
+     'S05':('build_s05.py',E5,'일주별 운명의 상대 만나는 곳',lambda s:s)}
+jobs=[]
+for ser,(bf,EM,title,fmt) in CFG.items():
+  sys.argv=['x','/tmp/claude-0/s/142607524212/scratchpad/list/tmp']
+  D=runpy.run_path(f'{REPO}/_tools/{bf}')['D']
+  assert len(EM)==60,(ser,len(EM))
+  m={}; k=0
+  for _,_,_,rows in D:
+    for a,h,t,s,alt in rows: m[h]=(a,EM[k],fmt(s)); k+=1
+  order=[S[i%10]+B[i%12] for i in range(60)]
+  for part in (0,1):
+    lines="".join(f'<div class="l"><b>{m[h][0]}</b><span class="d">-</span><span class="e">{m[h][1]}</span><span class="t">{m[h][2]}</span></div>' for h in order[part*30:part*30+30])
+    name=f'{ser}_list_{part+1}'
+    html=f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{FONT_CSS}
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{width:1080px;height:1920px;background:linear-gradient(180deg,#fff 0%,#fff 70%,#F4F0FB 100%);font-family:'Noto Sans KR','Noto Color Emoji',sans-serif;color:#1d1b26;position:relative;overflow:hidden}}
+h1{{position:absolute;left:64px;right:64px;top:70px;font-weight:900;font-size:62px;letter-spacing:-.03em;line-height:1.2}}
+.pg{{position:absolute;right:64px;top:166px;font-size:26px;color:#8a83a3;font-weight:700}}
+.wrap{{position:absolute;left:64px;right:40px;top:210px;bottom:130px;display:flex;flex-direction:column;justify-content:space-between}}
+.l{{display:flex;align-items:center;font-size:40px;line-height:1.3;white-space:nowrap}}
+.l b{{color:#5B47C9;font-weight:900;width:92px;flex:none}}
+.d{{color:#5B47C9;margin:0 14px 0 6px}}.e{{width:58px;flex:none;font-family:'Noto Color Emoji'}}
+.t{{font-weight:500}}
+.ft{{position:absolute;right:64px;bottom:60px;font-family:'Noto Serif KR',serif;font-weight:900;font-size:38px;color:#7A70A8}}
+</style></head><body><h1>[{title}]</h1><div class="pg">{part+1} / 2 · {'갑자~계사' if part==0 else '갑오~계해'}</div>
+<div class="wrap">{lines}</div><div class="ft">🍀 귀인사주 gwiinsaju.com</div></body></html>"""
+    open(f'{OUT}/_html/{name}.html','w').write(html); jobs.append(name)
+json.dump(jobs,open(f'{OUT}/_html/jobs.json','w')); print(jobs)
