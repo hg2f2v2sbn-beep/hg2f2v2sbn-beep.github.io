@@ -150,6 +150,7 @@ var CSS=[
 '.gxCalc{margin-top:12px;border-top:1px dashed #e4ddcc;padding-top:8px}.gxCalc summary{cursor:pointer;font-size:13px;font-weight:800;color:#5b4a1d}.gxCalc ul{margin:6px 0 0;padding-left:16px;font-size:12.5px;line-height:1.7;color:#555}',
 '.gxTf{margin-top:6px}.gxTf button{padding:4px 10px;font-size:12px}.gxTf span{font-size:12px;color:#8a8070}',
 '.gxRev{margin:14px 0;padding:14px;border-radius:16px;background:#fffaf0;border:1.5px solid #e9d7ad;text-align:center}.gxRev b{font-size:15px;color:#3b2a00}.gxStars{margin:8px 0}.gxStars button{border:0;background:none;font-size:30px;color:#e0b84a;padding:0 3px}.gxRev textarea{width:100%;box-sizing:border-box;min-height:64px;border:1px solid #e4dccd;border-radius:10px;padding:8px;font-size:14px;font-family:inherit}.gxRevGo{margin-top:8px;width:100%;border:0;border-radius:12px;background:#1f5a43;color:#fff;font-weight:800;font-size:14px;padding:11px}.gxRev small{display:block;margin-top:6px;font-size:11px;color:#8a8070}.gxRevMsg{margin:6px 0 0;font-size:12.5px;color:#a3322a}',
+'.gxRevQ{background:linear-gradient(135deg,#fff8e6,#fff3f0);border-style:dashed}.gxRevQ small{display:block;font-size:12px;color:#8a7b60;margin-top:2px}.gxRevQ .gxStars button{font-size:34px}'+
 '.gxRevList{margin:12px 0;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #eadfc8}.gxRevH{font-weight:800;font-size:13.5px;color:#3b2a00;margin-bottom:6px}.gxRevI{font-size:13px;line-height:1.6;color:#444;padding:5px 0;border-top:1px dashed #eee}.gxRevI span{color:#e0b84a;letter-spacing:-1px}',
 '.gxAccTime{display:block;width:100%;margin-top:10px;border:1px dashed #c9a35a;background:#fbf3df;border-radius:12px;padding:10px;font-size:13px;font-weight:800;color:#6b4e12;text-align:left}.gxAccMore{display:block;width:100%;margin-top:8px;border:0;background:#1f5a43;color:#fff;border-radius:12px;padding:11px;font-size:13.5px;font-weight:800}',
 '.y27Mup{margin-top:10px;font-size:12.5px;color:#5b4a1d;background:#fbf3df;border-radius:10px;padding:9px 11px;cursor:pointer}.y27Mup b{color:#1e2147}',
@@ -643,6 +644,15 @@ function rvDone(p){try{return localStorage.getItem('guiin_rev_'+p)==='1';}catch(
 function reviewBoxHTML(p){if(IS_DEMO||!RV_NAME[p]||rvDone(p))return '';
   return '<div class="gxRev" data-rv-product="'+p+'" data-rating="0"><b>'+RV_NAME[p]+' 풀이, 어땠어요?</b><div class="gxStars">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-rv-star="'+n+'" aria-label="별 '+n+'개">☆</button>';}).join('')+'</div><textarea maxlength="120" placeholder="한 줄 후기를 남겨 주세요 (선택 · 120자)"></textarea><button type="button" class="gxRevGo" data-rv-send="1">후기 남기기</button><small>이름·연락처 없이 별점과 글만 저장돼요. 운영자 확인 후 다른 분들께 보여요.</small><p class="gxRevMsg"></p></div>';}
 root.guiinReviewBoxHTML=reviewBoxHTML;
+/* 12/22 후기: 긴 풀이 끝까지 읽는 사람이 적어 3번째 칸 뒤에 별점만 받는 짧은 칸을 둔다. 별을 누르면 바로 저장, 한 줄은 그다음 선택 */
+function reviewQuickHTML(p){if(IS_DEMO||!RV_NAME[p]||rvDone(p))return '';
+  return '<div class="gxRev gxRevQ" data-rv-product="'+p+'" data-rating="0" data-rv-quick="1"><b>여기까지 읽어 보니 어때요?</b><div class="gxStars">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-rv-star="'+n+'" aria-label="별 '+n+'개">☆</button>';}).join('')+'</div><small>별만 눌러도 바로 전달돼요 · 이름·연락처 없이 저장돼요</small><p class="gxRevMsg"></p></div>';}
+root.guiinReviewQuickHTML=reviewQuickHTML;
+function rvPost(pc,rt,tx){return typeof root.guiinApi==='function'?root.guiinApi('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({product:pc,rating:rt,text:String(tx||'').slice(0,120)})}).then(function(r){return r.json().then(function(j){return [r.status,j];},function(){return [r.status,null];});}):Promise.reject(new Error('no_api'));}
+function rvErr(code){return code===403?'구매 확인이 안 돼서 저장하지 못했어요.':(code===401?'잠시 후 다시 눌러 주세요.':'저장하지 못했어요. 잠시 후 다시 눌러 주세요.');}
+var rvIO=null;
+function rvWatch(){try{if(!root.IntersectionObserver)return;if(!rvIO)rvIO=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var b=e.target;rvIO.unobserve(b);T('rv_seen_'+b.getAttribute('data-rv-product')+(b.hasAttribute('data-rv-quick')?'_q':'_end'));});},{threshold:0.6});
+  doc.querySelectorAll('.gxRev:not([data-rv-obs])').forEach(function(b){b.setAttribute('data-rv-obs','1');rvIO.observe(b);});}catch(_){}}
 var RV_CACHE={};
 function rvLoad(p,el){
   if(RV_CACHE[p]){rvPaint(el,RV_CACHE[p]);return;}
@@ -671,7 +681,7 @@ function ensureDownsell(){
 }
 var tick=0;
 function shortPh(){var i=doc.getElementById('gjqBirth');if(i&&!IS_DEMO&&/8자리/.test(i.placeholder||''))i.placeholder='생년월일 예) 19980315';}
-function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();ensureResultStrip();ensureAcc();ensureReviews();ensureDownsell();doc.querySelectorAll('.gxTf').forEach(function(x){x.remove();});}catch(e){console.warn('Y27_SWEEP',e);}}
+function sweep(){tick=0;try{shortPh();ensureScreen();ensureStrip();ensureDuoUp();ensureFreeCard();ensureResultStrip();ensureAcc();ensureReviews();rvWatch();ensureDownsell();doc.querySelectorAll('.gxTf').forEach(function(x){x.remove();});}catch(e){console.warn('Y27_SWEEP',e);}}
 function schedule(){if(tick)return;tick=setTimeout(sweep,120);}
 
 doc.addEventListener('click',function(e){
@@ -682,7 +692,15 @@ doc.addEventListener('click',function(e){
   if(t.closest('[data-y27-home]')){go('home');setTimeout(function(){var n=doc.getElementById('gjqName');if(n)n.focus();},200);return;}
   var m=t.closest('[data-y27-m]');if(m){var c=getChart(),k=IS_DEMO?'demo':personKey(c);SEL[k]=Number(m.getAttribute('data-y27-m'))||1;var fromNav=!!t.closest('.y27Nav')||m.hasAttribute('data-y27-go');paint();if(fromNav){var tb=doc.querySelector('#y27Body .y27Tabs');if(tb){var gy=function(){var y=tb.getBoundingClientRect().top+(root.scrollY||0)-96;root.scrollTo(0,Math.max(0,y));};gy();setTimeout(gy,250);}}try{var on=doc.querySelector('#y27Body .y27Tabs .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}return;}
   var aq=t.closest('[data-y27-ai]');if(aq){var q=aq.getAttribute('data-y27-ai')||'';T('y27_ai_q');if(IS_DEMO){go('ask');}else{go('ask');}setTimeout(function(){try{if(q&&typeof root.guiinFillQuestion==='function')root.guiinFillQuestion(q);else{var i=doc.getElementById('askQ');if(i&&q){i.value=q;i.focus();}}}catch(_){}},350);return;}
-  var sb=t.closest('[data-rv-star]');if(sb){var bx=sb.closest('.gxRev'),n=+sb.getAttribute('data-rv-star');bx.setAttribute('data-rating',n);bx.querySelectorAll('[data-rv-star]').forEach(function(b){b.textContent=(+b.getAttribute('data-rv-star')<=n)?'★':'☆';b.classList.toggle('on',+b.getAttribute('data-rv-star')<=n);});return;}
+  var sb=t.closest('[data-rv-star]');if(sb){var bx=sb.closest('.gxRev'),n=+sb.getAttribute('data-rv-star');bx.setAttribute('data-rating',n);bx.querySelectorAll('[data-rv-star]').forEach(function(b){b.textContent=(+b.getAttribute('data-rv-star')<=n)?'★':'☆';b.classList.toggle('on',+b.getAttribute('data-rv-star')<=n);});
+    if(bx.hasAttribute('data-rv-quick')&&!bx.getAttribute('data-rv-busy')){var qp=bx.getAttribute('data-rv-product'),qm=bx.querySelector('.gxRevMsg');bx.setAttribute('data-rv-busy','1');if(qm)qm.textContent='보내는 중…';
+      rvPost(qp,n,'').then(function(a){bx.removeAttribute('data-rv-busy');
+        if(a[0]===200&&a[1]&&a[1].ok){try{localStorage.setItem('guiin_rev_'+qp,'1');}catch(_){}T('gx_review_q_'+qp+'_'+n);
+          doc.querySelectorAll('.gxRev[data-rv-product="'+qp+'"]:not([data-rv-quick])').forEach(function(o){o.remove();});
+          bx.removeAttribute('data-rv-quick');bx.innerHTML='<b>고마워요! 별점이 전달됐어요 🙏</b><textarea maxlength="120" placeholder="한 줄 남겨 주면 처음 오는 분들께 큰 도움이 돼요 (선택 · 120자)"></textarea><button type="button" class="gxRevGo" data-rv-send="1">한 줄 후기 남기기</button><small>운영자 확인 후 다른 분들께 보여요.</small><p class="gxRevMsg"></p>';}
+        else if(qm)qm.textContent=rvErr(a[0]);
+      }).catch(function(){bx.removeAttribute('data-rv-busy');if(qm)qm.textContent=rvErr(0);});}
+    return;}
   var rs=t.closest('[data-rv-send]');if(rs){var bx2=rs.closest('.gxRev'),pc=bx2.getAttribute('data-rv-product'),rt=+bx2.getAttribute('data-rating'),msg=bx2.querySelector('.gxRevMsg');
     if(!rt){msg.textContent='별점을 먼저 골라 주세요.';return;}
     rs.disabled=true;msg.textContent='보내는 중…';

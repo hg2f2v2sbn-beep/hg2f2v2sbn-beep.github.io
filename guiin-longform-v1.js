@@ -136,7 +136,7 @@ function readingHTML(rd,kind){
     var paras=String(s.body||'').split(/\n{2,}|\n/).map(function(x){return x.trim();}).filter(Boolean);
     var head=paras.slice(0,SHOW),rest=paras.slice(SHOW);
     var restHTML=rest.length?'<div class="glfRest" hidden>'+rest.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div><button type="button" class="glfMoreBtn" data-glf-more="1">계속 읽기 ▾ ('+rest.length+'문단 더)</button>':'';
-    return '<div class="glfSec" id="glf-'+k+'-'+i+'"><span class="glfLabel">'+esc(s.label||'')+'</span><h4><span class="glfNum">'+(i+1)+'/'+secs.length+'</span>'+esc(s.title||s.label||'')+'</h4>'+(s.evidence?'<div class="glfEv">근거 · '+esc(s.evidence)+'</div>':'')+head.map(function(p,j){return '<p'+(j===0?' class="glfLeadP"':'')+'>'+esc(p)+'</p>';}).join('')+restHTML+'</div>';
+    return '<div class="glfSec" id="glf-'+k+'-'+i+'"><span class="glfLabel">'+esc(s.label||'')+'</span><h4><span class="glfNum">'+(i+1)+'/'+secs.length+'</span>'+esc(s.title||s.label||'')+'</h4>'+(s.evidence?'<div class="glfEv">근거 · '+esc(s.evidence)+'</div>':'')+head.map(function(p,j){return '<p'+(j===0?' class="glfLeadP"':'')+'>'+esc(p)+'</p>';}).join('')+restHTML+'</div>'+(i===2&&secs.length>=6&&typeof root.guiinReviewQuickHTML==='function'?root.guiinReviewQuickHTML(kind==='compat'?'PREMIUM_COMPAT':'LIFETIME_SAJU'):'');
   }).join('')+(typeof root.guiinReviewBoxHTML==='function'?root.guiinReviewBoxHTML(kind==='compat'?'PREMIUM_COMPAT':'LIFETIME_SAJU'):'');
 }
 /* v1.2: 결제 전 '내 사주에서 미리 찾은 것' — 실제 명식으로 계산한 숫자만 보여 주고 풀이는 잠금 */

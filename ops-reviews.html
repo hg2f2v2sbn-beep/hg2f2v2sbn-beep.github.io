@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>귀인사주 운영 · 후기 승인</title>
+<style>
+body{margin:0;background:#FBF7EE;color:#1B221E;font:15px/1.6 system-ui,"Noto Sans KR",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;color:#123F30;margin:0 0 6px}h2{font-size:17px;color:#123F30;margin:22px 0 6px}
+p.note{color:#5B635E;font-size:13px;margin:4px 0}
+.box{background:#fff;border:1px solid #E4DCCB;border-radius:12px;padding:14px 16px;margin:14px 0}
+label{font-weight:600;font-size:13px;display:block;margin:6px 0 2px}
+input,select{font:inherit;padding:8px 10px;border:1px solid #cfc6b3;border-radius:8px;width:100%;box-sizing:border-box;background:#fff}
+button{font:inherit;font-weight:700;padding:8px 13px;border-radius:9px;border:0;background:#123F30;color:#fff;cursor:pointer;min-height:38px}
+button.sub{background:#fff;color:#123F30;border:1.5px solid #123F30}
+button:disabled{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+th,td{border-bottom:1px solid #E4DCCB;padding:8px;text-align:left;vertical-align:top}
+th{background:#F3EDDF}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crit{color:#B4412B;font-weight:700}.warn{color:#9A6A00;font-weight:700}.good{color:#2E7D4F;font-weight:700}
+code,pre{font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+details summary{cursor:pointer;color:#123F30}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>후기 승인</h1>
+<p class="note">관리자 전용. 결제한 손님이 남긴 별점·한 줄 후기를 보고 <b>승인</b>하면 결제 창과 홈에 보여요. 손님 이름·연락처·계정 정보는 이 화면에 나오지 않아요.</p>
+<p class="note">관리자 토큰은 이 화면에만 쓰고 브라우저에 저장하지 않습니다.</p>
+<div class="box">
+ <div class="row">
+  <div><label for="api">API 주소</label><input id="api" value="https://guiin-saju-api.blue-wls.workers.dev"></div>
+  <div><label for="tok">관리자 토큰 (SUPPORT_ADMIN_TOKEN)</label><input id="tok" type="password" autocomplete="off"></div>
+ </div>
+ <p style="margin:10px 0 0"><button id="load" type="button">불러오기</button>
+  <select id="st" style="width:auto;margin-left:6px"><option value="pending">승인 대기</option><option value="approved">승인됨</option><option value="rejected">숨김</option><option value="all">전체</option></select>
+  <span id="status" class="note"></span></p>
+ <p id="sum" class="note"></p>
+</div>
+<table><thead><tr><th>상품</th><th>별점</th><th>후기</th><th>날짜</th><th>처리</th></tr></thead><tbody id="list"><tr><td colspan="5" class="note">불러오기를 눌러 주세요.</td></tr></tbody></table>
+<p class="note">별점만 있고 글이 없는 후기는 승인해도 평균 별점에만 들어가고 글 목록에는 안 나와요. 광고·욕설·개인정보가 있으면 숨겨 주세요.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=v=>v?new Date(v).toLocaleString('ko-KR',{hour12:false}):'-';
+const PN={LIFETIME_SAJU:'평생사주',PREMIUM_COMPAT:'궁합',YEAR_2027:'2027년 운세',KID_TEMPERAMENT:'아이 기질'};
+const SN={pending:'대기',approved:'승인됨',rejected:'숨김'};
+function api(path,opt={}){
+  const base=$('api').value.replace(/\/+$/,''),tok=$('tok').value.trim();
+  if(!tok)return Promise.reject(new Error('관리자 토큰을 입력해 주세요.'));
+  return fetch(base+path,{...opt,headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'}}).then(async r=>{
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401)throw new Error('토큰이 맞지 않아요.');
+    if(r.status===404)throw new Error('서버에 후기 승인 기능이 아직 배포되지 않았어요.');
+    if(!r.ok||!j.ok)throw new Error('서버 오류: '+(j.error||r.status));
+    return j;
+  });
+}
+async function load(){
+  $('status').textContent='불러오는 중…';
+  try{
+    const j=await api('/api/support/admin/reviews?status='+$('st').value);
+    const it=j.items||[];
+    $('list').innerHTML=it.length?it.map(r=>`<tr><td>${esc(PN[r.product]||r.product)}</td><td style="color:#c99a2e">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</td>
+      <td>${r.body?esc(r.body):'<span class="note">(별점만)</span>'}</td><td class="note">${t(r.createdAt)}<br>${esc(SN[r.status]||r.status)}</td>
+      <td>${r.status!=='approved'?`<button data-id="${esc(r.id)}" data-s="approved">승인</button> `:''}${r.status!=='rejected'?`<button class="sub" data-id="${esc(r.id)}" data-s="rejected">숨김</button>`:''}</td></tr>`).join('')
+      :'<tr><td colspan="5" class="note">해당하는 후기가 없어요.</td></tr>';
+    $('sum').textContent=(j.summary||[]).map(s=>`${PN[s.product]||s.product} ${SN[s.status]||s.status} ${s.n}건(평균 ${s.avg??'-'})`).join(' · ')||'아직 후기가 없어요.';
+    $('status').textContent='불러옴 '+t(new Date());
+  }catch(e){$('status').textContent=e.message;}
+}
+$('load').onclick=load;$('st').onchange=load;
+$('list').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-id]');if(!b)return;b.disabled=true;
+  try{await api('/api/support/admin/reviews/moderate',{method:'POST',body:JSON.stringify({id:b.dataset.id,status:b.dataset.s})});await load();}catch(err){$('status').textContent=err.message;b.disabled=false;}
+});
+</script>
+</body>
+</html>
