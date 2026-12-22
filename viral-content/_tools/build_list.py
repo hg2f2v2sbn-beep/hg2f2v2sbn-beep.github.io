@@ -11,10 +11,10 @@ CFG={'S04':('build_s04.py',E4,'일주별 절대 하면 안 되는 말',lambda s:
      'S06':('build_s06.py',None,'일주별 사람들이 나한테 끌리는 진짜 이유',lambda s:s)}
 IG=os.environ.get('LAYOUT')=='ig'  # 인스타 피드 4:5 (1080x1350, 20일주 x 3장)
 RL=os.environ.get('LAYOUT')=='reels'  # 릴스 안전영역: 아래 330px·오른쪽 150px 비움
-H,PER=(1350,20) if IG else (1920,20) if RL else (1920,30)
+H,PER=(1350,20) if IG else (1920,30) if RL else (1920,30)
 ONLY=sys.argv[2:]  # 예: python3 build_list.py OUT S06
 jobs=[]
-RLCSS='h1{top:150px!important;font-size:54px!important;right:150px!important;word-break:keep-all}.pg{top:300px!important;left:64px;right:auto!important}.wrap{top:350px!important;bottom:340px!important;right:150px!important}.l{font-size:42px!important}.l b{width:96px!important}.e{width:60px!important}.ft{bottom:auto!important;top:62px;right:auto!important;left:64px;font-size:32px!important}'
+RLCSS='h1{top:112px!important;font-size:46px!important;right:64px!important;white-space:nowrap;letter-spacing:-.04em!important}.pg{top:184px!important;left:64px;right:auto!important;font-size:24px!important}.wrap{top:228px!important;bottom:280px!important;right:150px!important}.l{font-size:36px!important;line-height:1.2!important}.l b{width:84px!important}.e{width:52px!important}.d{margin:0 12px 0 4px!important}.ft{bottom:auto!important;top:50px;right:auto!important;left:64px;font-size:30px!important}'
 for ser,(bf,EM,title,fmt) in CFG.items():
   if ONLY and ser not in ONLY: continue
   sys.argv=['x','/tmp/claude-0/s/142607524212/scratchpad/list/tmp']
