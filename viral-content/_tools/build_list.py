@@ -14,7 +14,7 @@ RL=os.environ.get('LAYOUT')=='reels'  # 릴스 안전영역: 아래 330px·오�
 H,PER=(1350,20) if IG else (1920,30) if RL else (1920,30)
 ONLY=sys.argv[2:]  # 예: python3 build_list.py OUT S06
 jobs=[]
-RLCSS='h1{top:112px!important;font-size:46px!important;right:64px!important;white-space:nowrap;letter-spacing:-.04em!important}.pg{top:184px!important;left:64px;right:auto!important;font-size:24px!important}.wrap{top:228px!important;bottom:280px!important;right:150px!important}.l{font-size:36px!important;line-height:1.2!important}.l b{width:84px!important}.e{width:52px!important}.d{margin:0 12px 0 4px!important}.ft{bottom:auto!important;top:50px;right:auto!important;left:64px;font-size:30px!important}'
+RLCSS='h1{top:112px!important;font-size:46px!important;right:64px!important;white-space:nowrap;letter-spacing:-.04em!important}.pg{top:184px!important;left:64px;right:auto!important;font-size:24px!important}.wrap{top:228px!important;bottom:350px!important;right:150px!important}.l{font-size:36px!important;line-height:1.2!important}.l b{width:84px!important}.e{width:52px!important}.d{margin:0 12px 0 4px!important}.ft{bottom:auto!important;top:50px;right:auto!important;left:64px;font-size:30px!important}'+'.cta{position:absolute;left:64px;top:1592px;padding:12px 26px;border-radius:999px;background:#5B47C9;color:#fff;font-size:32px;font-weight:700;white-space:nowrap}'
 for ser,(bf,EM,title,fmt) in CFG.items():
   if ONLY and ser not in ONLY: continue
   sys.argv=['x','/tmp/claude-0/s/142607524212/scratchpad/list/tmp']
@@ -42,6 +42,6 @@ h1{{position:absolute;left:64px;right:64px;top:70px;font-weight:900;font-size:va
 .t{{font-weight:500}}
 .ft{{position:absolute;right:64px;bottom:{48 if IG else 60}px;font-family:'Noto Serif KR',serif;font-weight:900;font-size:38px;color:#7A70A8}}
 {RLCSS if RL else ''}</style></head><body style="--tf:{'54px' if len(title)>20 else '62px'}"><h1>[{title}]</h1><div class="pg">{part+1} / {NP} · {m[seg[0]][0]}~{m[seg[-1]][0]}</div>
-<div class="wrap">{lines}</div><div class="ft">🍀 귀인사주 gwiinsaju.com</div></body></html>"""
+<div class="wrap">{lines}</div>{'<div class="cta">👉 프로필 링크에서 내 사주·일주 무료 확인 가능!</div>' if RL else ''}<div class="ft">🍀 귀인사주 gwiinsaju.com</div></body></html>"""
     open(f'{OUT}/_html/{name}.html','w').write(html); jobs.append(name)
 json.dump(jobs,open(f'{OUT}/_html/jobs.json','w')); print(jobs)
