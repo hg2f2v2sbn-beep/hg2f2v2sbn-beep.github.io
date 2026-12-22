@@ -10,9 +10,11 @@ CFG={'S04':('build_s04.py',E4,'일주별 절대 하면 안 되는 말',lambda s:
      'S05':('build_s05.py',E5,'일주별 운명의 상대 만나는 곳',lambda s:s),
      'S06':('build_s06.py',None,'일주별 사람들이 나한테 끌리는 진짜 이유',lambda s:s)}
 IG=os.environ.get('LAYOUT')=='ig'  # 인스타 피드 4:5 (1080x1350, 20일주 x 3장)
-H,PER=(1350,20) if IG else (1920,30)
+RL=os.environ.get('LAYOUT')=='reels'  # 릴스 안전영역: 아래 330px·오른쪽 150px 비움
+H,PER=(1350,20) if IG else (1920,20) if RL else (1920,30)
 ONLY=sys.argv[2:]  # 예: python3 build_list.py OUT S06
 jobs=[]
+RLCSS='h1{top:150px!important;font-size:54px!important;right:150px!important;word-break:keep-all}.pg{top:300px!important;left:64px;right:auto!important}.wrap{top:350px!important;bottom:340px!important;right:150px!important}.l{font-size:42px!important}.l b{width:96px!important}.e{width:60px!important}.ft{bottom:auto!important;top:62px;right:auto!important;left:64px;font-size:32px!important}'
 for ser,(bf,EM,title,fmt) in CFG.items():
   if ONLY and ser not in ONLY: continue
   sys.argv=['x','/tmp/claude-0/s/142607524212/scratchpad/list/tmp']
@@ -27,7 +29,7 @@ for ser,(bf,EM,title,fmt) in CFG.items():
   for part in range(NP):
     seg=order[part*PER:part*PER+PER]
     lines="".join(f'<div class="l"><b>{m[h][0]}</b><span class="d">-</span><span class="e">{m[h][1]}</span><span class="t">{m[h][2]}</span></div>' for h in seg)
-    name=f'{ser}_list{"_ig" if IG else ""}_{part+1}'
+    name=f'{ser}_list{"_ig" if IG else "_reels" if RL else ""}_{part+1}'
     html=f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{FONT_CSS}
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{width:1080px;height:{H}px;background:linear-gradient(180deg,#fff 0%,#fff 70%,#F4F0FB 100%);font-family:'Noto Sans KR','Noto Color Emoji',sans-serif;color:#1d1b26;position:relative;overflow:hidden}}
@@ -39,7 +41,7 @@ h1{{position:absolute;left:64px;right:64px;top:70px;font-weight:900;font-size:va
 .d{{color:#5B47C9;margin:0 14px 0 6px}}.e{{width:58px;flex:none;font-family:'Noto Color Emoji'}}
 .t{{font-weight:500}}
 .ft{{position:absolute;right:64px;bottom:{48 if IG else 60}px;font-family:'Noto Serif KR',serif;font-weight:900;font-size:38px;color:#7A70A8}}
-</style></head><body style="--tf:{'54px' if len(title)>20 else '62px'}"><h1>[{title}]</h1><div class="pg">{part+1} / {NP} · {m[seg[0]][0]}~{m[seg[-1]][0]}</div>
+{RLCSS if RL else ''}</style></head><body style="--tf:{'54px' if len(title)>20 else '62px'}"><h1>[{title}]</h1><div class="pg">{part+1} / {NP} · {m[seg[0]][0]}~{m[seg[-1]][0]}</div>
 <div class="wrap">{lines}</div><div class="ft">🍀 귀인사주 gwiinsaju.com</div></body></html>"""
     open(f'{OUT}/_html/{name}.html','w').write(html); jobs.append(name)
 json.dump(jobs,open(f'{OUT}/_html/jobs.json','w')); print(jobs)
