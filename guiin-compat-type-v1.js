@@ -38,13 +38,13 @@
   function track(n){try{root.__guiinTrack&&root.__guiinTrack.send('share',n)}catch(_){}}
   var last=null;
   function cardHTML(a,b,m){
-    var t=typeOf(a,b,m);last=t;if(!t)return '';
+    var t=typeOf(a,b,m);last=t;if(!t)return '';var bn=esc((b&&b.input&&b.input.name)||'상대방');
     setTimeout(function(){prep(t)},300);
     return '<section class="gRel card" style="--gr-bg:'+t.color[0]+';--gr-ink:'+t.color[1]+';--gr-btn:'+t.color[2]+'" data-grel="'+t.key+'">'+
       '<div class="gRelKick">우리의 인연 유형</div><h3 class="gRelName">'+esc(t.name)+'</h3>'+
       '<div class="gRelTags">'+t.keywords.map(function(k){return '<span>#'+esc(k)+'</span>'}).join('')+'</div>'+
       '<p class="gRelLine">“'+esc(t.line)+'”</p><p class="gRelWhy">'+esc(t.why)+(t.caution?'<br><small>'+esc(t.caution)+'</small>':'')+'</p>'+
-      '<button type="button" class="gRelBtn gRelSend" onclick="guiinRelSend()">💞 우리 궁합 결과 보내기</button>'+
+      '<button type="button" class="gRelBtn gRelSend" onclick="guiinRelSend(\'card\')">💌 '+bn+'님에게 우리 궁합 보내기</button>'+
       '<button type="button" class="gRelBtn gRelSave" onclick="guiinRelSave()">📸 인스타 스토리에 올리기</button>'+
       '<div class="gRelNote">관계의 결말을 정하는 점수가 아니라, 두 사주가 만나는 방식에 대한 참고 해석이에요.</div></section>';
   }
@@ -105,11 +105,11 @@
     doc.body.appendChild(w);
   }
   /* ---------- 결과 보내기 (이름·생일 없이 유형과 점수만) ---------- */
-  root.guiinRelSend=async function(){
+  root.guiinRelSend=async function(src){
     var t=last;if(!t)return;
     var info={title:'우리는 '+t.name+' | 귀인사주',text:'우리 궁합은 「'+t.name+'」'+(t.score>=80?' ♥'+t.score+'점':'')+'이래 💞\n“'+t.line+'”\n너희는 어떤 인연이야? 두 사람 생일만 넣으면 돼요 👀',url:'https://gwiinsaju.com/?utm_source=share&utm_medium=compat&utm_campaign='+t.key+'#match'};
-    track('rel_send_open');
-    try{if(root.guiinShareSheet&&root.guiinShareSheet({title:info.title,text:info.text,url:info.url,kind:'rel',button:'우리 궁합 보기'}))return;}catch(_){}
+    track('rel_send_open');if(src)track('rel_send_open_'+String(src).slice(0,8));
+    try{if(root.guiinShareSheet&&root.guiinShareSheet({title:info.title,text:info.text,url:info.url,kind:'rel',kakaoTitle:'우리 궁합은 「'+t.name+'」이래 💞',button:'우리 궁합 보기'}))return;}catch(_){}
     try{
       if(navigator.share){await navigator.share(info);track('rel_send_done');return}
       if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(info.text+'\n'+info.url);track('rel_send_copy');toast('문구와 주소를 복사했어요. 붙여 넣어 보내 주세요.');return}

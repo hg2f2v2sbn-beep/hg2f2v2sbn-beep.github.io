@@ -121,6 +121,7 @@ jobs:
           guiin-daily-return-v1.js
           guiin-referral-v1.js
           guiin-compat-type-v1.js
+          guiin-newyear-v1.js
           y27-hero.webp
           y27-sheep.webp
           guiin-conv-v2.css

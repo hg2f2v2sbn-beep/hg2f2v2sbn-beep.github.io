@@ -254,6 +254,8 @@ html body #guiinJourney.gjHero .gjOheng.gjBig{display:block;margin-top:14px;padd
 .gRelWhy small{color:#8a5a3b}
 .gRelBtn{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:14px;font-size:15.5px;font-weight:800;cursor:pointer}
 .gRelSend{background:var(--gr-btn);color:#fff;border:0}
+.matchHero>.gRelTop{order:7!important}
+.gRelTop{display:block;width:100%;min-height:48px;margin:12px 0 2px;border:0;border-radius:14px;background:#FEE500;color:#191919;font-size:15.5px;font-weight:900;cursor:pointer;word-break:keep-all}
 .gRelSave{background:#fff;color:var(--gr-ink);border:1.5px solid var(--gr-btn)}
 .gRelNote{font-size:11.5px;color:#8a8270;margin-top:8px;line-height:1.5}
 #match .formCard .gInvMatch{display:flex!important;flex-direction:column;align-items:center;gap:3px;width:100%;margin:14px 0 4px;padding:12px 12px!important;border-radius:14px!important;border:1.5px solid #f0bfd0!important;background:linear-gradient(135deg,#fff5f8,#ffe9f0)!important;color:#b8285a!important;box-shadow:none!important;height:auto!important;min-height:56px;text-align:center;line-height:1.35}

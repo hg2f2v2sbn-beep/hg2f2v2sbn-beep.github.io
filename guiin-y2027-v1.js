@@ -563,10 +563,11 @@ function ensureResultStrip(){
   var a=v&&v.querySelector(':scope > .y27RStrip');
   if(!ms){if(a)a.remove();return;}
   var c=getChart(),f=teaser(c);if(!f){if(a)a.remove();return;}
-  var fk=personKey(c);
+  var nyp=0;try{nyp=root.GuiinNewYear&&root.GuiinNewYear.phase?root.GuiinNewYear.phase():0;}catch(_){}
+  var fk=personKey(c)+(nyp?'|ny'+nyp:'');
   if(!a){a=doc.createElement('div');a.className='y27RStrip';a.setAttribute('role','button');a.setAttribute('tabindex','0');a.setAttribute('data-y27-open','rstrip');T('y27_rstrip_show');}
   if(a.getAttribute('data-k')!==fk){a.setAttribute('data-k',fk);
-    a.innerHTML='<span class="y27RsT">🐑 2027년 정미년, 나에게는 <b>'+esc(f.tgl||f.tg)+' 해</b>'+(f.gm.length?' · 귀인 달 <b>'+esc(f.gm.join('·'))+'</b>':'')+'</span><em>열두 달 보기 ›</em>';}
+    a.innerHTML='<span class="y27RsT">'+(nyp?(nyp===1?'🎍 내일부터 ':'🎍 새해 복 많이 받으세요! '):'🐑 ')+'2027년 정미년, 나에게는 <b>'+esc(f.tgl||f.tg)+' 해</b>'+(f.gm.length?' · 귀인 달 <b>'+esc(f.gm.join('·'))+'</b>':'')+'</span><em>열두 달 보기 ›</em>';}
   var at=ms,nx=ms.nextElementSibling;if(nx&&nx.classList.contains('guiinTimeNotice'))at=nx;
   if(at.nextElementSibling!==a)at.parentNode.insertBefore(a,at.nextSibling);
 }
