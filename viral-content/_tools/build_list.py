@@ -15,7 +15,7 @@ RL=os.environ.get('LAYOUT')=='reels'  # 릴스 안전영역: 아래 330px·오�
 H,PER=(1350,20) if IG else (1920,30) if RL else (1920,30)
 ONLY=sys.argv[2:]  # 예: python3 build_list.py OUT S06
 jobs=[]
-RLCSS='h1{top:200px!important;font-size:54px!important;right:64px!important;white-space:nowrap;letter-spacing:-.04em!important}.pg{top:156px!important;right:64px!important;font-size:26px!important}.wrap{top:296px!important;bottom:300px!important;right:120px!important}.l{font-size:41px!important;line-height:1.08!important}.l b{width:92px!important}.e{width:56px!important}.d{margin:0 12px 0 4px!important}.ft{bottom:auto!important;top:150px;right:auto!important;left:64px;font-size:32px!important}'+'.cta{position:absolute;left:64px;top:1636px;padding:14px 30px;border-radius:999px;background:#5B47C9;color:#fff;font-size:36px;font-weight:700;white-space:nowrap}'
+RLCSS='h1{top:150px!important}.pg{top:246px!important}.wrap{top:292px!important;bottom:150px!important}.l{line-height:1.2!important}.ft{font-size:36px!important;font-family:Noto Sans KR,Noto Color Emoji,sans-serif!important;font-weight:700!important;color:#5B47C9!important}'
 for ser,(bf,EM,title,fmt) in CFG.items():
   if ONLY and ser not in ONLY: continue
   sys.argv=['x','/tmp/claude-0/s/142607524212/scratchpad/list/tmp']
@@ -43,6 +43,6 @@ h1{{position:absolute;left:64px;right:64px;top:70px;font-weight:900;font-size:va
 .t{{font-weight:500}}
 .ft{{position:absolute;right:64px;bottom:{48 if IG else 60}px;font-family:'Noto Serif KR',serif;font-weight:900;font-size:38px;color:#7A70A8}}
 {RLCSS if RL else ''}</style></head><body style="--tf:{'54px' if len(title)>20 else '62px'}"><h1>[{title}]</h1><div class="pg">{part+1} / {NP} · {m[seg[0]][0]}~{m[seg[-1]][0]}</div>
-<div class="wrap">{lines}</div>{'<div class="cta">👉 프로필 링크에서 내 사주·일주 무료 확인 가능!</div>' if RL else ''}<div class="ft">🍀 귀인사주 gwiinsaju.com</div></body></html>"""
+<div class="wrap">{lines}</div><div class="ft">{'🍀 귀인사주 프로필 링크에서 일주 확인 가능 (무료)' if RL else '🍀 귀인사주 gwiinsaju.com'}</div></body></html>"""
     open(f'{OUT}/_html/{name}.html','w').write(html); jobs.append(name)
 json.dump(jobs,open(f'{OUT}/_html/jobs.json','w')); print(jobs)
