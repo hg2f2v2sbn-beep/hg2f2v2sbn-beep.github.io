@@ -6016,7 +6016,7 @@ function submitMatch(preset){
   const pairStructure=guiinCompatSignalV5(a,b);
   const pairLead=pairStructure?.archetype?`${pairStructure.archetype}. ${pairStructure.oppositeTemp?'서로 다른 계절의 온도는 끌림이 될 수 있지만 실제 생활 조율을 함께 봐야 합니다.':'성격과 생활 리듬의 합을 함께 봐야 합니다.'}`:(pairNow?.fit||'두 사람의 생활 패턴을 함께 확인해 보세요.');
   const _bandV=guiinCompatBand(score,compatMetrics.q&&compatMetrics.q.sig),_why=(()=>{try{return guiinCompatWhyV1(a,b)}catch(_e){return []}})();
-  matchBaseHTML=`<div class="matchHero card"><h3>${esc(_bandV.title||matchHeadline)}</h3><p data-verdict="1">${esc(_bandV.verdict||pairLead)}</p>${_why.length?`<div class="compatWhy" style="text-align:left;margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.65);font-size:14px;line-height:1.6"><b style="display:block;margin-bottom:4px">이렇게 본 이유</b>${_why.map(t=>`<p style="margin:4px 0">· ${esc(t)}</p>`).join('')}</div>`:''}<div class="matchArt"><img loading="lazy" decoding="async" src="guiin-compat-friends.webp" alt=""></div><div style="font-size:9px;margin-top:7px">귀인사주 참고 궁합 지수</div><div class="score">♥ ${score}<small>점</small></div></div>${(()=>{try{return typeof guiinCompatTypeHTML==='function'?guiinCompatTypeHTML(a,b,compatMetrics):''}catch(_e){return ''}})()}
+  matchBaseHTML=`<div class="matchHero card"><h3>${esc(_bandV.title||matchHeadline)}</h3><p data-verdict="1">${esc(_bandV.verdict||pairLead)}</p>${_why.length?`<div class="compatWhy" style="text-align:left;margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.65);font-size:14px;line-height:1.6"><b style="display:block;margin-bottom:4px">이렇게 본 이유</b>${_why.map(t=>`<p style="margin:4px 0">· ${esc(t)}</p>`).join('')}</div>`:''}<div class="matchArt"><img loading="lazy" decoding="async" src="guiin-compat-friends.webp" alt=""></div><div style="font-size:9px;margin-top:7px">귀인사주 참고 궁합 지수</div><div class="score">♥ ${score}<small>점</small></div>${typeof guiinCompatTypeHTML==='function'?`<button type="button" class="gRelTop" onclick="guiinRelSend('top')">💌 ${esc(b?.input?.name||'상대방')}님에게 우리 궁합 보내기</button>`:''}</div>${(()=>{try{return typeof guiinCompatTypeHTML==='function'?guiinCompatTypeHTML(a,b,compatMetrics):''}catch(_e){return ''}})()}
    <div class="infoCard card"><div class="pair"><div class="person"><b>나<br>${esc(a.input.name)}</b><br>${a.input.year}.${a.input.month}.${a.input.day}<br>${a.input.gender==='여'?'여성':'남성'}</div><div class="heartSvg">${ICONS.heart}</div><div class="person b"><b>상대방<br>${esc(b.input.name)}</b><br>${b.input._inv?'생년월일 비공개':`${b.input.year}.${b.input.month}.${b.input.day}`}<br>${b.input.gender==='여'?'여성':'남성'}</div></div></div>
    <div class="infoCard card"><h3>세부 궁합 지수</h3>${[['연애·끌림',love,'pink'],['성격·대화',personality,'mint'],['돈·생활',money,'gold'],['장기조율',future,'purple']].map(x=>`<div class="scoreRow"><span>${x[0]}</span><div class="scoreBar"><i class="${x[2]}" style="width:${x[1]}%"></i></div><b>${x[1]}</b></div>`).join('')}</div>`+
    guiinRenderMansePair(a,b);
@@ -13857,7 +13857,7 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 <script src="guiin-match-prefill-v1.js?v=20261218-mp1" defer></script>
 <script src="guiin-referral-v1.js?v=20261218-rf1" defer></script>
 <script id="GUIIN_SHARE_TYPE_V1" src="guiin-share-type-v1.js?v=20261220-ul1"></script>
-<script id="GUIIN_COMPAT_TYPE_V1" src="guiin-compat-type-v1.js?v=20261216-k1"></script>
+<script id="GUIIN_COMPAT_TYPE_V1" src="guiin-compat-type-v1.js?v=20261222-to"></script>
 <style id="guiin-ui-products-v1">
 /* 홈 판매 상품 2카드 + 상품·이용권 안내 화면 (UI 전용, 기능 변경 없음) */
 .homeProductReview.duo{padding:15px 12px 12px}
@@ -14353,7 +14353,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
   }catch(_e){}
 })();
 </script>
-<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261213-rel">
+<link rel="stylesheet" href="guiin-funnel-v1.css?v=20261222-to">
 <script src="guiin-funnel-v1.js?v=20261209-yearbar" defer></script>
 <script src="guiin-invite-v1.js?v=20261216-k1" defer></script>
 <script src="guiin-track-v1.js?v=20261129-t2" defer></script>
