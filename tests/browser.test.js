@@ -137,7 +137,7 @@ const popup=p=>p.evaluate(()=>{const l=document.getElementById('guiinToastLayer'
    ok(!(await T.p.evaluate(()=>document.getElementById('paymentResult')?.classList.contains('active'))),'옛 KCP 복귀 주소 → 결제 완료 화면 안 뜸');
    ok(T.errs.length===0,'옛 KCP 복귀 주소 JS 오류 없음');await T.close();}
   // I. 관리자 화면이 열린다
-  for(const pg of ['/ops-errors.html','/ops-longform-recover.html']){const T=await open({device:'Desktop',page:pg,hash:''});
+  for(const pg of ['/ops-errors.html','/ops-longform-recover.html','/ops-reviews.html']){const T=await open({device:'Desktop',page:pg,hash:''});
     ok(T.errs.length===0&&(await T.p.textContent('h1')).trim().length>0,`${pg} 열림, JS 오류 없음`);await T.close();}
   await browser.close();
   console.log(fail?`\n브라우저 테스트 ${fail}건 실패`:'\n브라우저 테스트 모두 통과');process.exit(fail?1:0);
