@@ -22,11 +22,16 @@
   }catch(_){}
   function pendingRef(){try{var o=JSON.parse(get(root.localStorage,REF_KEY)||"null");if(o&&CODE_RE.test(o.c)&&Date.now()-o.t<7*86400000)return o.c}catch(_){}return null}
 
+  /* 12/23: 실패하면(서버에 기능이 없을 때 404, 요청 제한 429, 서버 오류 등) 화면이 바뀔 때마다 약 0.3초 간격으로 다시 요청했다
+     → 실패한 요청은 탭마다 최대 3번, 1분·5분 간격으로만 다시 시도 */
+  var FAIL={};
+  function canTry(k){var f=FAIL[k];if(!f)return true;if(f.n>=3)return false;return Date.now()-f.t>(f.n===1?60000:300000);}
+  function failed(k){var f=FAIL[k]||(FAIL[k]={n:0,t:0});f.n++;f.t=Date.now();}
   /* 2) 받은 사람이 사주 결과를 보면 한 번 알림 */
   var claiming=false;
   function hasResult(){try{var res=doc.getElementById("result");return !!(res&&res.classList.contains("active")&&typeof chart!=="undefined"&&chart&&chart.dayMaster)}catch(_){return false}}
   function claim(){
-    if(off()||claiming||get(root.localStorage,DONE_KEY))return;
+    if(off()||claiming||get(root.localStorage,DONE_KEY)||!canTry("claim"))return;
     var code=pendingRef();if(!code||!hasResult())return;
     var mine=get(root.sessionStorage,ME_KEY);try{if(mine&&JSON.parse(mine).code===code){put(root.localStorage,DONE_KEY,"self");return}}catch(_){}
     claiming=true;
@@ -37,8 +42,9 @@
         if(x.s===200&&x.j&&x.j.ok){put(root.localStorage,DONE_KEY,x.j.rewarded?"ok":String(x.j.reason||"no"));track(x.j.rewarded?"ref_claim_ok":"ref_claim_"+String(x.j.reason||"no"));}
         else if(x.s===400){put(root.localStorage,DONE_KEY,"bad");}
         else if(x.j&&x.j.error==="referral_off"){put(root.localStorage,DONE_KEY,"off");}
+        else failed("claim");
       })
-      .catch(function(){})
+      .catch(function(){failed("claim")})
       .then(function(){claiming=false});
   }
 
@@ -46,12 +52,12 @@
   var me=null,meLoading=false;
   try{me=JSON.parse(get(root.sessionStorage,ME_KEY)||"null")}catch(_){me=null}
   function loadMe(){
-    if(off()||me||meLoading||!loggedIn())return;
+    if(off()||me||meLoading||!loggedIn()||!canTry("me"))return;
     meLoading=true;
     api("/api/referral/me",{method:"GET",headers:{"Accept":"application/json"}})
       .then(function(res){return res.ok?res.json():null})
-      .then(function(j){if(j&&j.ok&&CODE_RE.test(j.code||"")){me={code:j.code,cap:j.cap,month:j.monthRewarded,avail:j.available};put(root.sessionStorage,ME_KEY,JSON.stringify(me));}})
-      .catch(function(){}).then(function(){meLoading=false});
+      .then(function(j){if(j&&j.ok&&CODE_RE.test(j.code||"")){me={code:j.code,cap:j.cap,month:j.monthRewarded,avail:j.available};put(root.sessionStorage,ME_KEY,JSON.stringify(me));}else failed("me");})
+      .catch(function(){failed("me")}).then(function(){meLoading=false});
   }
   function addRef(url){
     if(!me||!me.code||!url)return url;
