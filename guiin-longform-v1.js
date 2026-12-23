@@ -285,16 +285,25 @@ function one(kind,force){
   if(paid&&!st.checked&&!st.busy){st.checked=true;load(kind,key,false);}
 }
 function enhance(force){if(root.GUIIN_LONGFORM_OFF||!root.document)return;one('saju',force);one('compat',force);}
+/* 12/23: 이동한 뒤 위쪽 칸이 다시 그려지면(높이가 잠깐 바뀜) 브라우저가 자리를 놓쳐 한 화면쯤 위로 돌아갔다
+   → 2초 동안 몇 번 더 맞추고, 사람이 직접 스크롤하면 바로 멈춘다 */
+function jumpTo(el,extra){
+  var stop=false,w=root,ev=['touchstart','wheel','keydown'];
+  var off=function(){stop=true;ev.forEach(function(n){w.removeEventListener(n,off,true);});};
+  ev.forEach(function(n){w.addEventListener(n,off,{capture:true,passive:true});});
+  var go=function(){if(stop||!el.isConnected)return;var y=el.getBoundingClientRect().top+(w.scrollY||w.pageYOffset||0)-stickTop()-extra;w.scrollTo(0,Math.max(0,y));};
+  go();[250,700,1200,1800,2500].forEach(function(t){setTimeout(go,t);});setTimeout(off,2600);
+}
 function onClick(ev){
   var jc=ev.target&&ev.target.closest?ev.target.closest('[data-glf-jumpcard]'):null;
   if(jc){var kd=jc.getAttribute('data-glf-jumpcard'),cd=root.document.getElementById(kd==='saju'?'gxLongformCard':'gxLongformCompat');try{root.__guiinTrack&&root.__guiinTrack.send('screen','glf_jump_'+kd);}catch(_){}
-    if(cd){var g2=function(){var y=cd.getBoundingClientRect().top+(root.scrollY||root.pageYOffset||0)-stickTop()-8;root.scrollTo(0,Math.max(0,y));};g2();setTimeout(g2,250);setTimeout(g2,700);}return;}
+    if(cd)jumpTo(cd,8);return;}
   var j=ev.target&&ev.target.closest?ev.target.closest('[data-glf-jump],[data-glf-more]'):null;
   if(j){
     if(j.hasAttribute('data-glf-more')){var sec=j.closest('.glfSec'),r=sec&&sec.querySelector('.glfRest');if(r){r.hidden=false;j.remove();}return;}
     var el=root.document.getElementById(j.getAttribute('data-glf-jump'));
     /* 12/11: 긴 화면은 아래 내용이 늦게 붙어 부드러운 스크롤이 중간에 멈췄다 → 바로 이동하고, 자리가 밀리면 두 번 더 맞춘다 */
-    if(el){var go=function(){var y=el.getBoundingClientRect().top+(root.scrollY||root.pageYOffset||0)-stickTop()-58;root.scrollTo(0,Math.max(0,y));};go();setTimeout(go,250);setTimeout(go,700);}
+    if(el)jumpTo(el,58);
     var nav=el&&el.closest('.glfCard')&&el.closest('.glfCard').querySelector('.glfNav');if(nav){[].forEach.call(nav.querySelectorAll('button'),function(b){var on=b.getAttribute('data-glf-jump')===j.getAttribute('data-glf-jump');b.classList.toggle('on',on);if(on){try{b.scrollIntoView({inline:'center',block:'nearest'});}catch(_){}}});}
     return;
   }
