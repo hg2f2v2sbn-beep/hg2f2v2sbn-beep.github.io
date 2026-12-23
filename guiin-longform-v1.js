@@ -7,7 +7,7 @@
 'use strict';
 var SAJU_TOC=['한마디로','오행으로 본 나','일주와 십성','쓴소리 좀 할게요','나만의 매력','나라는 사람','나에게 맞는 일','재물운','연애·결혼운','가족과 인연','곁에 두면 좋은 사람','지난 몇 년, 이랬을 거야','지금 대운과 앞으로','나를 살리는 습관','마지막 한마디'];
 var COMPAT_TOC=['한마디로','오행의 조화','잘 맞는 부분','부딪히는 부분','연애 궁합','결혼·생활 궁합','돈 궁합','서로가 보는 나','앞으로의 시기','관계를 위한 한 줄'];
-var CSS='.glfCard{margin:14px 0;padding:18px 16px;border-radius:18px;background:#fffdf8;border:1px solid #efe3cf;color:#2d261d}'+
+var CSS='.glfJump{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;margin:10px 0;padding:15px 16px;border:0;border-radius:14px;background:#123F30;color:#fff;font:inherit;font-size:15px;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(18,63,48,.18)}.glfJump i{font-style:normal;font-size:20px;opacity:.85}.glfCard{margin:14px 0;padding:18px 16px;border-radius:18px;background:#fffdf8;border:1px solid #efe3cf;color:#2d261d}'+
 '.glfCard .glfMini{font-size:12px;font-weight:700;color:#9a7440;margin-bottom:6px}'+
 '.glfCard h3.glfH{font-size:19px;line-height:1.4;margin:0 0 8px;font-weight:800}'+
 '.glfCard .glfLead{font-size:14px;line-height:1.65;color:#5b5145;margin:0 0 12px}'+
@@ -246,6 +246,20 @@ function put(view,card,place){
   var ref=place.before||place.after;try{var o=root.getComputedStyle(ref).order;card.style.order=(o&&o!=='0')?o:'';}catch(_){}
   if(!card.style.order&&view.classList.contains('gR1'))card.style.order='4';
 }
+/* 12/23: 결제한 사람의 장문 해설이 결과 화면 맨 아래쪽(휴대폰으로 약 10화면 아래)에 있어 찾기 어려웠다 → 결과 맨 위에 '바로 읽기' 버튼 */
+function jumpChip(view,kind,paid,st){
+  var d=root.document,id=kind==='saju'?'glfJumpSaju':'glfJumpCompat',el=d.getElementById(id);
+  var on=kind==='saju'&&paid&&((st.status==='done'&&st.reading)||st.status==='making');
+  if(!on){if(el)el.remove();return;}
+  var what=kind==='saju'?'평생사주':'궁합';
+  var txt=st.status==='done'?'📖 결제한 '+what+' 장문 해설 바로 읽기':'✍️ '+what+' 장문 해설을 쓰고 있어요 · 보러 가기';
+  if(!el){el=d.createElement('button');el.type='button';el.id=id;el.className='glfJump';el.setAttribute('data-polish-skip','1');el.setAttribute('data-glf-jumpcard',kind);}
+  if(el.getAttribute('data-t')!==txt){el.setAttribute('data-t',txt);el.innerHTML='<span>'+esc(txt)+'</span><i>›</i>';}
+  var a=view.querySelector(':scope > .guiinReadingTools');
+  if(a){if(a.nextElementSibling!==el)a.after(el);}else if(view.firstElementChild!==el)view.insertBefore(el,view.firstElementChild);
+  try{var o=a?root.getComputedStyle(a).order:'';if(el.style.order!==o)el.style.order=o;}catch(_){}
+  if(!el.__seen){el.__seen=1;try{root.__guiinTrack&&root.__guiinTrack.once('screen','glf_jump_seen_'+kind);}catch(_){}}
+}
 function one(kind,force){
   var d=root.document,view=d.getElementById(kind==='saju'?'resultView':'matchView');if(!view)return;
   var id=kind==='saju'?'gxLongformCard':'gxLongformCompat';
@@ -259,7 +273,7 @@ function one(kind,force){
   var st=STATE[key]||(STATE[key]={status:'idle'});
   var name=kind==='saju'?((subj.input&&subj.input.name)||subj.name||''):'';
   var sig=key+'|'+(paid?'p':'f')+'|'+st.status+'|'+(st.error||'')+'|'+(st.reading?st.reading.generatedAt:'');
-  if(card&&card.getAttribute('data-sig')===sig&&!force){put(view,card,place);return;}
+  if(card&&card.getAttribute('data-sig')===sig&&!force){put(view,card,place);jumpChip(view,kind,paid,st);return;}
   ensureCss();
   if(!card){card=d.createElement('section');card.id=id;card.className='glfCard';card.setAttribute('data-polish-skip','1');}
   card.setAttribute('data-sig',sig);card.setAttribute('data-glf-key',key);
@@ -267,10 +281,14 @@ function one(kind,force){
   card.classList.toggle('glfDone',!!(paid&&st.status==='done'&&st.reading));
   if(card.classList.contains('glfDone')){try{card.style.setProperty('--glfStick',Math.round(stickTop())+'px');}catch(_){}}
   put(view,card,place);
+  jumpChip(view,kind,paid,st);
   if(paid&&!st.checked&&!st.busy){st.checked=true;load(kind,key,false);}
 }
 function enhance(force){if(root.GUIIN_LONGFORM_OFF||!root.document)return;one('saju',force);one('compat',force);}
 function onClick(ev){
+  var jc=ev.target&&ev.target.closest?ev.target.closest('[data-glf-jumpcard]'):null;
+  if(jc){var kd=jc.getAttribute('data-glf-jumpcard'),cd=root.document.getElementById(kd==='saju'?'gxLongformCard':'gxLongformCompat');try{root.__guiinTrack&&root.__guiinTrack.send('screen','glf_jump_'+kd);}catch(_){}
+    if(cd){var g2=function(){var y=cd.getBoundingClientRect().top+(root.scrollY||root.pageYOffset||0)-stickTop()-8;root.scrollTo(0,Math.max(0,y));};g2();setTimeout(g2,250);setTimeout(g2,700);}return;}
   var j=ev.target&&ev.target.closest?ev.target.closest('[data-glf-jump],[data-glf-more]'):null;
   if(j){
     if(j.hasAttribute('data-glf-more')){var sec=j.closest('.glfSec'),r=sec&&sec.querySelector('.glfRest');if(r){r.hidden=false;j.remove();}return;}
