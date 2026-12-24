@@ -116,6 +116,16 @@ const popup=p=>p.evaluate(()=>{const l=document.getElementById('guiinToastLayer'
     ok(toss.some(t=>t[0]==='amount'&&t[1]===price&&t[2]==='KRW')&&toss.some(t=>t[0]==='window'),`결제(${code}): 토스 결제창에 ${price}원 전달`);
     ok(!T.calls.some(c=>/\/api\/kcp\//.test(c.k)),`결제(${code}): 옛 KCP 경로 호출 없음`);
     ok(T.errs.length===0,`결제(${code}): JS 오류 없음 `+JSON.stringify(T.errs.slice(0,3)));await T.close();}
+  // 12/24: 결제 버튼을 빠르게 3번 눌러도 주문은 1건 (12/7~12/23 운영에서 한 번에 2~3건씩 생김)
+  {const T=await open({session:SESSION,pay:true});await freeSaju(T.p);T.mock.chartKey=await T.p.evaluate(()=>guiinPaidResourceKey('LIFETIME_SAJU'));await T.p.waitForTimeout(800);
+   await T.p.evaluate(()=>openPremiumPay());await T.p.waitForTimeout(800);await T.p.check('#premiumPayConsent');await T.p.waitForTimeout(200);
+   await T.p.evaluate(()=>{const b=document.getElementById('premiumPayBtn');b.click();b.click();b.click();});
+   const m0=await T.p.textContent('#premiumPayMsg');
+   await T.p.waitForTimeout(6000);
+   const orders=T.calls.filter(c=>c.k==='POST /api/orders').length,snaps=T.calls.filter(c=>c.k==='POST /api/chart-snapshots').length;
+   ok(orders===1,`빠르게 3번 눌러도 주문 1건 (주문 ${orders}건, 원국 저장 ${snaps}번)`);
+   ok(/준비/.test(m0||''),'누르자마자 준비 중 안내 ('+m0+')');
+   ok(T.errs.length===0,'3번 누르기: JS 오류 없음 '+JSON.stringify(T.errs.slice(0,3)));await T.close();}
   // 12/8: 원국이 비어 있으면(예: 기둥 값 없음) 결제 전에 멈춘다 — 원국 저장·주문·토스 창 모두 없음, 안내 문구
   {const T=await open({session:SESSION,pay:true});await freeSaju(T.p);await T.p.waitForTimeout(800);
    await T.p.evaluate(()=>{chart.pillars.day.ko='';});

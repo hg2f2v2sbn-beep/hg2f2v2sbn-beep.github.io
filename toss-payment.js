@@ -31,6 +31,9 @@
   };
 
   let paymentBusy=false;
+  /* 12/24: 결제 버튼을 누른 뒤 준비 확인(1~3초) 동안 화면 반응이 없어 여러 번 누르면 누른 만큼 주문이 생겼다(12/7~12/23, 한 번에 2~3건).
+     누르는 순간 잠그고 '준비하고 있어요'를 바로 보여 준다. 금액·주문·승인 방식은 그대로 */
+  let payStarting=false;
   let activePaymentWindow=null;
   function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 
@@ -403,6 +406,10 @@
     if(root.guiinDemoConsultationBlocked?.()){message(messageId,"데모 결제는 분리된 staging 테스트 환경이 필요해. 운영 주문은 만들지 않았어.");return;}
     const btn=el(buttonId);
     if(paymentBusy){message(messageId,"이미 결제 절차가 진행 중이에요. 열린 결제창을 먼저 확인해 주세요.");return;}
+    if(payStarting){message(messageId,"결제를 준비하고 있어요. 잠시만 기다려 주세요.");try{root.__guiinTrack&&root.__guiinTrack.send("screen","pay_tap_dup_"+String(productCode||""))}catch(_e){}return;}
+    payStarting=true;
+    try{root.__guiinTrack&&root.__guiinTrack.send("screen","pay_tap_"+String(productCode||""))}catch(_e){}
+    message(messageId,"결제를 준비하고 있어요…");
     let keepBusy=false;
     try{
       const current=await refreshPaymentReadiness();
@@ -486,6 +493,7 @@
         try{root.__guiinTrack&&root.__guiinTrack.send("pay_blocked_empty_chart",String(productCode))}catch(_e){}
       }else message(messageId,"토스페이먼츠 결제창을 열지 못했어요. 잠시 후 다시 시도해 주세요.");
     }finally{
+      payStarting=false;
       if(!keepBusy){activePaymentWindow=null;setBusy(false);if(btn)btn.disabled=false;}
     }
   }
