@@ -9,7 +9,12 @@ S='甲乙丙丁戊己庚辛壬癸';B='子丑寅卯辰巳午未申酉戌亥'
 CFG={'S04':('build_s04.py',E4,'일주별 절대 하면 안 되는 말',lambda s:f'"{s}"'),
      'S05':('build_s05.py',E5,'일주별 운명의 상대 만나는 곳',lambda s:s),
      'S06':('build_s06.py',None,'일주별 사람들이 나한테 끌리는 진짜 이유',lambda s:s),
-     'S07':('build_s07.py',None,'일주별 첫인상 vs 친해지면',lambda s:s)}
+     'S07':('build_s07.py',None,'일주별 첫인상 vs 친해지면',lambda s:s),
+     'S08':('build_s08.py',None,'일주별 마음 식었을 때 하는 행동',lambda s:s),
+     'S09':('build_s09.py',None,'일주별 짝사랑할 때 하는 행동',lambda s:s),
+     'S10':('build_s10.py',None,'일주별 미련 남았을 때 하는 행동',lambda s:s),
+     'S11':('build_s11.py',None,'일주별 외로울 때 하는 행동',lambda s:s),
+     'S12':('build_s12.py',None,'일주별 텅장 되는 이유',lambda s:s)}
 IG=os.environ.get('LAYOUT')=='ig'  # 인스타 피드 4:5 (1080x1350, 20일주 x 3장)
 RL=os.environ.get('LAYOUT')=='reels'  # 릴스 안전영역: 아래 330px·오른쪽 150px 비움
 H,PER=(1350,20) if IG else (1920,30) if RL else (1920,30)
