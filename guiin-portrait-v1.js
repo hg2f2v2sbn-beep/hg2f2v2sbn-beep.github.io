@@ -143,6 +143,7 @@ function feelHTML(){if(!unlocked())return '';var f=feelText();return f?'<div cla
 function utrack(n){try{root.__guiinTrack&&root.__guiinTrack.send('share',n)}catch(_e){}}
 function doUnlock(){
   if(unlocked())return;setUnlocked();utrack('unlock_done');
+  try{var tl=root.document.getElementById('gptrTopShare');if(tl)tl.remove();}catch(_e){}
   var li=root.document.querySelector('#resultView .gptrCard [data-gptr-unlock]');li=li&&li.closest('li');
   var ul=li&&li.parentNode;if(li)li.remove();
   var f=feelHTML();if(ul&&f){var d=root.document.createElement('div');d.innerHTML=f;var el=d.firstChild;ul.parentNode.insertBefore(el,ul);try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(_e){}}
@@ -182,7 +183,8 @@ function currentChart(){try{return typeof chart!=='undefined'?chart:null;}catch(
 function anchor(view){var hs=view.querySelectorAll('h3,h4');for(var i=0;i<hs.length;i++){if(/^핵심 결론/.test((hs[i].textContent||'').trim()))return hs[i].closest('article,section');}return null;}
 function paid(){try{return !!(typeof GUIIN_VERIFIED_ENTITLEMENTS!=='undefined'&&GUIIN_VERIFIED_ENTITLEMENTS.lifetimeSaju);}catch(_e){return false;}}
 function tabNow(){try{return typeof currentTab!=='undefined'?currentTab:'summary';}catch(_e){return 'summary';}}
-function enhance(){
+function enhance(){enhance0();try{var v=root.document&&root.document.getElementById('resultView');if(v&&!root.GUIIN_PORTRAIT_OFF)topLine(v);}catch(_e){}}
+function enhance0(){
   if(root.GUIIN_PORTRAIT_OFF||!root.document)return;
   var view=root.document.getElementById('resultView');if(!view)return;
   var old=view.querySelector('[data-gptr]');
@@ -196,7 +198,22 @@ function enhance(){
   if(!a)card.classList.add('free');before.parentNode.insertBefore(card,before);
   try{var o=root.getComputedStyle(before).order;if(o&&o!=='0'&&!a)card.style.order=o;}catch(_e){}
 }
-function onClick(e){var u=e.target&&e.target.closest?e.target.closest('[data-gptr-unlock]'):null;if(u){e.preventDefault();startUnlock();return;}var t=e.target&&e.target.closest?e.target.closest('[data-gptr-buy]'):null;if(!t)return;try{if(typeof root.guiinPaymentCenterStart==='function')root.guiinPaymentCenterStart('LIFETIME_SAJU');}catch(_e){}}
+/* 12/24: 공유 칸을 본 사람 중 누르는 사람이 약 3% → 결과 맨 위('읽는 방식' 줄 위, 만세력 표 바로 위쪽)에 같은 기능 한 줄. 누르면 아래 잠긴 칸과 똑같이 열린다 */
+function topLine(view){
+  var d=root.document,el=d.getElementById('gptrTopShare');
+  var want=!paid()&&tabNow()==='summary'&&!unlocked()&&!!view.querySelector('.gptrCard [data-gptr-unlock]');
+  /* 만세력 표는 guiin-conv-v2.js(freeOrder)가 항상 '읽는 방식' 줄 바로 다음에 둔다 → 그 사이에 넣으면 서로 옮긴다. '읽는 방식' 줄 바로 위에 둔다 */
+  var m=view.querySelector(':scope > .guiinReadingTools');
+  if(!want||!m||!view.querySelector(':scope > .manseSnapshot')){if(el)el.remove();return;}
+  if(!el){el=d.createElement('button');el.type='button';el.id='gptrTopShare';el.setAttribute('data-gptr-unlock','top');el.setAttribute('data-polish-skip','1');
+    el.innerHTML='<span>🍀 친구에게 보내면 <b>잠긴 풀이 1개</b>가 바로 열려요</span><i>보내기 ›</i>';
+    el.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;margin:8px 0 10px;padding:12px 14px;border:1.5px solid #f0c94a;border-radius:14px;background:#fffbe6;color:#4a3d16;font:inherit;font-size:14px;text-align:left;cursor:pointer';
+    var ii=el.querySelector('i');ii.style.cssText='font-style:normal;flex:none;background:#FEE500;color:#191919;font-weight:800;font-size:13px;border-radius:9px;padding:6px 10px';
+    try{root.__guiinTrack&&root.__guiinTrack.once('share','unlock_top_seen');}catch(_e){}}
+  if(m.previousElementSibling!==el)m.parentNode.insertBefore(el,m);
+  try{var o=root.getComputedStyle(m).order;if(el.style.order!==o)el.style.order=o;}catch(_e){}
+}
+function onClick(e){var u=e.target&&e.target.closest?e.target.closest('[data-gptr-unlock]'):null;if(u){e.preventDefault();if(u.getAttribute('data-gptr-unlock')==='top')utrack('unlock_tap_top');startUnlock();return;}var t=e.target&&e.target.closest?e.target.closest('[data-gptr-buy]'):null;if(!t)return;try{if(typeof root.guiinPaymentCenterStart==='function')root.guiinPaymentCenterStart('LIFETIME_SAJU');}catch(_e){}}
 if(root.document&&root.MutationObserver){
   var pending=false;
   var mo=new root.MutationObserver(function(){if(pending)return;pending=true;root.requestAnimationFrame(function(){pending=false;try{enhance();}catch(_e){}});});
