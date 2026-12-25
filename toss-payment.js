@@ -39,7 +39,8 @@
 
   /* 2026-12-08 결제 전 로그인 권유
    * 비회원 결제는 그 브라우저에만 묶여서, 다른 브라우저(카톡·인스타 앱 안 → 크롬 등)에서 로그인하면 구매내역이 안 보인다.
-   * 비로그인 상태로 결제 버튼을 누르면 '로그인하고 결제 / 그냥 결제'를 고르게 한다. 그냥 결제를 고르면 이 탭에서는 다시 묻지 않는다. */
+   * 비로그인 상태로 결제 버튼을 누르면 '로그인하고 결제 / 그냥 결제'를 고르게 한다.
+   * 12/25: 로그인을 고른 사람이 로그인 화면에서 그냥 나가는 일이 있어, '바로 결제하기'를 큰 버튼으로, 로그인은 작은 글씨로 바꿈(결제 후 같은 화면에서 로그인하면 서버가 구매를 계정으로 옮김). 그냥 결제를 고르면 이 탭에서는 다시 묻지 않는다. */
   const NUDGE_SKIP_KEY="guiin_pay_guest_ok_v1",RESUME_KEY="guiin_pay_resume_v1";
   function signedIn(){
     try{if(typeof root.guiinAuthSession==="function")return !!root.guiinAuthSession()?.token;}catch(_e){}
@@ -57,16 +58,16 @@
       wrap.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(20,24,22,.45);display:flex;align-items:flex-end;justify-content:center";
       const box=d.createElement("div");
       box.style.cssText="width:100%;max-width:480px;background:#fffefa;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.15);font-family:inherit;color:#252b2a";
-      const h=d.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:8px";h.textContent="로그인하고 결제하면 더 안전해요";
+      const h=d.createElement("div");h.style.cssText="font-weight:900;font-size:18px;margin-bottom:8px";h.textContent="로그인 없이 바로 결제할 수 있어요";
       const p=d.createElement("div");p.style.cssText="font-size:14px;line-height:1.65;color:#5f6762";
-      p.textContent="로그인하지 않고 결제하면 지금 쓰는 브라우저에서만 볼 수 있어요. 카카오톡·인스타 안에서 열었거나 나중에 다른 폰·브라우저로 들어오면 결제한 "+productLabel(productCode)+"이(가) 안 보일 수 있어요.";
+      p.textContent="결제한 내용은 지금 이 화면에 저장돼요. 결제한 뒤 여기서 카카오·네이버로 로그인하면 계정으로 옮겨져서, 다른 폰이나 브라우저에서도 볼 수 있어요.";
       const b1=d.createElement("button");b1.type="button";
-      b1.style.cssText="width:100%;border:0;border-radius:15px;padding:14px;font-weight:900;font-size:16px;margin-top:16px;background:#FEE500;color:#191919;cursor:pointer";
-      b1.textContent="로그인하고 결제하기";
+      b1.style.cssText="width:100%;border:0;background:none;padding:12px 8px 4px;font-weight:700;font-size:14px;margin-top:4px;color:#6b726d;text-decoration:underline;text-underline-offset:3px;cursor:pointer";
+      b1.textContent="먼저 로그인하고 결제할게요";
       const b2=d.createElement("button");b2.type="button";
-      b2.style.cssText="width:100%;border:0;border-radius:15px;padding:13px;font-weight:800;font-size:15px;margin-top:9px;background:#f3efe5;color:#3e4944;cursor:pointer";
-      b2.textContent="로그인 없이 결제하기";
-      box.append(h,p,b1,b2);wrap.appendChild(box);
+      b2.style.cssText="width:100%;border:0;border-radius:15px;padding:15px;font-weight:900;font-size:17px;margin-top:16px;background:#FEE500;color:#191919;cursor:pointer";
+      b2.textContent="바로 결제하기";
+      box.append(h,p,b2,b1);wrap.appendChild(box);
       let done=false;
       function close(v){if(done)return;done=true;try{wrap.remove();}catch(_e){}resolve(v);}
       b1.addEventListener("click",function(){

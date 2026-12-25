@@ -126,6 +126,22 @@ const popup=p=>p.evaluate(()=>{const l=document.getElementById('guiinToastLayer'
    ok(orders===1,`빠르게 3번 눌러도 주문 1건 (주문 ${orders}건, 원국 저장 ${snaps}번)`);
    ok(/준비/.test(m0||''),'누르자마자 준비 중 안내 ('+m0+')');
    ok(T.errs.length===0,'3번 누르기: JS 오류 없음 '+JSON.stringify(T.errs.slice(0,3)));await T.close();}
+  // 12/25: 비로그인 결제 → 안내 창에서 '바로 결제하기'가 첫 번째 큰 버튼, 누르면 주문 1건 / '먼저 로그인'은 작은 글씨로 로그인 화면
+  {const T=await open({pay:true});await freeSaju(T.p);T.mock.chartKey=await T.p.evaluate(()=>guiinPaidResourceKey('LIFETIME_SAJU'));await T.p.waitForTimeout(800);
+   await T.p.evaluate(()=>openPremiumPay());await T.p.waitForTimeout(800);await T.p.check('#premiumPayConsent');await T.p.waitForTimeout(200);
+   await T.p.click('#premiumPayBtn');await T.p.waitForTimeout(3500);
+   const d=await T.p.evaluate(()=>{const w=[...document.querySelectorAll('[role=dialog][aria-modal=true]')].find(x=>/바로 결제하기/.test(x.textContent));if(!w)return null;const bs=[...w.querySelectorAll('button')];return {first:bs[0]&&bs[0].textContent,firstH:bs[0]&&bs[0].getBoundingClientRect().height,second:bs[1]&&bs[1].textContent,secondH:bs[1]&&bs[1].getBoundingClientRect().height};});
+   ok(d&&d.first==='바로 결제하기'&&d.second==='먼저 로그인하고 결제할게요'&&d.firstH>d.secondH,'로그인 안내 창: 바로 결제하기가 첫 번째 큰 버튼 '+JSON.stringify(d));
+   if(d){await T.p.click('text=바로 결제하기');await T.p.waitForTimeout(5000);}
+   const orders=T.calls.filter(c=>c.k==='POST /api/orders').length;ok(orders===1,'바로 결제하기 → 주문 1건 ('+orders+')');
+   ok(T.errs.length===0,'비로그인 결제: JS 오류 없음 '+JSON.stringify(T.errs.slice(0,3)));await T.close();}
+  {const T=await open({pay:true});await freeSaju(T.p);T.mock.chartKey=await T.p.evaluate(()=>guiinPaidResourceKey('LIFETIME_SAJU'));await T.p.waitForTimeout(800);
+   await T.p.evaluate(()=>openPremiumPay());await T.p.waitForTimeout(800);await T.p.check('#premiumPayConsent');await T.p.waitForTimeout(200);
+   await T.p.click('#premiumPayBtn');await T.p.waitForTimeout(3500);
+   const has=await T.p.$('text=먼저 로그인하고 결제할게요');if(has){await has.click();await T.p.waitForTimeout(1200);}
+   const scr=await T.p.evaluate(()=>{const s=[...document.querySelectorAll('.screen')].find(e=>getComputedStyle(e).display!=='none');return s&&s.id});
+   const orders=T.calls.filter(c=>c.k==='POST /api/orders').length;
+   ok(!!has&&scr==='login'&&orders===0,'먼저 로그인 → 로그인 화면, 주문 없음 ('+scr+', 주문 '+orders+')');await T.close();}
   // 12/8: 원국이 비어 있으면(예: 기둥 값 없음) 결제 전에 멈춘다 — 원국 저장·주문·토스 창 모두 없음, 안내 문구
   {const T=await open({session:SESSION,pay:true});await freeSaju(T.p);await T.p.waitForTimeout(800);
    await T.p.evaluate(()=>{chart.pillars.day.ko='';});
