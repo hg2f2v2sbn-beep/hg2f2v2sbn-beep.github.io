@@ -36,6 +36,7 @@
     var url=withSource(info.url||SITE);
     var lines=String(info.text||"").split("\n").filter(Boolean);
     var desc=(info.kakaoTitle?lines.slice(0,2):lines.slice(1,3)).join(" ").slice(0,120)||lines[0]||"";
+    if(info.kakaoDesc)desc=String(info.kakaoDesc).slice(0,120); /* 12/26 카톡 카드 설명만 따로 (복사·다른 앱 문구는 그대로) */
     root.Kakao.Share.sendDefault({
       objectType:"feed",
       content:{title:String(info.kakaoTitle||firstLine(info.text)||info.title||"귀인사주").slice(0,60),description:desc,imageUrl:info.image||imageFor(info.url),imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},

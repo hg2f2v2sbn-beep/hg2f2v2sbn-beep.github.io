@@ -186,11 +186,13 @@
 
   /* ---------- 링크 보내기 ---------- */
   function shareText(t){return '나는 「'+t.name+'」 유형이래 · '+t.metaphor+' 같은 사주 ✨\n“'+t.line+'”\n너는 어떤 사주 유형이야? 생일만 넣으면 30초 👀';}
-  root.guiinTypeShareInfo=function(c){var t=typeOf(c||cur());if(!t)return null;return {title:'나는 '+t.name+' | 귀인사주',text:shareText(t),url:'https://gwiinsaju.com/s-'+t.slug+'?utm_source=share&utm_medium=type'};};
+  root.guiinTypeShareInfo=function(c){var t=typeOf(c||cur());if(!t)return null;return {title:'나는 '+t.name+' | 귀인사주',text:shareText(t),url:'https://gwiinsaju.com/s-'+t.slug+'?utm_source=share&utm_medium=type',
+    /* 12/26 카톡 카드: 12/18~25 6명이 보냈지만 받은 친구가 들어온 기록 0 → 받는 사람에게 묻는 제목 + '나도 무료로 보기' 버튼 */
+    kakaoTitle:'나는 「'+t.name+'」 나왔어. 너는 무슨 유형이야? 🤔',kakaoDesc:'“'+t.line+'” · 생일만 넣으면 30초, 무료로 나와'};};
   root.guiinTypeSend=async function(){
     var info=root.guiinTypeShareInfo();if(!info)return;
     track('type_send_open');
-    try{if(root.guiinShareSheet&&root.guiinShareSheet({title:info.title,text:info.text,url:info.url,kind:'type',button:'내 유형 보기'}))return;}catch(_){}
+    try{if(root.guiinShareSheet&&root.guiinShareSheet({title:info.title,text:info.text,url:info.url,kind:'type',kakaoTitle:info.kakaoTitle,kakaoDesc:info.kakaoDesc,button:'나도 무료로 보기'}))return;}catch(_){}
     try{
       if(navigator.share){await navigator.share(info);track('type_send_done');return}
       if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(info.text+'\n'+info.url);track('type_send_copy');toast('문구와 주소를 복사했어요. 친구에게 붙여 넣어 보내 주세요.');return}
