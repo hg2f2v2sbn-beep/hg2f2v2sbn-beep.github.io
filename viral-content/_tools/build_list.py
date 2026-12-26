@@ -19,7 +19,12 @@ CFG={'S04':('build_s04.py',E4,'일주별 절대 하면 안 되는 말',lambda s:
      'S14':('build_s14.py',None,'일주별 스트레스 풀 때 하는 행동',lambda s:s),
      'S15':('build_s15.py',None,'일주별 데이트할 때 속마음',lambda s:s),
      'S16':('build_s16.py',None,'일주별 칭찬받으면 하는 반응',lambda s:s),
-     'S17':('build_s17.py',None,'일주별 2027년 꼭 버려야 할 습관',lambda s:s)}
+     'S17':('build_s17.py',None,'일주별 2027년 꼭 버려야 할 습관',lambda s:s),
+     'S18':('build_s18.py',None,'일주별 놓치면 후회하는 이유',lambda s:s),
+     'S19':('build_s19.py',None,'일주별 동성한테 인기 많은 이유',lambda s:s),
+     'S20':('build_s20.py',None,'일주별 은근 기 센 포인트',lambda s:s),
+     'S21':('build_s21.py',None,'일주별 나이 들수록 빛나는 이유',lambda s:s),
+     'S22':('build_s22.py',None,'일주별 돈 버는 재능',lambda s:s)}
 IG=os.environ.get('LAYOUT')=='ig'  # 인스타 피드 4:5 (1080x1350, 20일주 x 3장)
 RL=os.environ.get('LAYOUT')=='reels'  # 릴스 안전영역: 아래 330px·오른쪽 150px 비움
 H,PER=(1350,20) if IG else (1920,30) if RL else (1920,30)
