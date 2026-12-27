@@ -111,7 +111,7 @@
     if(!old){css();old=doc.createElement("div");old.className="gDrKeep";
       old.innerHTML='<b>🗓️ 내일 운세는 내일 열려요</b><p>오늘은 <b>'+esc(t.god)+'의 날</b>이에요. '+esc(t.line)+'</p>'
         +'<button type="button" data-dr-keep>💬 카톡 \'나와의 채팅\'에 저장해 두기</button>'
-        +'<small>내일, 그리고 2027년 1월 1일에 이 링크로 들어오면 내 사주 기준 오늘 운세가 바로 떠요.</small>';
+        +'<small>'+(Date.now()<Date.UTC(2026,11,31,15)?'내일, 그리고 2027년 1월 1일에':'내일도')+' 이 링크로 들어오면 내 사주 기준 오늘 운세가 바로 떠요.</small>';
       track("dr_keep_seen");}
     if(save.nextElementSibling!==old)save.after(old);
   }
