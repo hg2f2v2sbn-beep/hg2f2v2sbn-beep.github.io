@@ -31,7 +31,7 @@ async function open({device='iPhone 13',session=null,apiDown=false,hash='#home',
       if(P==='/api/reviews')return j({ok:true,count:0,items:[]});
       if(pay&&P==='/health')return j({ok:true,paymentsEnabled:true,liveCheckoutReady:true,tossPaymentsReady:true,tossKeyMode:'live',tossTestCheckoutReady:false,kcpSandboxReady:false,serverAccountingReady:true,productCatalogReady:true});
       if(pay&&P==='/api/toss/config')return j({ok:true,mode:'live',clientKey:'live_gck_mock',liveCheckoutReady:true});
-      if(pay&&P==='/api/orders'&&M==='POST'){const b=JSON.parse(req.postData()||'{}');return j({ok:true,order:{id:'ord_mock_1',amount:{AI_CHAT_3:1100,LIFETIME_SAJU:5900,PREMIUM_COMPAT:7900}[b.product_code]||0,currency:'KRW'}},201);}
+      if(pay&&P==='/api/orders'&&M==='POST'){const b=JSON.parse(req.postData()||'{}');return j({ok:true,order:{id:'ord_mock_1',amount:{AI_CHAT_3:1100,LIFETIME_SAJU:5900,PREMIUM_COMPAT:5900}[b.product_code]||0,currency:'KRW'}},201);}
       return j({ok:true});
     }
     if(u.origin!==ORIGIN)return r.abort();
