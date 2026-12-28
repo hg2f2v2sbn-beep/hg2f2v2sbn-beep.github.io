@@ -12,9 +12,9 @@
       unpaid:'[data-gptr-buy],.premiumPreview,[data-glf-buy="saju"]',
       title:'평생사주 전체 풀이',sub:'잘 맞는 일·돈 들어오는 해·연애 시기까지',price:'5,900원 열기 ›'},
     compat:{screen:'matchResult',view:'matchView',code:'PREMIUM_COMPAT',fallback:'openCompatPay',
-      label:'잠긴 궁합 전부 열기 · 7,900원 ›',btns:'[data-glf-buy="compat"],.premiumLock button',
+      label:'잠긴 궁합 전부 열기 · 5,900원 ›',btns:'[data-glf-buy="compat"],.premiumLock button',
       unpaid:'.premiumPreview,[data-glf-buy="compat"]',
-      title:'프리미엄 궁합 전체 풀이',sub:'연락·권태·돈·결혼·두 사람의 10년까지',price:'7,900원 열기 ›'},
+      title:'프리미엄 궁합 전체 풀이',sub:'연락·권태·돈·결혼·두 사람의 10년까지',price:'5,900원 열기 ›'},
     // 대운·세운·연운 화면(미결제 미리보기). 결제는 평생사주와 같은 상품이다.
     year:{screen:'yearLuck',view:'yearView',code:'LIFETIME_SAJU',fallback:'openPremiumPay',
       label:'프리미엄 평생사주 5,900원 ›',btns:'.premiumLock button',
@@ -156,7 +156,7 @@
   var COMPAT='<div class="who">예시 커플 <b>지연</b>(갑진 일주, 1995.3.14 여) · <b>민준</b>(을묘 일주, 1993.8.2 남)<br>궁합 지수 69점 · 연애·끌림 70 · 성격·대화 74 · 돈·생활 74</div>'
     +sec('무료로 바로 나오는 풀이','무료')
     +it('두 사람 궁합','♥ 69점 · 차이를 맞춰갈수록 좋아지는 관계야.','둘 다 변화와 성장을 중요하게 보는 편이라, 목표가 맞으면 같이 움직이는 속도가 빨라.','두 사람 모두 목 기운이 가장 큼')
-    +sec('궁합 장문 해설은 이렇게 와요','유료 · 프리미엄 궁합 7,900원')
+    +sec('궁합 장문 해설은 이렇게 와요','유료 · 프리미엄 궁합 5,900원')
     +ch('01','한마디로',[
       '둘은 같은 숲에 사는 나무야. 지연은 갑목, 하늘로 곧게 뻗는 큰 나무. 민준은 을목, 그 옆을 휘감고 올라가는 덩굴. 같은 목 기운이라 처음 만났을 때 제일 크게 오는 느낌은 "얘랑은 말이 통한다"야.',
       '그런데 갑목과 을목은 명리에서 겁재 관계야. 같은 햇빛을 두고 다투는 사이. 연애 초반엔 같은 걸 좋아하는 사이였다가, 오래 갈수록 같은 걸 갖고 싶어 하는 사이가 돼. 이 커플의 숙제는 "누가 더 크게 자라냐"를 경쟁으로 만들지 않는 거야.'
@@ -174,7 +174,7 @@
 
   var CTA={
     saju:{buy:'평생사주 5,900원 · 내 장문 해설 받기 ›',code:'LIFETIME_SAJU',free:'무료 풀이 먼저 볼래요',screen:'saju'},
-    compat:{buy:'프리미엄 궁합 7,900원 · 우리 장문 해설 받기 ›',code:'PREMIUM_COMPAT',free:'무료 궁합 먼저 볼래요',screen:'match'}
+    compat:{buy:'프리미엄 궁합 5,900원 · 우리 장문 해설 받기 ›',code:'PREMIUM_COMPAT',free:'무료 궁합 먼저 볼래요',screen:'match'}
   };
   var el=null,cur='saju';
   function build(){

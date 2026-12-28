@@ -102,7 +102,7 @@
     btn.insertAdjacentElement('afterend',box);T('rmanse_show');
   }
 
-  /* 궁합 결과: 점수 바로 아래에 두 사람 사주에서 찾은 것 + 7,900원 */
+  /* 궁합 결과: 점수 바로 아래에 두 사람 사주에서 찾은 것 + 5,900원 */
   var C_UNPAID='.premiumPreview,[data-glf-buy="compat"]',C_BTNS='[data-glf-buy="compat"],.premiumLock button';
   var C_TRUST='결제하면 바로 열려요 · 한 번 결제로 이 궁합은 계속 다시 볼 수 있어요';
   function compatHook(v){
@@ -116,7 +116,7 @@
     var h=doc.createElement('b');h.className='gcvT';h.textContent='💞 두 사람 사주에서 미리 찾은 것';box.appendChild(h);
     for(var i=0;i<rows.length&&i<2;i++){var c=rows[i].cloneNode(true);c.className='gcvRow';var em=c.querySelector('em');if(em)em.remove();box.appendChild(c);}
     var s=doc.createElement('p');s.className='gcvS';s.textContent='점수보다 중요한 건 시기예요. 둘이 언제 가까워지고 언제 부딪히는지, 그때 어떻게 하면 좋은지는 프리미엄 궁합에서 알려 줘요.';box.appendChild(s);
-    var b=doc.createElement('button');b.type='button';b.className='gcvGo';b.textContent='두 사람 시기 전부 열기 · 7,900원 ›';
+    var b=doc.createElement('button');b.type='button';b.className='gcvGo';b.textContent='두 사람 시기 전부 열기 · 5,900원 ›';
     b.addEventListener('click',function(){buy('ctop_buy',true);});box.appendChild(b);
     anchor.insertAdjacentElement('afterend',box);T('ctop_show');
   }

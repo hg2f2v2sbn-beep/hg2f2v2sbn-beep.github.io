@@ -174,7 +174,7 @@
     if(w)w.textContent=prefix+" 결제하기";
     /* 12/11: 결제 버튼을 누르는 것이 청약철회 제한·환불정책 동의(버튼 위에 안내). 체크 칸은 없앴다 */
     if(p)p.textContent=isTestReady(state)?prefix+" 5,900원 결제하기":"동의하고 5,900원 결제하기";
-    if(c)c.textContent=isTestReady(state)?prefix+" 7,900원 결제하기":"동의하고 7,900원 결제하기";
+    if(c)c.textContent=isTestReady(state)?prefix+" 5,900원 결제하기":"동의하고 5,900원 결제하기";
   }
   function setPaymentReadinessUI(){
     setButtonLabels();
