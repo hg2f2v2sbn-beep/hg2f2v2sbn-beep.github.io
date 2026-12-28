@@ -19,6 +19,48 @@
     fill:['서로에게 없는 부분을 채워주는 인연','서로 다른 강점이 빈자리를 메워 주는 조합',['보완','다름의매력','역할분담'],['#f8f0de','#6b4b1c','#9a6b25']],
     tune:['다른 듯 닮아가는 인연','처음엔 다르지만 맞춰 갈수록 닮아 가는 조합',['조율','배움','닮아감'],['#efedf6','#4a4470','#5f5799']]
   };
+  /* 12/28 관계별로 보기: 점수는 기존 궁합 지수(m.love/personality/money/future)를 그대로 쓴다. 새 계산 없음 */
+  var REL=[
+    {k:'love',n:'연인',ic:'💞',m:'love',lab:'연애·끌림'},
+    {k:'friend',n:'친구',ic:'🤝',m:'personality',lab:'성격·대화'},
+    {k:'work',n:'직장·동업',ic:'💼',m:'money',lab:'돈·생활'},
+    {k:'family',n:'가족',ic:'🏠',m:'future',lab:'오래 맞춰 가기'}
+  ];
+  var RL={
+    friend:{pull:'만나면 금방 친해지는 사이. 같이 있으면 분위기가 살아나요.',grow:'서로 응원해 주는 친구. 힘들 때 먼저 떠오르는 사이예요.',ease:'말 안 해도 통하는 편한 친구. 오래 가는 사이예요.',fill:'성격은 달라도 서로 모르는 걸 알려 주는 친구예요.',tune:'처음엔 어색해도 겪을수록 깊어지는 친구예요.'},
+    work:{pull:'아이디어가 잘 붙는 사이. 일을 처음 시작할 때 힘이 나요.',grow:'한 사람이 이끌고 한 사람이 받쳐 주면 성과가 나는 조합이에요.',ease:'일하는 속도가 비슷해 손발이 잘 맞아요. 역할을 나누면 더 좋아요.',fill:'잘하는 일이 달라 역할 분담이 잘 되는 조합이에요.',tune:'방식이 달라 처음엔 부딪혀도, 규칙을 정해 두면 오래 갈 수 있어요.'},
+    family:{pull:'정이 깊고 서로 챙기는 사이예요.',grow:'한쪽이 다른 쪽을 키워 주는 사이. 고마움을 말로 표현하면 더 좋아요.',ease:'닮은 점이 많아 편하지만, 서로를 당연하게 여기지 않는 게 중요해요.',fill:'서로 다른 점이 집안의 빈자리를 채워 줘요.',tune:'생각이 달라 부딪힐 때가 있지만 대화할수록 가까워져요.'}
+  };
+  var lastM=null,curRel='love';
+  function relOf(k){for(var i=0;i<REL.length;i++)if(REL[i].k===k)return REL[i];return REL[0]}
+  function relScore(r){var v=lastM&&Number(lastM[r.m]);return isFinite(v)&&v>0?Math.round(v):null}
+  function relLine(r,t){return r.k==='love'?t.line:((RL[r.k]||{})[t.key]||'')}
+  function relBody(r,t){var sc=relScore(r);
+    return '<div class="gRelRelHead">'+r.ic+' '+esc(j(r.n,'으로','로'))+' 보면'+(sc?' <b>'+sc+'점</b>':'')+'</div>'+
+      '<p class="gRelRelLine">'+esc(relLine(r,t))+'</p>'+(sc?'<div class="gRelRelSub">'+esc(r.lab)+' 지수 기준</div>':'');}
+  function relHTML(t){
+    return '<div class="gRelRel" data-polish-skip="1"><div class="gRelRelKick">관계별로 보기 · 친구·동료·가족도 볼 수 있어요</div>'+
+      '<div class="gRelRelTabs" role="tablist">'+REL.map(function(r){return '<button type="button" role="tab" data-rel="'+r.k+'" aria-selected="'+(r.k==='love')+'"'+(r.k==='love'?' class="on"':'')+' onclick="guiinRelTab(\''+r.k+'\')">'+r.ic+' '+esc(r.n)+'</button>'}).join('')+'</div>'+
+      '<div class="gRelRelBody">'+relBody(REL[0],t)+'</div></div>';
+  }
+  function relCss(){
+    if(doc.getElementById('gRelRelCss'))return;var st=doc.createElement('style');st.id='gRelRelCss';
+    st.textContent='.gRelRel{margin:14px 0 12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.75);text-align:left}'+
+      '.gRelRelKick{font-size:12.5px;font-weight:800;color:var(--gr-ink,#333);margin-bottom:8px}'+
+      '.gRelRelTabs{display:flex;gap:6px;flex-wrap:wrap}.gRelRelTabs button{flex:1 1 auto;min-height:38px;padding:0 10px;border-radius:999px;border:1.5px solid var(--gr-btn,#666);background:#fff;color:var(--gr-ink,#333);font-weight:800;font-size:13px;cursor:pointer}'+
+      '.gRelRelTabs button.on{background:var(--gr-btn,#666);color:#fff}'+
+      '.gRelRelBody{margin-top:10px}.gRelRelHead{font-size:15px;font-weight:900;color:var(--gr-ink,#333)}.gRelRelHead b{color:#c0392b}'+
+      '.gRelRelLine{margin:4px 0 0;font-size:14px;line-height:1.55;color:#3d3830;word-break:keep-all}.gRelRelSub{margin-top:2px;font-size:11.5px;color:#7a7364}';
+    doc.head.appendChild(st);
+  }
+  root.guiinRelTab=function(k){
+    var t=last;if(!t)return;var r=relOf(k);curRel=r.k;
+    var box=doc.querySelector('.gRel .gRelRel');if(!box)return;
+    box.querySelectorAll('[data-rel]').forEach(function(b){var on=b.getAttribute('data-rel')===r.k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
+    var body=box.querySelector('.gRelRelBody');if(body)body.innerHTML=relBody(r,t);
+    var send=doc.querySelector('.gRel .gRelSend');if(send){var bn=send.getAttribute('data-bn')||'상대방';send.textContent='💌 '+bn+'님에게 우리 '+(r.k==='love'?'':r.n+' ')+'궁합 보내기';}
+    track('rel_tab_'+r.k);
+  };
   /* 받침에 따라 조사 고르기 (과/와, 이/가, 을/를, 은/는) */
   function j(w,a,b){var c=String(w).charCodeAt(String(w).length-1);var has=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;return w+(has?a:b);}
   function stem(c){var d=c&&c.pillars&&c.pillars.day;if(!d)return null;var s=d.stemH||d.stem;return HJ[s]||s;}
@@ -38,13 +80,14 @@
   function track(n){try{root.__guiinTrack&&root.__guiinTrack.send('share',n)}catch(_){}}
   var last=null;
   function cardHTML(a,b,m){
-    var t=typeOf(a,b,m);last=t;if(!t)return '';var bn=esc((b&&b.input&&b.input.name)||'상대방');
+    var t=typeOf(a,b,m);last=t;lastM=m||null;curRel='love';if(!t)return '';var bn=esc((b&&b.input&&b.input.name)||'상대방');relCss();
     setTimeout(function(){prep(t)},300);
     return '<section class="gRel card" style="--gr-bg:'+t.color[0]+';--gr-ink:'+t.color[1]+';--gr-btn:'+t.color[2]+'" data-grel="'+t.key+'">'+
       '<div class="gRelKick">우리의 인연 유형</div><h3 class="gRelName">'+esc(t.name)+'</h3>'+
       '<div class="gRelTags">'+t.keywords.map(function(k){return '<span>#'+esc(k)+'</span>'}).join('')+'</div>'+
       '<p class="gRelLine">“'+esc(t.line)+'”</p><p class="gRelWhy">'+esc(t.why)+(t.caution?'<br><small>'+esc(t.caution)+'</small>':'')+'</p>'+
-      '<button type="button" class="gRelBtn gRelSend" onclick="guiinRelSend(\'card\')">💌 '+bn+'님에게 우리 궁합 보내기</button>'+
+      relHTML(t)+
+      '<button type="button" class="gRelBtn gRelSend" data-bn="'+bn+'" onclick="guiinRelSend(\'card\')">💌 '+bn+'님에게 우리 궁합 보내기</button>'+
       '<button type="button" class="gRelBtn gRelSave" onclick="guiinRelSave()">📸 인스타 스토리에 올리기</button>'+
       '<div class="gRelNote">관계의 결말을 정하는 점수가 아니라, 두 사주가 만나는 방식에 대한 참고 해석이에요.</div></section>';
   }
@@ -107,9 +150,10 @@
   /* ---------- 결과 보내기 (이름·생일 없이 유형과 점수만) ---------- */
   root.guiinRelSend=async function(src){
     var t=last;if(!t)return;
-    var info={title:'우리는 '+t.name+' | 귀인사주',text:'우리 궁합은 「'+t.name+'」'+(t.score>=80?' ♥'+t.score+'점':'')+'이래 💞\n“'+t.line+'”\n너희는 어떤 인연이야? 두 사람 생일만 넣으면 돼요 👀',url:'https://gwiinsaju.com/?utm_source=share&utm_medium=compat&utm_campaign='+t.key+'#match'};
-    track('rel_send_open');if(src)track('rel_send_open_'+String(src).slice(0,8));
-    try{if(root.guiinShareSheet&&root.guiinShareSheet({title:info.title,text:info.text,url:info.url,kind:'rel',kakaoTitle:'우리 궁합은 「'+t.name+'」이래 💞',button:'우리 궁합 보기'}))return;}catch(_){}
+    var R0=relOf(curRel),rs=relScore(R0),isL=R0.k==='love';
+    var info={title:'우리는 '+t.name+' | 귀인사주',text:(isL?'우리 궁합은 「'+t.name+'」'+(t.score>=80?' ♥'+t.score+'점':'')+'이래 💞\n“'+t.line+'”\n너희는 어떤 인연이야? 두 사람 생일만 넣으면 돼요 👀':'우리 '+R0.n+' 궁합'+(rs?' '+rs+'점':'')+'이래 '+R0.ic+'\n“'+relLine(R0,t)+'”\n너도 친구·동료랑 궁합 봐 봐. 두 사람 생일만 넣으면 돼요 👀'),url:'https://gwiinsaju.com/?utm_source=share&utm_medium=compat&utm_campaign='+t.key+(isL?'':'_'+R0.k)+'#match'};
+    track('rel_send_open');if(!isL)track('rel_send_rel_'+R0.k);if(src)track('rel_send_open_'+String(src).slice(0,8));
+    try{if(root.guiinShareSheet&&root.guiinShareSheet({title:info.title,text:info.text,url:info.url,kind:'rel',kakaoTitle:isL?'우리 궁합은 「'+t.name+'」이래 💞':'우리 '+R0.n+' 궁합'+(rs?' '+rs+'점':'')+'이래 '+R0.ic,button:'우리 궁합 보기'}))return;}catch(_){}
     try{
       if(navigator.share){await navigator.share(info);track('rel_send_done');return}
       if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(info.text+'\n'+info.url);track('rel_send_copy');toast('문구와 주소를 복사했어요. 붙여 넣어 보내 주세요.');return}
