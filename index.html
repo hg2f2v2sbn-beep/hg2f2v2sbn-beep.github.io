@@ -13862,7 +13862,8 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 <script src="guiin-match-prefill-v1.js?v=20261218-mp1" defer></script>
 <script src="guiin-referral-v1.js?v=20261223-bk" defer></script>
 <script id="GUIIN_SHARE_TYPE_V1" src="guiin-share-type-v1.js?v=20261226-card"></script>
-<script id="GUIIN_REL_COMPAT_V1" src="guiin-rel-compat-v1.js?v=20261228-rc"></script>
+<script id="GUIIN_LIFE_UPSELL_V1" src="guiin-life-upsell-v1.js?v=20261228-lu"></script>
+<script id="GUIIN_REL_COMPAT_V1" src="guiin-rel-compat-v1.js?v=20261228-lu"></script>
 <script id="GUIIN_COMPAT_TYPE_V1" src="guiin-compat-type-v1.js?v=20261228-rc"></script>
 <style id="guiin-ui-products-v1">
 /* 홈 판매 상품 2카드 + 상품·이용권 안내 화면 (UI 전용, 기능 변경 없음) */
@@ -13962,6 +13963,14 @@ h1.brandline.hv2H1{margin:0;line-height:inherit;font-family:inherit}
 .hv2Stars button{border:0;background:#fff;border-radius:12px;padding:6px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:0}
 .hv2Stars img{width:100%;max-width:64px;aspect-ratio:1/1;object-fit:contain}
 .hv2Stars span{font-size:12px;font-weight:800;color:#3c3a55;white-space:nowrap;letter-spacing:-.03em}
+.hv2Stars .hv5Count{grid-column:1/-1;margin:0 0 2px;font-size:12.5px;color:#5d6676}.hv2Stars .hv5Count b{color:#172036}
+.hv2Stars .hv5Ex{display:none}.hv2Stars.open .hv5Ex{display:flex}.hv2Stars.open .hv5MoreT{display:none}
+.hv2Stars .hv5Ic{width:100%;max-width:64px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;color:#9b7bf0;background:#f4f0ff;border-radius:12px}
+.hv2Stars .hv5MoreT{justify-content:center;background:#f4f0ff}.hv2Stars .hv5MoreT b{font-size:20px;color:#6a4fd0;line-height:1.6}
+.hv2Stars button.on{outline:2px solid #9b7bf0}
+.hv2Stars .hv5Exp{grid-column:1/-1;background:#fff;border-radius:12px;padding:12px;text-align:left;font-size:13.5px;line-height:1.6;color:#3c3a55;word-break:keep-all}
+.hv2Stars .hv5Exp p{margin:6px 0 0}.hv2Stars .hv5Exp em{display:block;font-style:normal;font-weight:800;font-size:12px;color:#6a4fd0}
+.hv2Stars .hv5ExpHd b{font-size:16px;color:#172036}.hv2Stars .hv5ExpHd small{margin-left:6px;font-size:12px;color:#7a7390}.hv2Stars .hv5ExpS{font-weight:700}.hv2Stars .hv5ExpB{font-size:11.5px;color:#8a85a0}
 .hv2Stars .empty{grid-column:1/-1;font-size:13.5px;color:#5c5778;background:rgba(255,255,255,.75);border-radius:12px;padding:12px;text-align:center;line-height:1.55;word-break:keep-all}
 /* 바로가기 */
 .hv2Mini{display:grid;grid-template-columns:1fr;gap:8px}
@@ -14172,10 +14181,11 @@ h1.brandline.hv2H1{margin:0;line-height:inherit;font-family:inherit}
 #gHomeV2 .hv5StarsHd{display:flex;align-items:center;justify-content:space-between}
 #gHomeV2 .hv5StarsHd h3{margin:0;font-size:16px;font-weight:900;color:#172036}
 #gHomeV2 .hv5StarsSub{margin:4px 0 10px;font-size:12px;color:#5d6676}
-#gHomeV2 .hv5Stars .hv2Stars{display:flex!important;gap:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:4px}
-#gHomeV2 .hv5Stars .hv2Stars button{flex:0 0 auto;width:92px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid rgba(214,200,170,.5);border-radius:16px;background:#fff;padding:8px 6px;cursor:pointer}
-#gHomeV2 .hv5Stars .hv2Stars img{width:64px;height:64px;object-fit:contain}
-#gHomeV2 .hv5Stars .hv2Stars span{font-size:12px;font-weight:800;color:#172036}
+#gHomeV2 .hv5Stars .hv2Stars{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-bottom:4px}
+#gHomeV2 .hv5Stars .hv2Stars button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid rgba(214,200,170,.5);border-radius:16px;background:#fff;padding:8px 6px;cursor:pointer}
+#gHomeV2 .hv5Stars .hv2Stars img{width:100%;max-width:60px;height:auto;aspect-ratio:1/1;object-fit:contain}
+#gHomeV2 .hv5Stars .hv2Stars .hv5Ex{display:none}#gHomeV2 .hv5Stars .hv2Stars.open .hv5Ex{display:flex}#gHomeV2 .hv5Stars .hv2Stars.open .hv5MoreT{display:none}#gHomeV2 .hv5Stars .hv2Stars .hv5MoreT{background:#f4f0ff;justify-content:center}
+#gHomeV2 .hv5Stars .hv2Stars span{font-size:11.5px;font-weight:800;color:#172036;white-space:nowrap;letter-spacing:-.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #gHomeV2 .hv5Stars .empty{font-size:12.5px;color:#5d6676;line-height:1.5}
 </style>
 <style id="GUIIN_HOME_V6">
@@ -14223,10 +14233,22 @@ function starsHTML(){var c=chartNow(),A=window.GUIIN_STAR_ART,map=A&&Object.assi
   if(!c||!c.stars){var demo=STAR_PICK.filter(function(n){return map[n]&&map[n].f}).slice(0,4);
    if(!demo.length)return '<div class="empty">생년월일을 입력하면 내 명식에 실제로 성립한 귀인만 골라 보여 줄게.</div>';
    return demo.map(function(n){return '<button type="button" data-hv2="stars" aria-label="'+esc(n)+' 자세히 보기"><img src="'+esc(map[n].f)+'.webp" alt="'+esc(map[n].alt||n)+'" loading="lazy" decoding="async"><span>'+esc(n)+'</span></button>'}).join('');}
-  var have={};(c.stars.hits||[]).forEach(function(h){if(h&&h.name)have[h.name]=1});
-  var list=STAR_PICK.filter(function(n){return have[n]&&map[n]&&map[n].f}).slice(0,4);
-  if(!list.length)return '<div class="empty">이 명식에는 대표 귀인이 따로 잡히지 않았어. 다른 신살은 자세히 보기에서 확인해.</div>';
-  return list.map(function(n){return '<button type="button" data-hv2="stars" aria-label="'+esc(n)+' 자세히 보기"><img src="'+esc(map[n].f)+'.webp" alt="'+esc(map[n].alt||n)+'" loading="lazy" decoding="async"><span>'+esc(n)+'</span></button>'}).join('');}
+  /* 12/28: 대표 귀인 12개만 고르던 것을 → 명식에 성립한 귀인·신살 전부(같은 이름은 한 번). 귀인 먼저, 앞 7개는 그림, 나머지는 '그 외 N개'로 펼친다. 눌러서 바로 뜻을 본다 */
+  var seen={},all=[];(c.stars.hits||[]).forEach(function(h){if(!h||!h.name||seen[h.name])return;seen[h.name]=1;all.push(h)});
+  if(!all.length)return '<div class="empty">이 명식에는 따로 잡힌 귀인·신살이 없어요. 자세히 보기에서 원국 전체를 확인해 보세요.</div>';
+  function rank(h){var i=STAR_PICK.indexOf(h.name);if(i>=0)return i;var t=h.meta&&h.meta.tone;return t==='good'?20:/귀인|록|덕/.test(h.name)?25:t==='power'||t==='deep'?40:t==='move'||t==='relation'?50:60}
+  all.sort(function(a,b){return rank(a)-rank(b)});
+  HV5_META={};all.forEach(function(h){HV5_META[h.name]=h});
+  var SHOW=all.length>8?7:8;
+  function tile(h,extra){var n=h.name,a=map[n];return '<button type="button" class="'+(extra?'hv5Ex':'')+'" data-hv5-star="'+esc(n)+'" aria-label="'+esc(n)+' 뜻 보기">'+(a&&a.f?'<img src="'+esc(a.f)+'.webp" alt="'+esc(a.alt||n)+'" loading="lazy" decoding="async">':'<i class="hv5Ic">✦</i>')+'<span>'+esc(n)+'</span></button>'}
+  var h=all.slice(0,SHOW).map(function(x){return tile(x)}).join('');
+  if(all.length>SHOW)h+=all.slice(SHOW).map(function(x){return tile(x,1)}).join('')+'<button type="button" class="hv5MoreT" data-hv5-more="1"><b>+'+(all.length-SHOW)+'</b><span>그 외 '+(all.length-SHOW)+'개</span></button>';
+  return '<p class="hv5Count">내 명식에 잡힌 귀인·신살 <b>'+all.length+'개</b> · 눌러서 뜻을 봐요</p>'+h+'<div class="hv5Exp" data-hv5-exp hidden></div>';}
+var HV5_META={};
+function hv5Explain(n){var h=HV5_META[n];if(!h)return '';var m=h.meta||{},P={year:'년주',month:'월주',day:'일주',hour:'시주'};
+  return '<div class="hv5ExpHd"><b>'+esc(n)+'</b>'+(m.group?'<small>'+esc(m.group)+'</small>':'')+'</div>'+(m.short?'<p class="hv5ExpS">'+esc(m.short)+'</p>':'')+
+   (m.good?'<p><em>이렇게 쓰면 좋아요</em>'+esc(m.good)+'</p>':'')+(m.watch?'<p><em>조심할 점</em>'+esc(m.watch)+'</p>':'')+
+   '<p class="hv5ExpB">'+esc([P[h.pillar]||'',h.basis?h.basis+' 기준':''].filter(Boolean).join(' · '))+'</p>';}
 function heroName(){var n=document.getElementById('homeName');var t=n?n.textContent.replace(/[›>\s]+$/,'').trim():'';return /님$/.test(t)?t:''}
 var SVG={sun:'<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#fff4c2" stroke="#e6a400" stroke-width="1.5"/><g stroke="#e6a400" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></g></svg>',
  crown:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#ffc83d" stroke="#e0a100" stroke-width="1.2" stroke-linejoin="round"/></svg>',
@@ -14276,6 +14298,14 @@ var w=document.createElement('div');w.className='hv2';w.id='gHomeV2';
   }catch(err){try{console.warn('[hv2]',err)}catch(_){}}
  });
 }
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var box=t.closest('#gHomeV2 [data-hv2-stars]');if(!box)return;
+ if(t.closest('[data-hv5-more]')){box.classList.add('open');try{window.__guiinTrack&&window.__guiinTrack.send('screen','hv5_star_more')}catch(_e){}return}
+ var b=t.closest('[data-hv5-star]');if(!b)return;var n=b.getAttribute('data-hv5-star'),ex=box.querySelector('[data-hv5-exp]');if(!ex)return;
+ var same=b.classList.contains('on');box.querySelectorAll('[data-hv5-star].on').forEach(function(x){x.classList.remove('on')});
+ if(same){ex.hidden=true;return}b.classList.add('on');ex.innerHTML=hv5Explain(n);ex.hidden=false;
+ /* 누른 줄 바로 아래로 옮겨 보이게 */
+ var tiles=[].slice.call(box.querySelectorAll('[data-hv5-star],[data-hv5-more]')).filter(function(x){return x.offsetParent});var i=tiles.indexOf(b),cols=4,end=tiles[Math.min(tiles.length-1,(Math.floor(i/cols)+1)*cols-1)];if(end&&end.nextSibling!==ex)end.after(ex);
+ try{window.__guiinTrack&&window.__guiinTrack.send('screen','hv5_star_tap')}catch(_e){}});
 function refresh(){try{if(window.guiinRefreshHomeBlocks)window.guiinRefreshHomeBlocks()}catch(_e){}var w=document.getElementById('gHomeV2');if(!w)return;var s=w.querySelector('[data-hv2-stars]');if(s)s.innerHTML=starsHTML();var n=w.querySelector('[data-hv2-name]');if(n){var nm=heroName();n.textContent=nm?nm+', ':''}}
 function boot(){try{build();refresh()}catch(e){try{var h=document.getElementById('home');if(h)h.classList.remove('hv2On');var w=document.getElementById('gHomeV2');if(w)w.remove();console.warn('[hv2] fallback to old home',e)}catch(_){}}
  var nmEl=document.getElementById('homeName');
@@ -14368,7 +14398,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-conv-v2.js?v=20261227-c59" defer></script>
 <script src="guiin-y2027-v1.js?v=20261223-jp" defer></script>
 <script src="guiin-newyear-v1.js?v=20261222-ny" defer></script>
-<script src="guiin-kid-v1.js?v=20261211-kid5" defer></script>
+<script src="guiin-kid-v1.js?v=20261228-lu" defer></script>
 <script src="guiin-paid-restore-v1.js?v=20261228-rc" defer></script>
 <script>
 /* 결과 화면 측정: 얼마나 내려 읽는지, 결제 버튼을 실제로 봤는지 (개인정보 없음) */
