@@ -71,6 +71,7 @@ jobs:
           guiin-pair-timing-v1.js
           guiin-chat-extras-v1.js
           guiin-ai-upsell-v1.js
+          guiin-ai-daily-v1.js
           guiin-longform-v1.js
           guiin-restore-v1.js
           guiin-track-v1.js

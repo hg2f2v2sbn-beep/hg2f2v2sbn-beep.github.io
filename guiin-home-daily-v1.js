@@ -36,7 +36,7 @@ function loadStats(){
   if(Date.now()-STATS_AT<600000)return;STATS_AT=Date.now();
   try{
     if(typeof root.guiinApi!=='function')return;
-    root.guiinApi('/api/public/stats',{method:'GET',headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.ok){STATS=d;render(true);}}).catch(function(){});
+    root.guiinApi('/api/public/stats',{method:'GET',headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.ok){STATS=d;root.__guiinPublicStats=d;render(true);}}).catch(function(){});
   }catch(_){}
 }
 var CSS='.ghdWrap{display:grid;gap:12px;margin:12px 0}'+
