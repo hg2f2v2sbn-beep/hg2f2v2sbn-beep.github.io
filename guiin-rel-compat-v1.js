@@ -113,7 +113,7 @@
     var secs=body(rel);if(!secs)return '';
     css();
     var titles=SEC[rel];
-    if(st.owned)return '<div class="gRelc" data-relc="'+rel+'"><div class="gRelcOwned">✓ '+esc(RELN[rel])+' 궁합 상세</div>'+secs.map(function(p,i){return '<div class="gRelcSec"><b>'+titles[i][0]+' '+esc(titles[i][1])+'</b><p>'+esc(p)+'</p></div>'}).join('')+'<div class="gRelcNote">관계의 결말을 정하는 풀이가 아니라, 두 사주가 만나는 방식에 대한 참고 해석이에요.</div></div>';
+    if(st.owned)return '<div class="gRelc" data-relc="'+rel+'"><div class="gRelcOwned">✓ '+esc(RELN[rel])+' 궁합 상세</div>'+secs.map(function(p,i){return '<div class="gRelcSec"><b>'+titles[i][0]+' '+esc(titles[i][1])+'</b><p>'+esc(p)+'</p></div>'}).join('')+'<div class="gRelcNote">관계의 결말을 정하는 풀이가 아니라, 두 사주가 만나는 방식에 대한 참고 해석이에요.</div>'+lifeUp()+'</div>';
     if(!st.ready)return '';
     var btn=st.checking?'<div class="gRelcNote" role="status">결제 내역을 확인하고 있어요…</div>'
       :'<button type="button" class="gRelcBuy" id="relBuy" data-relbuy="'+rel+'">🔓 친구·직장·가족 상세 모두 열기 · 990원</button><p class="gRelcMsg" id="relPayMsg" role="status"></p><div class="gRelcNote">한 번 결제하면 이 두 사람의 세 관계 상세가 모두 열리고, 다시 볼 수 있어요</div>'+
@@ -121,6 +121,7 @@
     return '<div class="gRelc" data-relc="'+rel+'"><div class="gRelcSec"><b>'+titles[0][0]+' '+esc(titles[0][1])+'</b><p class="gRelcPeek">'+esc(secs[0])+'</p></div>'+
       titles.slice(1).map(function(x){return '<div class="gRelcLock"><span>🔒 '+x[0]+'</span><b>'+esc(x[1])+'</b></div>'}).join('')+btn+'</div>';
   }
+  function lifeUp(){try{return root.GuiinLifeUpsell?root.GuiinLifeUpsell.html('rel'):''}catch(_){return ''}}
   function repaint(){
     var c=cur();if(!c||!c.rel||!RELN[c.rel])return;
     try{root.guiinRelTab&&root.guiinRelTab(c.rel,true)}catch(_){}

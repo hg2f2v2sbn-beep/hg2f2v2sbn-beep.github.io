@@ -266,6 +266,8 @@ function resultHTML(){
    +'<div class="card kidSec1"><div class="kidSecT">✨ '+nm+'의 강점</div><ol>'+strengths.slice(0,3).map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></div>'
    +'<div class="card kidSec1"><div class="kidSecT">👏 이럴 때 칭찬해 주세요</div><p>'+esc(K.praise)+'</p></div>';
   h+=state.owned?paidHTML(R):lockedHTML(R);
+  /* 12/28: 결제한 부모에게 평생사주 안내(이미 샀으면 안 보임) */
+  if(state.owned){try{h+=root.GuiinLifeUpsell?root.GuiinLifeUpsell.html('kid'):''}catch(_e){}}
   h+='<div class="card kidShare"><div class="kidSecT">📸 '+nm+' 기질 카드</div><div class="kidSub">그림을 길게 눌러 저장한 뒤 가족 단톡방이나 인스타에 올려 보세요</div><div class="kidFrame"><span>카드를 그리는 중…</span></div></div>'
    +'<div class="kidMore"><button type="button" class="ctaGhost" id="kidAgain">다른 아이도 보기</button><button type="button" class="ctaGhost" id="kidMe">부모인 내 사주 보기 ›</button></div>'
    +'<p class="kidNote">사주는 아이를 판단하는 기준이 아니라, 아이를 더 잘 이해하기 위한 참고예요. 아이의 실제 모습과 다르면 아이 모습이 맞아요.</p>';
