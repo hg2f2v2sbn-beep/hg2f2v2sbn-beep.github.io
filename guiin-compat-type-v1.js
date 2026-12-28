@@ -53,13 +53,15 @@
       '.gRelRelLine{margin:4px 0 0;font-size:14px;line-height:1.55;color:#3d3830;word-break:keep-all}.gRelRelSub{margin-top:2px;font-size:11.5px;color:#7a7364}';
     doc.head.appendChild(st);
   }
-  root.guiinRelTab=function(k){
+  /* 12/28 관계 궁합 상세(990원): 친구·직장·가족 탭 아래에 상세/잠금을 붙인다 */
+  function extra(k){try{return root.GuiinRelCompat&&k!=='love'?root.GuiinRelCompat.html(k)||'':''}catch(_){return ''}}
+  root.guiinRelTab=function(k,quiet){
     var t=last;if(!t)return;var r=relOf(k);curRel=r.k;
     var box=doc.querySelector('.gRel .gRelRel');if(!box)return;
     box.querySelectorAll('[data-rel]').forEach(function(b){var on=b.getAttribute('data-rel')===r.k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
-    var body=box.querySelector('.gRelRelBody');if(body)body.innerHTML=relBody(r,t);
+    var body=box.querySelector('.gRelRelBody');if(body)body.innerHTML=relBody(r,t)+extra(r.k);
     var send=doc.querySelector('.gRel .gRelSend');if(send){var bn=send.getAttribute('data-bn')||'상대방';send.textContent='💌 '+bn+'님에게 우리 '+(r.k==='love'?'':r.n+' ')+'궁합 보내기';}
-    track('rel_tab_'+r.k);
+    if(!quiet)track('rel_tab_'+r.k);
   };
   /* 받침에 따라 조사 고르기 (과/와, 이/가, 을/를, 은/는) */
   function j(w,a,b){var c=String(w).charCodeAt(String(w).length-1);var has=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;return w+(has?a:b);}
@@ -78,9 +80,9 @@
   }
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
   function track(n){try{root.__guiinTrack&&root.__guiinTrack.send('share',n)}catch(_){}}
-  var last=null;
+  var last=null,lastA=null,lastB=null;
   function cardHTML(a,b,m){
-    var t=typeOf(a,b,m);last=t;lastM=m||null;curRel='love';if(!t)return '';var bn=esc((b&&b.input&&b.input.name)||'상대방');relCss();
+    var t=typeOf(a,b,m);last=t;lastM=m||null;lastA=a;lastB=b;curRel='love';if(!t)return '';try{setTimeout(function(){root.GuiinRelCompat&&root.GuiinRelCompat.reset()},0)}catch(_){}var bn=esc((b&&b.input&&b.input.name)||'상대방');relCss();
     setTimeout(function(){prep(t)},300);
     return '<section class="gRel card" style="--gr-bg:'+t.color[0]+';--gr-ink:'+t.color[1]+';--gr-btn:'+t.color[2]+'" data-grel="'+t.key+'">'+
       '<div class="gRelKick">우리의 인연 유형</div><h3 class="gRelName">'+esc(t.name)+'</h3>'+
@@ -161,6 +163,6 @@
     }catch(e){if(e&&e.name==='AbortError'){track('rel_send_cancel');return}try{await navigator.clipboard.writeText(info.text+'\n'+info.url);track('rel_send_copy');toast('문구와 주소를 복사했어요.')}catch(_){root.prompt('아래 주소를 복사해 주세요.',info.url)}}
   };
   function toast(m){try{if(typeof root.guiinMiniToast==='function')return root.guiinMiniToast(m)}catch(_){}}
-  root.GuiinCompatType={of:typeOf,TYPES:R};
+  root.GuiinCompatType={of:typeOf,TYPES:R,cur:function(){return last?{t:last,m:lastM,a:lastA,b:lastB,rel:curRel}:null}};
   root.guiinCompatTypeHTML=cardHTML;
 })(typeof window!=='undefined'?window:globalThis);
