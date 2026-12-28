@@ -1,0 +1,403 @@
+#!/usr/bin/env python3
+"""S33~S35 매거진형 8장 카드 (1080x1350). usage: python3 build_mag.py OUT [S33 S34 S35]"""
+import os, sys, json
+FONTS="/tmp/claude-0/s/142607524212/scratchpad/fonts"
+FC="".join(f"@font-face{{font-family:'{f}';font-weight:{w};src:url('file://{FONTS}/{f.replace(' ','')}-{w}.ttf');}}"
+           for f in("Noto Serif KR","Noto Sans KR") for w in(400,500,600,700,900) if os.path.exists(f"{FONTS}/{f.replace(' ','')}-{w}.ttf"))
+
+THEMES={
+ # name: (bg, ink, sub, accent, accent2, line, darkbg, darkink)
+ 'S33':dict(bg='#EFE5D6',ink='#3B2B22',sub='#6E5A4B',ac='#B5573A',ac2='#C9A96E',line='#D8C7AE',dbg='#2E221C',dink='#F3E8D8',tag='2027 신년운세 특집'),
+ 'S34':dict(bg='#F1ECE2',ink='#1F3A2E',sub='#5A6B60',ac='#2F5D46',ac2='#B79A62',line='#DCD4C4',dbg='#1F3A2E',dink='#F1ECE2',tag='명리학 교양 · 오행 궁합'),
+ 'S36':dict(bg='#F2EEE6',ink='#23403F',sub='#5E6F6C',ac='#2F6F73',ac2='#D99A5B',line='#DDD5C7',dbg='#23403F',dink='#F2EEE6',tag='궁합 · 여행 편'),
+ 'S37':dict(bg='#ECEEF3',ink='#1E2A44',sub='#5C667D',ac='#3B4E7A',ac2='#B8C2D6',line='#D5DAE5',dbg='#141C30',dink='#E9ECF4',tag='재회 · 새해 편'),
+ 'S35':dict(bg='#F6EEE8',ink='#4A1F2A',sub='#7A5A60',ac='#B4566A',ac2='#C9A96E',line='#E8D6D0',dbg='#3E1A24',dink='#F8EDE8',tag='2027 연애운 특집'),
+}
+EL={'목':('#5E8B62','木'),'화':('#C2614E','火'),'토':('#C29A55','土'),'금':('#A9A6A0','金'),'수':('#3F5A73','水')}
+
+def css(t):
+    return FC+f"""
+*{{margin:0;padding:0;box-sizing:border-box}}
+body{{width:1080px;height:1350px;overflow:hidden;font-family:'Noto Sans KR','Noto Color Emoji',sans-serif;color:{t['ink']};background:{t['bg']};word-break:keep-all}}
+.card{{position:absolute;inset:0;padding:84px 88px 0}}
+.body{{position:absolute;left:88px;right:88px;top:120px;bottom:150px;display:flex;flex-direction:column;justify-content:center}}
+.body>h1:first-child{{margin-top:0}}
+.nc .body{{position:static;display:block}}
+.dark{{background:{t['dbg']};color:{t['dink']}}}
+.top{{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:500;letter-spacing:.06em;color:{t['sub']}}}
+.dark .top{{color:{t['ac2']}}}
+.top .tg{{display:flex;align-items:center;gap:14px}}
+.top .tg:before{{content:'';width:40px;height:2px;background:currentColor}}
+h1{{font-family:'Noto Serif KR',serif;font-weight:700;font-size:66px;line-height:1.3;letter-spacing:-.03em;margin-top:44px}}
+em{{font-style:normal}}
+h1 em{{font-style:normal;color:{t['ac']}}}
+.dark h1 em{{color:{t['ac2']}}}
+.lead{{font-size:34px;line-height:1.62;color:{t['sub']};margin-top:30px;font-weight:400}}
+.dark .lead{{color:{t['dink']};opacity:.82}}
+.art{{display:flex;justify-content:center;align-items:center;margin-top:40px}}
+.note{{margin-top:30px;padding:26px 32px;border-left:5px solid {t['ac2']};background:rgba(255,255,255,.45);font-size:29px;line-height:1.6;color:{t['sub']}}}
+.dark .note{{background:rgba(255,255,255,.06);color:{t['dink']}}}
+.ft{{position:absolute;left:88px;right:88px;bottom:56px;display:flex;justify-content:space-between;align-items:center;font-size:27px;font-weight:700;color:{t['ac']};border-top:1.5px solid {t['line']};padding-top:24px}}
+.dark .ft{{color:{t['ac2']};border-color:rgba(255,255,255,.18)}}
+.ft span:last-child{{font-weight:500;color:{t['sub']};font-family:'Noto Serif KR',serif;letter-spacing:.02em}}
+.dark .ft span:last-child{{color:{t['dink']};opacity:.7}}
+.chip{{display:inline-block;padding:10px 24px;border-radius:999px;font-size:26px;font-weight:700;letter-spacing:.04em}}
+.list{{margin-top:34px;display:flex;flex-direction:column;gap:20px}}
+.list#l6 div{{font-size:28px;padding:18px 26px}}
+.list div{{display:flex;gap:22px;align-items:flex-start;font-size:32px;line-height:1.5;background:rgba(255,255,255,.55);border-radius:22px;padding:24px 30px}}
+.list>div>b{{flex:none;width:52px;height:52px;border-radius:50%;background:{t['ac']};color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px}}
+"""
+
+def page(t,i,body,dark=False,cls=''):
+    return f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>{css(t)}</style></head><body>
+<div class="card {'dark' if dark else ''} {'nc' if 'position:absolute;inset:0' in body else ''}"><div class="top"><span class="tg">{t['tag']}</span><span>{i:02d} / 08</span></div>
+<div class="body">{body}</div>
+<div class="ft"><span>🍀 귀인사주</span><span>gwiinsaju.com</span></div></div></body></html>"""
+
+# ---------- SVG helpers ----------
+def pent(r=300,cx=0,cy=0):
+    import math
+    order=['화','토','금','수','목']  # clockwise from top
+    return {k:(cx+r*math.sin(2*math.pi*i/5), cy-r*math.cos(2*math.pi*i/5)) for i,k in enumerate(order)}
+
+def wuxing(mode,size=720,t=None):
+    import math
+    P=pent(250,size/2,size/2+10)
+    s=f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="{t["ac"]}"/></marker><marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9A4A3A"/></marker></defs>'
+    s+=f'<circle cx="{size/2}" cy="{size/2+10}" r="250" fill="none" stroke="{t["line"]}" stroke-width="2" stroke-dasharray="4 10"/>'
+    def seg(a,b,mk,col,w=4,dash=''):
+        (x1,y1),(x2,y2)=P[a],P[b];dx,dy=x2-x1,y2-y1;L=math.hypot(dx,dy);ux,uy=dx/L,dy/L;o=78
+        return f'<line x1="{x1+ux*o:.1f}" y1="{y1+uy*o:.1f}" x2="{x2-ux*(o+6):.1f}" y2="{y2-uy*(o+6):.1f}" stroke="{col}" stroke-width="{w}" {dash} marker-end="url(#{mk})"/>'
+    if mode in('sheng','both'):
+        for a,b in[('목','화'),('화','토'),('토','금'),('금','수'),('수','목')]: s+=seg(a,b,'ah',t['ac'],5)
+    if mode in('ke','both'):
+        for a,b in[('목','토'),('토','수'),('수','화'),('화','금'),('금','목')]: s+=seg(a,b,'ak','#9A4A3A',4,'stroke-dasharray="10 8"' if mode=='both' else '')
+    for k,(x,y) in P.items():
+        c,h=EL[k]
+        s+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="70" fill="{c}"/><text x="{x:.1f}" y="{y-4:.1f}" text-anchor="middle" font-family="Noto Serif KR" font-weight="700" font-size="46" fill="#fff">{h}</text><text x="{x:.1f}" y="{y+36:.1f}" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="25" fill="#fff" opacity=".92">{k}</text>'
+    return s+'</svg>'
+
+def pillars(lbl,stems,branches,hl,t,w=400):
+    cells=''
+    names=['시','일','월','년']
+    for i in range(4):
+        on=(i==1)
+        bg=t['ac'] if on else 'rgba(255,255,255,.7)'; fg='#fff' if on else t['ink']
+        cells+=f'<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><span style="font-size:20px;color:{t["sub"]}">{names[i]}</span><div style="width:64px;height:64px;border-radius:12px;background:{bg};color:{fg};display:flex;align-items:center;justify-content:center;font-family:Noto Serif KR;font-size:34px;font-weight:700">{stems[i]}</div><div style="width:64px;height:64px;border-radius:12px;background:rgba(255,255,255,.7);border:2px solid {t["line"]};display:flex;align-items:center;justify-content:center;font-family:Noto Serif KR;font-size:40px;font-weight:700;color:{t["ink"]}">{branches[i]}</div></div>'
+    return f'<div style="width:{w}px;background:rgba(255,255,255,.5);border-radius:26px;padding:24px 22px;text-align:center"><div style="font-size:26px;font-weight:700;color:{t["ac"]};margin-bottom:14px">{lbl}</div><div style="display:flex;justify-content:space-between">{cells}</div>{f'<div style="margin-top:14px;font-size:24px;line-height:1.5;color:{t["sub"]}">{hl}</div>' if hl else ''}</div>'
+
+# ---------- S33 ----------
+def s33(t):
+    P=[]
+    cover=f'''<div style="position:absolute;inset:0;overflow:hidden">
+<svg width="1080" height="1350" viewBox="0 0 1080 1350" style="position:absolute;inset:0"><defs>
+<radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F2C98A" stop-opacity=".9"/><stop offset=".35" stop-color="#D9824E" stop-opacity=".35"/><stop offset="1" stop-color="#2E221C" stop-opacity="0"/></radialGradient>
+<linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C0552F"/><stop offset=".6" stop-color="#F0A25A"/><stop offset="1" stop-color="#FBE3B0"/></linearGradient></defs>
+<circle cx="540" cy="820" r="430" fill="url(#g)"/>
+<g transform="translate(0 90)"><path d="M540 640 C590 720 610 770 580 830 C565 860 515 860 500 830 C470 770 490 720 540 640Z" fill="url(#fl)"/>
+<path d="M540 720 C560 760 566 790 552 818 C545 832 535 832 528 818 C514 790 520 760 540 720Z" fill="#FFF4D8" opacity=".9"/>
+<rect x="522" y="850" width="36" height="90" rx="6" fill="#E9DCC6"/></g>
+<path d="M0 1010 C200 970 360 1000 540 985 C720 970 880 990 1080 975 L1080 1350 L0 1350Z" fill="#8A4A32"/>
+<path d="M0 1070 C220 1040 400 1075 560 1060 C740 1045 900 1070 1080 1050 L1080 1350 L0 1350Z" fill="#B5573A"/>
+<path d="M0 1140 C240 1115 420 1145 600 1132 C780 1120 920 1140 1080 1125 L1080 1350 L0 1350Z" fill="#C9A27A"/>
+<path d="M0 1215 C260 1195 440 1222 640 1210 C820 1200 960 1214 1080 1205 L1080 1350 L0 1350Z" fill="#E3D2B6"/>
+<g fill="#3B2B22" opacity=".25">{''.join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x,y,r in[(120,1180,4),(260,1240,3),(400,1170,5),(610,1250,3),(760,1175,4),(900,1235,5),(980,1160,3),(330,1290,4),(820,1300,3)])}</g>
+<line x1="88" y1="560" x2="992" y2="560" stroke="#C9A96E" stroke-width="1" opacity=".35"/>
+</svg>
+<div style="position:absolute;right:70px;top:150px;font-family:Noto Serif KR;font-weight:900;font-size:230px;color:#C9A96E;opacity:.12;line-height:1">丁未</div></div>
+<div style="position:relative"><div style="margin-top:120px;font-size:30px;letter-spacing:.3em;color:{t['ac2']};font-weight:500">2027 · 丁未年</div>
+<h1 style="font-size:104px;margin-top:20px;color:{t['dink']}">2027년<br><em>정미년</em></h1>
+<div class="lead" style="font-size:38px;margin-top:22px">불과 흙의 해를 이해하는 방법</div></div>'''
+    P.append((cover+'<style>.ft{color:#3B2B22!important;border-color:rgba(59,43,34,.25)!important}.ft span:last-child{color:#3B2B22!important;opacity:.8!important}</style>',True))
+    card=lambda ch,name,sub,bg,fg:f'<div style="width:400px;height:470px;border-radius:30px;background:{bg};color:{fg};display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(59,43,34,.12)"><div style="font-size:26px;letter-spacing:.2em;font-weight:700;opacity:.8">{sub}</div><div style="font-family:Noto Serif KR;font-weight:900;font-size:190px;line-height:1.15">{ch}</div><div style="font-size:36px;font-weight:700">{name}</div></div>'
+    P.append((f'''<h1>천간은 <em>정화</em>,<br>지지는 <em>미토</em></h1>
+<div class="art" style="gap:44px;margin-top:56px">{card('丁','정화 · 음화(陰火)','천간','#B5573A','#FFF6EA')}{card('未','미토 · 토(土)','지지','#E3D2B6','#3B2B22')}</div>
+<div class="lead" style="margin-top:46px">정(丁)은 음의 화(火), 미(未)는 토(土)에 해당합니다. 그래서 정미년을 <b style="color:{t['ac']}">불과 흙의 해</b>라고 부릅니다.</div>''',False))
+    lamp=f'''<svg width="760" height="560" viewBox="0 0 760 560"><defs><radialGradient id="lg" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#F6CF8E" stop-opacity=".85"/><stop offset=".5" stop-color="#C9783F" stop-opacity=".18"/><stop offset="1" stop-color="#2E221C" stop-opacity="0"/></radialGradient></defs>
+<circle cx="380" cy="250" r="270" fill="url(#lg)"/>
+<line x1="380" y1="0" x2="380" y2="120" stroke="#C9A96E" stroke-width="3"/>
+<path d="M330 120 L430 120 L450 160 L310 160Z" fill="#8A5A3C"/>
+<rect x="318" y="160" width="124" height="190" rx="18" fill="#F3D9A8" opacity=".35" stroke="#C9A96E" stroke-width="3"/>
+<path d="M380 205 C405 245 410 270 395 298 C388 312 372 312 365 298 C350 270 355 245 380 205Z" fill="#F4A85C"/>
+<path d="M380 240 C390 262 392 276 386 290 C383 296 377 296 374 290 C368 276 370 262 380 240Z" fill="#FFF1CC"/>
+<path d="M310 350 L450 350 L430 380 L330 380Z" fill="#8A5A3C"/>
+<ellipse cx="380" cy="520" rx="230" ry="22" fill="#F6CF8E" opacity=".12"/></svg>'''
+    P.append((f'''<h1>가까운 곳을<br>비추는 <em>불빛</em></h1>
+<div class="art" style="margin-top:20px">{lamp}</div>
+<div class="lead" style="margin-top:6px">전통 명리학에서 정화(丁火)는 <b style="color:{t['ac2']}">등불·촛불</b>에 비유합니다. 넓게 내리쬐는 태양(병화)과 달리, 가까운 곳을 오래 비추는 불로 봅니다.</div>''',True))
+    soil=f'''<svg width="904" height="500" viewBox="0 0 904 500">
+<path d="M0 30 C150 10 300 40 452 25 C600 10 760 35 904 20 L904 500 L0 500Z" fill="#E3D2B6"/>
+<rect x="0" y="120" width="904" height="120" fill="#C9A27A"/><rect x="0" y="240" width="904" height="130" fill="#B5573A" opacity=".85"/><rect x="0" y="370" width="904" height="130" fill="#8A4A32"/>
+<path d="M0 120 C200 105 400 130 600 115 C750 105 850 120 904 112" stroke="#3B2B22" stroke-opacity=".15" fill="none" stroke-width="3"/>
+{''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#3B2B22" opacity=".18"/>' for x,y,r in[(80,170,5),(240,300,6),(420,200,4),(600,420,6),(760,280,5),(850,180,4),(150,440,5),(500,330,4)])}
+<g font-family="Noto Sans KR" font-weight="700">
+<rect x="250" y="138" width="404" height="84" rx="42" fill="#FFF6EA"/><text x="452" y="193" text-anchor="middle" font-size="34" fill="#B5573A">여기 · 정화(丁) 🔥</text>
+<rect x="250" y="263" width="404" height="84" rx="42" fill="#FFF6EA"/><text x="452" y="318" text-anchor="middle" font-size="34" fill="#4F7A55">중기 · 을목(乙) 🌿</text>
+<rect x="250" y="393" width="404" height="84" rx="42" fill="#FFF6EA"/><text x="452" y="448" text-anchor="middle" font-size="34" fill="#8A6A2E">정기 · 기토(己) ⛰️</text></g>
+<text x="452" y="88" text-anchor="middle" font-family="Noto Serif KR" font-weight="700" font-size="40" fill="#3B2B22">未 의 지장간</text></svg>'''
+    P.append((f'''<h1 style="font-size:60px">미토에는 <em>정화·을목·기토</em>가<br>담겨 있습니다</h1>
+<div class="art" style="margin-top:36px">{soil}</div>
+<div class="lead" style="margin-top:30px;font-size:31px">미(未)는 토에 속하는 지지입니다. 지지 속에 숨은 천간을 <b style="color:{t['ac']}">지장간</b>이라 하는데, 미토에는 정화·을목·기토가 함께 들어 있습니다.</div>''',False))
+    tl=f'''<div style="width:904px;position:relative;padding:20px 0">
+<div style="position:absolute;left:40px;right:40px;top:136px;height:6px;background:linear-gradient(90deg,#C9A27A,#B5573A);border-radius:3px"></div>
+<div style="display:flex;justify-content:space-between;position:relative">
+<div style="width:390px;text-align:center"><div style="font-size:28px;font-weight:700;color:{t['sub']}">양력 새해</div><div style="font-family:Noto Serif KR;font-size:58px;font-weight:700;margin-top:6px">1월 1일</div><div style="width:34px;height:34px;border-radius:50%;background:#C9A27A;margin:22px auto 0;border:6px solid {t['bg']};box-shadow:0 0 0 3px #C9A27A"></div><div style="margin-top:22px;font-size:28px;line-height:1.5;color:{t['sub']}">달력의 해는 바뀌지만<br>연주는 아직 <b style="color:{t['ink']}">병오(丙午)</b></div></div>
+<div style="width:390px;text-align:center"><div style="font-size:28px;font-weight:700;color:{t['ac']}">명리학의 새해</div><div style="font-family:Noto Serif KR;font-size:58px;font-weight:700;margin-top:6px;color:{t['ac']}">입춘(立春)</div><div style="width:34px;height:34px;border-radius:50%;background:#B5573A;margin:22px auto 0;border:6px solid {t['bg']};box-shadow:0 0 0 3px #B5573A"></div><div style="margin-top:22px;font-size:28px;line-height:1.5;color:{t['sub']}">2027년은 <b style="color:{t['ink']}">2월 4일 무렵</b><br>연주가 <b style="color:{t['ac']}">정미(丁未)</b>로 바뀜</div></div>
+</div></div>'''
+    P.append((f'''<h1>1월 1일과 명리학의 새해는<br><em>다를 수 있습니다</em></h1>
+<div class="art" style="margin-top:56px">{tl}</div>
+<div class="lead" style="margin-top:44px;font-size:32px">일반적인 절기 기준 명리학에서는 <b style="color:{t['ac']}">입춘</b>을 연주가 바뀌는 기준으로 씁니다. 1월이나 2월 초에 태어났다면 입춘 전후를 꼭 확인하세요.</div>
+<div class="note" style="font-size:26px">입춘 시각은 해마다 달라 만세력으로 확인합니다.</div>''',False))
+    A=pillars('A · 임수(壬) 일간',['○','壬','○','○'],['○','○','○','○'],'丁 = <b>정재</b> · 丁壬합',t,430)
+    B=pillars('B · 갑목(甲) 일간',['○','甲','○','○'],['○','○','○','○'],'丁 = <b>상관</b> · 목생화',t,430)
+    P.append((f'''<h1>같은 정미년이라도<br><em>해석은 다릅니다</em></h1>
+<div style="display:flex;justify-content:center;margin-top:42px"><div style="padding:16px 46px;border-radius:999px;background:{t['ac']};color:#fff;font-family:Noto Serif KR;font-size:40px;font-weight:700">2027 · 丁未</div></div>
+<svg width="904" height="70" viewBox="0 0 904 70" style="display:block"><path d="M452 0 L230 66 M452 0 L674 66" stroke="{t['ac2']}" stroke-width="3" stroke-dasharray="8 8" fill="none"/></svg>
+<div style="display:flex;justify-content:space-between">{A}{B}</div>
+<div class="lead" style="margin-top:34px;font-size:31px">같은 丁(정화)도 일간에 따라 다른 십성이 됩니다. 여기에 개인의 <b style="color:{t['ac']}">명식 전체와 대운·세운</b>의 관계를 함께 봅니다. <span style="font-size:25px">(예시)</span></div>''',False))
+    note=f'''<svg width="820" height="520" viewBox="0 0 820 520"><defs><radialGradient id="wl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F6CF8E" stop-opacity=".7"/><stop offset="1" stop-color="#F6CF8E" stop-opacity="0"/></radialGradient></defs>
+<circle cx="700" cy="80" r="380" fill="url(#wl)"/>
+<g transform="rotate(-4 410 300)"><rect x="140" y="110" width="520" height="380" rx="18" fill="#FFF9EF" stroke="#D8C7AE" stroke-width="3"/>
+<line x1="200" y1="110" x2="200" y2="490" stroke="#E6B9A8" stroke-width="3"/>
+<text x="240" y="185" font-family="Noto Serif KR" font-weight="700" font-size="40" fill="#B5573A">2027 계획</text>
+{''.join(f'<line x1="240" y1="{y}" x2="610" y2="{y}" stroke="#D8C7AE" stroke-width="2"/>' for y in(240,300,360,420))}
+{''.join(f'<rect x="240" y="{y-26}" width="22" height="22" rx="5" fill="none" stroke="#B5573A" stroke-width="3"/><path d="M{245} {y-15} l6 7 l12 -14" stroke="#B5573A" stroke-width="3" fill="none"/>' for y in(240,300))}
+<rect x="240" y="334" width="22" height="22" rx="5" fill="none" stroke="#B5573A" stroke-width="3"/>
+<rect x="280" y="222" width="230" height="10" rx="5" fill="#C9A27A" opacity=".55"/><rect x="280" y="282" width="290" height="10" rx="5" fill="#C9A27A" opacity=".55"/><rect x="280" y="342" width="190" height="10" rx="5" fill="#C9A27A" opacity=".55"/></g>
+<g transform="rotate(30 640 420)"><rect x="600" y="300" width="22" height="240" rx="6" fill="#3B2B22"/><path d="M600 540 L611 575 L622 540Z" fill="#C9A96E"/></g>
+<path d="M690 40 L720 40 L760 110 L650 110Z" fill="#8A5A3C"/><line x1="705" y1="0" x2="705" y2="40" stroke="#8A5A3C" stroke-width="5"/></svg>'''
+    P.append((f'''<h1>새해의 운세는<br><em>선택을 대신해 주지 않습니다</em></h1>
+<div class="art" style="margin-top:24px">{note}</div>
+<div class="lead" style="margin-top:20px">새로운 해를 준비하는 <b style="color:{t['ac']}">참고 자료</b>로 활용해 보세요. 실제 선택은 나의 상황과 목표에 맞춰 정하는 것이 가장 정확합니다.</div>
+<div style="margin-top:26px;font-size:30px;font-weight:700;color:{t['ac']}">📌 저장해 두고 입춘 전에 다시 보기<br>💌 2027년을 준비하는 친구에게 공유</div>''',False))
+    P.append((f'''<div style="text-align:center;margin-top:70px"><div style="font-family:Noto Serif KR;font-weight:900;font-size:300px;line-height:1;letter-spacing:-.04em;background:linear-gradient(180deg,#E9CF98,#C9A96E 55%,#9C7A44);-webkit-background-clip:text;color:transparent">2027</div>
+<div style="font-family:Noto Serif KR;font-size:40px;letter-spacing:.4em;color:{t['ac2']};margin-top:6px">丁 未</div>
+<h1 style="font-size:64px;margin-top:70px;color:{t['dink']}">나에게 2027년은<br><em>어떤 의미일까?</em></h1>
+<div style="margin-top:56px;display:inline-block;padding:26px 54px;border-radius:999px;background:{t['ac']};color:#fff;font-size:36px;font-weight:700">👉 프로필 링크에서 귀인사주 신년운세 만나보기</div>
+<div style="margin-top:30px;font-size:30px;color:{t['dink']};opacity:.75">gwiinsaju.com</div></div>''',True))
+    return P
+
+# ---------- S34 ----------
+def s34(t):
+    P=[]
+    P.append((f'''<div style="text-align:center"><h1 style="font-size:84px;margin-top:56px">상극이면<br><em>만나면 안 될까?</em></h1>
+<div class="lead" style="font-size:38px;margin-top:22px">오행 궁합에 관한 가장 흔한 오해</div>
+<div class="art" style="margin-top:30px">{wuxing('both',600,t)}</div>
+<div style="display:flex;justify-content:center;gap:40px;font-size:26px;color:{t['sub']};margin-top:-10px"><span><b style="color:{t['ac']}">━━▶</b> 상생</span><span><b style="color:#9A4A3A">╍╍▶</b> 상극</span></div></div>''',False))
+    P.append((f'''<h1>서로의 기운을 이어 주는<br><em>상생(相生)</em></h1>
+<div class="art" style="margin-top:20px">{wuxing('sheng',580,t)}</div>
+<div style="text-align:center;font-size:34px;font-weight:700;line-height:1.6;margin-top:6px">목생화 → 화생토 → 토생금<br>→ 금생수 → 수생목</div>
+<div class="lead" style="text-align:center;font-size:29px;margin-top:14px">나무는 불을 키우고, 불은 재가 되어 흙을, 흙은 쇠를, 쇠는 물을, 물은 다시 나무를 키웁니다.</div>''',False))
+    P.append((f'''<h1>서로의 기운을 제어하는<br><em>상극(相剋)</em></h1>
+<div class="art" style="margin-top:20px">{wuxing('ke',580,t)}</div>
+<div style="text-align:center;font-size:34px;font-weight:700;line-height:1.6;margin-top:6px">목극토 → 토극수 → 수극화<br>→ 화극금 → 금극목</div>
+<div class="lead" style="text-align:center;font-size:29px;margin-top:14px">나무는 흙을 뚫고, 흙은 물을 막고, 물은 불을 끄고, 불은 쇠를 녹이고, 쇠는 나무를 다듬습니다.</div>''',False))
+    pot=f'''<svg width="760" height="560" viewBox="0 0 760 560">
+<g transform="rotate(-25 560 150)"><path d="M470 90 L620 90 L640 170 L450 170Z" fill="{EL['수'][0]}"/><path d="M620 110 L700 80" stroke="{EL['수'][0]}" stroke-width="16" stroke-linecap="round"/></g>
+{''.join(f'<path d="M{x} {y} q-9 18 0 26 q9 -8 0 -26z" fill="#6E93B3"/>' for x,y in[(450,215),(420,265),(470,290),(395,320),(440,345)])}
+<path d="M250 380 L510 380 L480 540 L280 540Z" fill="#B98A5E"/><rect x="236" y="360" width="288" height="34" rx="8" fill="#A47A50"/>
+<rect x="250" y="340" width="260" height="30" rx="10" fill="#6E93B3" opacity=".85"/>
+<path d="M380 345 C380 300 360 270 330 255" stroke="#7E8F5E" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M330 255 C300 250 285 270 290 290 C315 290 330 275 330 255Z" fill="#A6A36A"/>
+<path d="M380 300 C400 280 420 285 430 300 C415 315 395 315 380 300Z" fill="#A6A36A"/>
+<path d="M200 548 C260 530 500 530 560 548" stroke="#6E93B3" stroke-width="10" stroke-linecap="round" fill="none" opacity=".7"/></svg>'''
+    P.append((f'''<h1>상생이라고<br><em>언제나 좋은 것은 아닙니다</em></h1>
+<div class="art" style="margin-top:20px">{pot}</div>
+<div class="lead" style="margin-top:12px">물이 나무를 키우지만, 이미 물이 넘치는 화분에 물을 더 주면 뿌리가 지칩니다. 특정 기운이 <b style="color:{t['ac']}">이미 강하다면</b> 추가로 생해 주는 기운을 다르게 해석할 수 있습니다.</div>''',False))
+    gard=f'''<svg width="800" height="560" viewBox="0 0 800 560">
+<ellipse cx="400" cy="530" rx="340" ry="24" fill="#DCD4C4"/>
+<rect x="470" y="300" width="34" height="230" rx="10" fill="#8A6A4A"/>
+<circle cx="487" cy="230" r="120" fill="{EL['목'][0]}"/><circle cx="420" cy="270" r="70" fill="#6F9B72"/><circle cx="560" cy="260" r="76" fill="#6F9B72"/>
+<path d="M600 170 l26 -12 M610 196 l28 -4" stroke="#5E8B62" stroke-width="7" stroke-linecap="round"/>
+<g><circle cx="230" cy="250" r="34" fill="#E8C9A8"/><path d="M190 238 Q230 190 270 238Z" fill="#B79A62"/>
+<rect x="196" y="284" width="68" height="130" rx="26" fill="#2F5D46"/>
+<rect x="206" y="410" width="22" height="115" rx="9" fill="#3B3B36"/><rect x="236" y="410" width="22" height="115" rx="9" fill="#3B3B36"/>
+<path d="M254 310 L330 260" stroke="#2F5D46" stroke-width="22" stroke-linecap="round"/>
+<g transform="rotate(-30 345 250)"><rect x="330" y="244" width="70" height="10" rx="5" fill="{EL['금'][0]}"/><rect x="330" y="258" width="70" height="10" rx="5" fill="{EL['금'][0]}"/><circle cx="324" cy="256" r="12" fill="none" stroke="#C2614E" stroke-width="6"/></g></g>
+{''.join(f'<path d="M{x} {y} q12 -8 22 2 q-10 10 -22 -2z" fill="#6F9B72" transform="rotate({r} {x} {y})"/>' for x,y,r in[(380,470,20),(420,500,-30),(350,505,60)])}</svg>'''
+    P.append((f'''<h1>상극은 무조건<br><em>나쁜 관계가 아닙니다</em></h1>
+<div class="art" style="margin-top:20px">{gard}</div>
+<div class="lead" style="margin-top:10px">쇠가 나무를 극한다는 금극목도, 정원사가 가지를 다듬어 나무를 바르게 키우는 모습으로 볼 수 있습니다. 상극은 기운을 <b style="color:{t['ac']}">조절하는 관계</b>로 해석할 수도 있습니다.</div>''',False))
+    A=pillars('사람 A',['丙','甲','寅','午'],['寅','子','月','年'],'',t,410).replace('>月<','>?<').replace('>年<','>?<')
+    def pl(lbl,st,br):
+        return pillars(lbl,st,br,'',t,410)
+    A=pl('사람 A',['○','甲','○','○'],['○','○','○','○']); B=pl('사람 B',['○','庚','○','○'],['○','○','○','○'])
+    P.append((f'''<h1 style="font-size:60px">일간 두 글자만으로<br><em>궁합을 판단하지 않습니다</em></h1>
+<div style="display:flex;justify-content:space-between;margin-top:36px">{A}{B}</div>
+<svg width="904" height="80" viewBox="0 0 904 80" style="display:block"><path d="M205 0 C205 50 699 50 699 0" stroke="{t['ac2']}" stroke-width="3" stroke-dasharray="8 8" fill="none"/><text x="452" y="74" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="26" fill="#9A4A3A">일간만 보면 庚金 ▶ 甲木, 금극목</text></svg>
+<div class="list" style="margin-top:14px;gap:14px;font-size:28px" id="l6">
+<div><b>1</b><span><b style="color:{t['ac']}">계절(월지)</b> — 어느 계절에 태어났는지에 따라 같은 오행도 힘이 다릅니다</span></div>
+<div><b>2</b><span><b style="color:{t['ac']}">지지와 합·충</b> — 일지(배우자 자리)끼리의 관계도 함께 봅니다</span></div>
+<div><b>3</b><span><b style="color:{t['ac']}">명식 전체</b> — 서로에게 부족한 오행을 채워 주는지도 살핍니다</span></div></div>''',False))
+    plants=f'''<svg width="800" height="600" viewBox="0 0 800 600">
+<path d="M220 440 L580 440 L550 590 L250 590Z" fill="#C9B79A"/><rect x="206" y="420" width="388" height="34" rx="10" fill="#B8A584"/>
+<path d="M330 425 C320 330 300 260 250 200" stroke="#5E8B62" stroke-width="9" fill="none" stroke-linecap="round"/>
+{''.join(f'<ellipse cx="{x}" cy="{y}" rx="40" ry="18" fill="#6F9B72" transform="rotate({r} {x} {y})"/>' for x,y,r in[(260,210,-40),(300,280,30),(285,350,-20),(330,320,40)])}
+<path d="M470 425 C480 340 520 280 560 230" stroke="#8A6A4A" stroke-width="7" fill="none" stroke-linecap="round"/>
+{''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>' for x,y,r,c in[(560,220,30,'#C2614E'),(530,300,22,'#D98B6E'),(500,360,18,'#C2614E')])}
+<circle cx="560" cy="220" r="11" fill="#F3D9A8"/>
+<path d="M330 260 C390 250 430 300 500 300" stroke="#9CB58E" stroke-width="4" fill="none" stroke-dasharray="6 8"/>
+<circle cx="640" cy="110" r="46" fill="#E9CF98" opacity=".55"/></svg>'''
+    P.append((f'''<h1>서로 다른 사람이 반드시<br><em>나쁜 인연인 것은 아닙니다</em></h1>
+<div class="art" style="margin-top:14px">{plants}</div>
+<div class="lead" style="margin-top:10px">두 사람의 실제 관계는 사주뿐 아니라 <b style="color:{t['ac']}">대화와 신뢰, 서로를 존중하는 태도</b>로 만들어집니다.</div>
+<div style="margin-top:24px;font-size:32px;font-weight:700;color:{t['ac']}">💌 궁합이 궁금한 사람에게 보내 주세요</div>''',False))
+    P.append((f'''<div style="text-align:center;margin-top:120px"><div style="display:flex;justify-content:center;gap:18px">{''.join(f'<div style="width:86px;height:86px;border-radius:50%;background:{EL[k][0]};display:flex;align-items:center;justify-content:center;font-family:Noto Serif KR;font-size:40px;font-weight:700;color:#fff">{EL[k][1]}</div>' for k in['목','화','토','금','수'])}</div>
+<h1 style="font-size:70px;margin-top:80px;color:{t['dink']}">우리 두 사람의<br>명리학적 관계는<br><em>어떨까?</em></h1>
+<div style="margin-top:70px;display:inline-block;padding:26px 60px;border-radius:999px;background:{t['ac2']};color:#1F3A2E;font-size:38px;font-weight:700">👉 프로필 링크에서 귀인사주 만나보기</div>
+<div style="margin-top:34px;font-family:Noto Serif KR;font-size:44px;font-weight:700;color:{t['dink']}">🍀 귀인사주</div>
+<div style="margin-top:10px;font-size:30px;color:{t['dink']};opacity:.75">gwiinsaju.com</div></div>''',True))
+    return P
+
+# ---------- S35 ----------
+def s35(t):
+    P=[]
+    P.append((f'''<div style="position:absolute;inset:0;overflow:hidden"><svg width="1080" height="1350" viewBox="0 0 1080 1350" style="position:absolute;inset:0"><defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#E8A0A8" stop-opacity=".45"/><stop offset="1" stop-color="#3E1A24" stop-opacity="0"/></radialGradient></defs>
+<circle cx="540" cy="930" r="420" fill="url(#rg)"/>
+<path transform="translate(0 70)" d="M380 760 C380 650 520 640 540 730 C560 640 700 650 700 760 C700 880 540 960 540 1000 C540 960 380 880 380 760Z" fill="none" stroke="#C9A96E" stroke-width="3"/>
+<path d="M300 1080 C420 1020 470 1120 540 1060 C610 1000 660 1110 780 1060" stroke="#E8A0A8" stroke-width="3" fill="none" opacity=".7"/>
+{''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#F8EDE8" opacity="{o}"/>' for x,y,r,o in[(180,700,3,.6),(900,640,4,.5),(820,1180,3,.6),(240,1210,4,.4),(960,900,3,.5),(130,960,3,.4),(700,560,2,.5)])}</svg></div>
+<div style="position:relative"><div style="margin-top:110px;font-size:30px;letter-spacing:.3em;color:{t['ac2']};font-weight:500">2027 · LOVE</div>
+<h1 style="font-size:88px;margin-top:20px;color:{t['dink']}">2027년,<br><em style="color:#E8A0A8">어떤 사랑을</em><br>만나고 싶나요?</h1>
+<div class="lead" style="font-size:36px;margin-top:22px">2027 연애운과 새로운 인연</div></div>''',True))
+    P.append((f'''<h1>"내년엔 좋은 사람<br><em>만날 수 있을까?"</em></h1>
+<div class="list" style="margin-top:50px">
+<div><b>💭</b><span>오랫동안 혼자 지내 왔다면</span></div>
+<div><b>🩹</b><span>지난 연애에서 상처를 받았다면</span></div>
+<div><b>🌱</b><span>이번엔 다른 사랑을 하고 싶다면</span></div></div>
+<div class="lead" style="margin-top:44px">새로운 인연에 대한 <b style="color:{t['ac']}">기대와 걱정</b>이 함께 생기는 건 자연스러운 일이에요. 새해를 앞두고 이런 마음이 드는 사람이 많습니다.</div>''',False))
+    P.append((f'''<h1>명리학에서 연애운은<br><em>어떻게 볼까?</em></h1>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:50px">
+{''.join(f'<div style="background:rgba(255,255,255,.6);border-radius:26px;padding:34px 30px"><div style="font-family:Noto Serif KR;font-size:42px;font-weight:700;color:{t["ac"]}">{a}</div><div style="font-size:29px;line-height:1.55;margin-top:12px;color:{t["sub"]}">{b}</div></div>' for a,b in[('일간','나 자신을 나타내는 글자'),('일지','배우자 자리라고 부르는 곳'),('오행의 관계','두 사람 기운의 생·극'),('대운·세운','10년·1년 단위의 흐름')])}</div>
+<div class="lead" style="margin-top:40px">전통 명리학에서는 이 요소들을 함께 보며 <b style="color:{t['ac']}">관계에 관한 상징</b>을 해석합니다.</div>''',False))
+    P.append((f'''<h1><em>도화와 합</em>,<br>인연의 상징</h1>
+<div style="display:flex;gap:30px;margin-top:54px">
+<div style="flex:1;background:rgba(255,255,255,.6);border-radius:30px;padding:40px 34px;text-align:center"><div style="font-size:80px">🌸</div><div style="font-family:Noto Serif KR;font-size:46px;font-weight:700;color:{t['ac']};margin-top:10px">도화(桃花)</div><div style="font-size:30px;line-height:1.55;margin-top:14px;color:{t['sub']}">사람을 끄는 매력과<br>인연의 상징</div></div>
+<div style="flex:1;background:rgba(255,255,255,.6);border-radius:30px;padding:40px 34px;text-align:center"><div style="font-size:80px">🤝</div><div style="font-family:Noto Serif KR;font-size:46px;font-weight:700;color:{t['ac']};margin-top:10px">합(合)</div><div style="font-size:30px;line-height:1.55;margin-top:14px;color:{t['sub']}">서로 묶이고<br>결합하는 상징</div></div></div>
+<div class="note" style="margin-top:44px">상징일 뿐, 도화나 합이 있다고 반드시 연애를 하거나 없다고 인연이 없는 것은 아닙니다. 명식 전체를 함께 봅니다.</div>''',False))
+    P.append((f'''<h1>2027년 정미년,<br><em>모두에게 같을까?</em></h1>
+<div style="display:flex;justify-content:center;margin-top:50px"><div style="width:420px;height:300px;border-radius:30px;background:{t['dbg']};color:{t['dink']};display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-family:Noto Serif KR;font-size:130px;font-weight:900;line-height:1.1">丁未</div><div style="font-size:30px;color:{t['ac2']};margin-top:6px">2027 · 정미년</div></div></div>
+<div class="lead" style="margin-top:48px">일반적인 절기 기준 명리학에서는 <b style="color:{t['ac']}">입춘(2027년 2월 4일 무렵)</b>을 기준으로 연주가 바뀝니다. 같은 해의 기운이라도 <b style="color:{t['ac']}">개인의 명식</b>에 따라 해석은 달라집니다.</div>''',False))
+    P.append((f'''<h1>새 인연을 만나기 전<br><em>생각해 볼 3가지</em></h1>
+<div class="list" style="margin-top:46px">
+<div><b>1</b><span>나는 <b style="color:{t['ac']}">어떤 관계</b>에서 편안함을 느끼나요?</span></div>
+<div><b>2</b><span>연애에서 <b style="color:{t['ac']}">양보할 수 없는 기준</b>은 무엇인가요?</span></div>
+<div><b>3</b><span>이전 관계에서 <b style="color:{t['ac']}">반복했던 어려움</b>은 무엇이었나요?</span></div></div>
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">📌 저장해 두고 새해에 답 적어 보기</div>''',False))
+    P.append((f'''<h1>좋은 인연은<br><em>함께 만들어 가는 것</em></h1>
+<div class="art" style="margin-top:30px"><svg width="700" height="360" viewBox="0 0 700 360"><circle cx="270" cy="180" r="150" fill="#E8A0A8" opacity=".45"/><circle cx="430" cy="180" r="150" fill="#C9A96E" opacity=".45"/><text x="200" y="190" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="30" fill="#4A1F2A">가치관</text><text x="500" y="190" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="30" fill="#4A1F2A">생활 방식</text><text x="350" y="175" text-anchor="middle" font-family="Noto Serif KR" font-weight="700" font-size="34" fill="#4A1F2A">존중</text><text x="350" y="215" text-anchor="middle" font-size="30">🤍</text></svg></div>
+<div class="lead" style="margin-top:30px">마음이 끌리는 사람을 만나는 것만으로 완성되지 않아요. 서로의 가치관과 생활 방식을 존중하고 <b style="color:{t['ac']}">관계를 함께 만들어 가려는 태도</b>가 중요합니다.</div>
+<div class="note" style="font-size:27px">운세가 좋다고 반드시 새로운 연인을 만나거나 결혼하는 것은 아닙니다.</div>''',False))
+    P.append((f'''<div style="text-align:center;margin-top:120px"><div style="font-size:90px">🌙</div>
+<div style="font-family:Noto Serif KR;font-size:52px;font-weight:700;line-height:1.55;margin-top:40px;color:{t['dink']}">2027년에는<br>나를 불안하게 만드는 사랑보다<br><em style="font-style:normal;color:#E8A0A8">나답게 살아갈 수 있는 사랑</em>을<br>만나기를</div>
+<div style="margin-top:80px;display:inline-block;padding:26px 54px;border-radius:999px;background:{t['ac']};color:#fff;font-size:36px;font-weight:700">👉 프로필 링크에서 귀인사주 신년운세 보기</div>
+<div style="margin-top:30px;font-size:30px;color:{t['dink']};opacity:.75">gwiinsaju.com</div></div>''',True))
+    return P
+
+
+# ---------- S36 ----------
+def s36(t):
+    P=[]
+    P.append((f"""<div style="position:absolute;inset:0;overflow:hidden"><svg width="1080" height="1350" viewBox="0 0 1080 1350" style="position:absolute;inset:0">
+<circle cx="860" cy="260" r="90" fill="#D99A5B" opacity=".9"/>
+<path d="M0 1050 C200 990 380 1030 540 1000 C720 965 900 1010 1080 980 L1080 1350 L0 1350Z" fill="#2F6F73" opacity=".9"/>
+<path d="M0 1120 C240 1080 420 1120 600 1095 C780 1070 940 1105 1080 1085 L1080 1350 L0 1350Z" fill="#3E8A8C"/>
+<path d="M140 960 C300 880 380 1000 520 900 S800 860 900 760" stroke="#F2EEE6" stroke-width="5" fill="none" stroke-dasharray="4 16" stroke-linecap="round"/>
+<g transform="translate(330 700)"><rect x="0" y="40" width="190" height="250" rx="26" fill="#D99A5B"/><rect x="60" y="0" width="70" height="50" rx="14" fill="none" stroke="#F2EEE6" stroke-width="10"/><rect x="0" y="120" width="190" height="16" fill="#C07F43"/><circle cx="40" cy="300" r="14" fill="#F2EEE6"/><circle cx="150" cy="300" r="14" fill="#F2EEE6"/></g>
+<g transform="translate(560 760)"><rect x="0" y="30" width="150" height="190" rx="22" fill="#F2EEE6"/><rect x="45" y="0" width="60" height="40" rx="12" fill="none" stroke="#D99A5B" stroke-width="9"/><rect x="0" y="100" width="150" height="14" fill="#DDD5C7"/><circle cx="32" cy="230" r="12" fill="#D99A5B"/><circle cx="118" cy="230" r="12" fill="#D99A5B"/></g>
+<text x="500" y="690" font-size="70" font-family="Noto Color Emoji">⚡</text></svg></div>
+<div style="position:relative"><div style="margin-top:96px;font-size:30px;letter-spacing:.25em;color:{t['ac2']};font-weight:500">TRAVEL · 여행 궁합</div>
+<h1 style="font-size:80px;margin-top:20px;color:{t['dink']}">좋아하는 사람과<br>여행하면 <em>왜 자주</em><br><em>싸울까?</em></h1>
+<div class="lead" style="font-size:36px;margin-top:20px">여행 궁합이 중요한 이유</div></div>""",True))
+    vs=lambda a,b,c,d:f"""<div style="display:flex;align-items:stretch;gap:20px;margin-top:26px"><div style="flex:1;background:rgba(255,255,255,.65);border-radius:26px;padding:30px;text-align:center"><div style="font-size:64px">{a}</div><div style="font-size:30px;line-height:1.5;margin-top:10px;font-weight:500">{b}</div></div><div style="align-self:center;font-family:Noto Serif KR;font-size:40px;font-weight:700;color:{t['ac2']}">vs</div><div style="flex:1;background:rgba(255,255,255,.65);border-radius:26px;padding:30px;text-align:center"><div style="font-size:64px">{c}</div><div style="font-size:30px;line-height:1.5;margin-top:10px;font-weight:500">{d}</div></div></div>"""
+    P.append((f"""<h1>평소엔 잘 맞는데<br><em>여행만 가면?</em></h1>
+<div style="margin-top:20px">{vs('🌅','아침부터<br>관광지 여러 곳','😴','늦잠 자고<br>여유롭게 쉬기')}{vs('💰','돈은 아끼고<br>싶어','✨','특별한 경험엔<br>충분히 쓰고 싶어')}</div>
+<div class="lead" style="margin-top:36px">평소 잘 맞는 연인이나 친구도 함께 여행을 떠나면 <b style="color:{t['ac']}">예상하지 못한 갈등</b>이 생기기도 합니다.</div>""",False))
+    chips=''.join(f'<div style="background:rgba(255,255,255,.65);border-radius:26px;padding:34px 20px;text-align:center"><div style="font-size:66px">{e}</div><div style="font-family:Noto Serif KR;font-size:38px;font-weight:700;margin-top:12px;color:{t["ac"]}">{k}</div></div>' for e,k in[('🚶','이동 속도'),('🔋','체력'),('💳','소비 기준'),('🔀','계획 변경 방식')])
+    P.append((f"""<h1>여행은 서로의<br><em>생활 방식이 드러나는 시간</em></h1>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:50px">{chips}</div>
+<div class="lead" style="margin-top:40px">평소에는 크게 느끼지 못했던 차이가 여행에서는 <b style="color:{t['ac']}">하루 종일 함께</b> 있기 때문에 더 선명하게 보입니다.</div>""",False))
+    P.append((f"""<h1>명리학으로 보는<br><em>서로 다른 기질</em></h1>
+<div style="display:flex;justify-content:center;gap:22px;margin-top:50px">{''.join(f'<div style="width:140px;text-align:center"><div style="width:130px;height:130px;border-radius:50%;background:{EL[k][0]};display:flex;align-items:center;justify-content:center;font-family:Noto Serif KR;font-size:58px;font-weight:700;color:#fff;margin:0 auto">{EL[k][1]}</div><div style="font-size:26px;margin-top:14px;color:{t["sub"]};line-height:1.4">{d}</div></div>' for k,d in[('목','뻗어 나가는'),('화','드러내는'),('토','머무는'),('금','정리하는'),('수','흘러가는')])}</div>
+<div class="lead" style="margin-top:10px">전통 명리학에서는 <b style="color:{t['ac']}">오행과 일간, 십성</b>의 관계를 통해 서로 다른 기질을 상징적으로 해석합니다. 누구는 움직이며 쉬고, 누구는 멈춰서 쉬는 차이도 그 안에서 읽어 볼 수 있어요.</div>
+<div class="note">하지만 두 사람의 여행 만족도를 사주만으로 예측할 수는 없습니다.</div>""",False))
+    P.append((f"""<h1>여행 전에<br><em>함께 정하면 좋은 기준</em></h1>
+<div class="list" style="margin-top:46px">
+<div><b>1</b><span>하루에 방문할 <b style="color:{t['ac']}">장소의 수</b>는 몇 곳?</span></div>
+<div><b>2</b><span>각자 <b style="color:{t['ac']}">자유 시간</b>은 얼마나 필요할까?</span></div>
+<div><b>3</b><span><b style="color:{t['ac']}">전체 여행 예산</b>은 얼마로 할까?</span></div></div>
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">📌 저장해 두고 여행 전에 같이 보기</div>""",False))
+    P.append((f"""<h1>계획이 바뀌면<br><em>누가 정할까?</em></h1>
+<div class="art" style="margin-top:34px"><svg width="760" height="360" viewBox="0 0 760 360"><circle cx="120" cy="180" r="70" fill="{t['ac']}"/><text x="120" y="198" text-anchor="middle" font-size="54" font-family="Noto Color Emoji">🗺️</text>
+<path d="M190 180 L330 180" stroke="{t['ac']}" stroke-width="6"/><path d="M330 180 C400 180 420 70 520 70" stroke="{t['ac2']}" stroke-width="6" fill="none"/><path d="M330 180 C400 180 420 290 520 290" stroke="{t['ac2']}" stroke-width="6" fill="none" stroke-dasharray="12 10"/>
+<rect x="520" y="30" width="220" height="80" rx="40" fill="#fff"/><text x="630" y="82" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="30" fill="{t['ink']}">원래 계획</text>
+<rect x="520" y="250" width="220" height="80" rx="40" fill="#fff"/><text x="630" y="302" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="30" fill="{t['ink']}">갑자기 변경</text>
+<circle cx="330" cy="180" r="26" fill="{t['ac2']}"/><text x="330" y="192" text-anchor="middle" font-family="Noto Sans KR" font-weight="900" font-size="32" fill="#fff">?</text></svg></div>
+<div class="lead" style="margin-top:30px">비가 오거나, 너무 피곤하거나, 가고 싶은 곳이 생길 때 <b style="color:{t['ac']}">어떻게 결정할지</b>를 미리 합의해 두면 불필요한 갈등을 줄이는 데 도움이 됩니다.</div>
+<div class="note" style="font-size:27px">예: 하루씩 번갈아 정하기 · 서로 꼭 하고 싶은 것 하나씩은 지키기</div>""",False))
+    P.append((f"""<h1>궁합은 누가 더 좋은지<br><em>평가하는 도구가 아닙니다</em></h1>
+<div class="art" style="margin-top:40px"><svg width="700" height="330" viewBox="0 0 700 330"><circle cx="270" cy="165" r="140" fill="{t['ac']}" opacity=".35"/><circle cx="430" cy="165" r="140" fill="{t['ac2']}" opacity=".45"/>
+<text x="195" y="175" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="30" fill="{t['ink']}">나의 속도</text><text x="505" y="175" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="30" fill="{t['ink']}">너의 속도</text><text x="350" y="178" text-anchor="middle" font-family="Noto Serif KR" font-weight="700" font-size="32" fill="{t['ink']}">합의</text></svg></div>
+<div class="lead" style="margin-top:34px">서로의 <b style="color:{t['ac']}">차이를 생각해 보는 참고 자료</b>로 활용해 보세요. 차이를 알고 떠나는 여행이 훨씬 편합니다.</div>
+<div style="margin-top:30px;font-size:32px;font-weight:700;color:{t['ac']}">✈️ 같이 여행 갈 사람에게 보내 주세요</div>""",False))
+    P.append((f"""<div style="text-align:center;margin-top:120px"><div style="font-size:96px">🧳</div>
+<div style="font-family:Noto Serif KR;font-size:54px;font-weight:700;line-height:1.55;margin-top:40px;color:{t['dink']}">연애할 때 잘 맞는 것과<br><em style="color:{t['ac2']}">여행할 때 잘 맞는 것</em>은<br>다를 수 있어요</div>
+<div style="margin-top:76px;display:inline-block;padding:26px 54px;border-radius:999px;background:{t['ac2']};color:{t['dbg']};font-size:36px;font-weight:700">👉 프로필 링크에서 귀인사주 궁합 보기</div>
+<div style="margin-top:30px;font-size:30px;color:{t['dink']};opacity:.75">gwiinsaju.com</div></div>""",True))
+    return P
+
+# ---------- S37 ----------
+def s37(t):
+    P=[]
+    stars=''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#E9ECF4" opacity="{o}"/>' for x,y,r,o in[(120,620,2,.7),(260,760,3,.5),(940,600,2,.6),(860,820,3,.5),(180,1000,2,.6),(980,1040,3,.4),(700,700,2,.6),(420,1150,2,.5),(820,1200,3,.4)])
+    P.append((f"""<div style="position:absolute;inset:0;overflow:hidden"><svg width="1080" height="1350" viewBox="0 0 1080 1350" style="position:absolute;inset:0"><defs><radialGradient id="mg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#B8C2D6" stop-opacity=".35"/><stop offset="1" stop-color="#141C30" stop-opacity="0"/></radialGradient></defs>
+{stars}<circle cx="540" cy="900" r="330" fill="url(#mg)"/><circle cx="540" cy="900" r="150" fill="#E9ECF4"/><circle cx="600" cy="860" r="140" fill="#141C30"/>
+<g transform="translate(250 1090)"><rect x="0" y="0" width="580" height="110" rx="55" fill="#2A3656"/><text x="290" y="70" text-anchor="middle" font-family="Noto Sans KR" font-weight="500" font-size="36" fill="#E9ECF4">새해 복 많이 받아… 🌙</text></g></svg></div>
+<div style="position:relative"><div style="margin-top:96px;font-size:30px;letter-spacing:.25em;color:{t['ac2']};font-weight:500">NEW YEAR · 재회 고민</div>
+<h1 style="font-size:78px;margin-top:20px;color:{t['dink']}">새해 인사를 핑계로<br><em>연락하고 싶다면</em></h1>
+<div class="lead" style="font-size:36px;margin-top:20px">재회를 고민하는 당신에게</div></div>""",True))
+    bub=lambda txt,me,c:f'<div style="display:flex;justify-content:{"flex-end" if me else "flex-start"};margin-top:22px"><div style="max-width:640px;padding:26px 34px;border-radius:30px;font-size:32px;line-height:1.5;background:{c};color:{"#fff" if me else t["ink"]}">{txt}</div></div>'
+    P.append((f"""<h1>한 해가 끝나갈 때면<br><em>생각나는 사람</em></h1>
+<div style="margin-top:46px;background:rgba(255,255,255,.55);border-radius:34px;padding:30px 34px">
+{bub('새해 복 많이 받아 🙂',True,t['ac'])}{bub('(그 한마디 뒤에 어떤 대화가 이어질까…)',False,'#fff')}
+<div style="text-align:right;font-size:24px;color:{t['sub']};margin-top:14px">입력 중… 삭제… 다시 입력 중…</div></div>
+<div class="lead" style="margin-top:40px">짧은 인사 한 문장을 보내고 싶지만, 사실은 <b style="color:{t['ac']}">그 뒤에 이어질 대화</b>를 기대하게 되기도 합니다.</div>""",False))
+    P.append((f"""<h1>정말 새해 인사를<br><em>하고 싶은 걸까요?</em></h1>
+<div style="display:flex;gap:26px;margin-top:54px">
+<div style="flex:1;background:rgba(255,255,255,.65);border-radius:30px;padding:40px 30px;text-align:center"><div style="font-size:74px">🕊️</div><div style="font-size:31px;line-height:1.55;margin-top:16px;font-weight:500">상대가 잘 지내기를<br>바라는 마음</div></div>
+<div style="flex:1;background:rgba(255,255,255,.65);border-radius:30px;padding:40px 30px;text-align:center"><div style="font-size:74px">🔗</div><div style="font-size:31px;line-height:1.55;margin-top:16px;font-weight:500">아직 끝나지 않았다는<br>확인을 받고 싶은 마음</div></div></div>
+<div class="lead" style="margin-top:46px">둘 중 어느 쪽인지에 따라 같은 한 문장도 <b style="color:{t['ac']}">전혀 다른 연락</b>이 됩니다.</div>""",False))
+    P.append((f"""<h1>보내기 전에<br><em>스스로에게 물어보기</em></h1>
+<div class="list" style="margin-top:46px">
+<div><b>1</b><span>내가 이 연락으로 <b style="color:{t['ac']}">기대하는 것</b>은 무엇일까?</span></div>
+<div><b>2</b><span><b style="color:{t['ac']}">답장이 오지 않아도</b> 괜찮을까?</span></div>
+<div><b>3</b><span>상대가 <b style="color:{t['ac']}">새로운 인연</b>을 만나고 있어도 받아들일 수 있을까?</span></div></div>
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">📌 보내기 전에 저장해 두고 다시 보기</div>""",False))
+    P.append((f"""<h1>사주에서 말하는<br><em>인연의 흐름</em></h1>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:50px">
+{''.join(f'<div style="background:rgba(255,255,255,.65);border-radius:26px;padding:32px 28px"><div style="font-family:Noto Serif KR;font-size:42px;font-weight:700;color:{t["ac"]}">{a}</div><div style="font-size:28px;line-height:1.55;margin-top:10px;color:{t["sub"]}">{b}</div></div>' for a,b in[('합(合)','묶이고 만나는 상징'),('충(沖)','부딪히고 변하는 상징'),('대운','10년 단위의 흐름'),('세운','그해에 들어오는 기운')])}</div>
+<div class="note" style="margin-top:40px">하지만 사주만으로 상대가 <b>연락을 기다리는지, 재회를 원하는지</b>는 알 수 없습니다.</div>""",False))
+    P.append((f"""<h1>상대의 선택도<br><em>존중해야 합니다</em></h1>
+<div class="art" style="margin-top:40px"><svg width="600" height="380" viewBox="0 0 600 380"><circle cx="300" cy="190" r="170" fill="{t['ac2']}" opacity=".35"/><path d="M300 300 C220 240 160 190 160 140 C160 100 195 75 230 75 C260 75 285 95 300 120 C315 95 340 75 370 75 C405 75 440 100 440 140 C440 190 380 240 300 300Z" fill="none" stroke="{t['ac']}" stroke-width="8"/><line x1="300" y1="110" x2="300" y2="300" stroke="{t['ac']}" stroke-width="5" stroke-dasharray="10 10"/></svg></div>
+<div class="lead" style="margin-top:34px">상대가 연락을 원하지 않는다는 뜻을 밝혔다면, <b style="color:{t['ac']}">그 선택을 존중하는 것</b>이 무엇보다 중요합니다.</div>""",False))
+    P.append((f"""<h1>새해에는<br><em>나에게도 안부를</em></h1>
+<div class="list" style="margin-top:46px">
+<div><b>🌙</b><span>지난해 나는 <b style="color:{t['ac']}">어떤 사랑</b>을 했나요?</span></div>
+<div><b>☀️</b><span><b style="color:{t['ac']}">어떤 관계</b>에서 행복했나요?</span></div>
+<div><b>🌱</b><span>앞으로는 <b style="color:{t['ac']}">어떤 사람</b>과 함께하고 싶나요?</span></div></div>
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">💌 새해 연락을 고민하는 친구에게 보내 주세요</div>""",False))
+    P.append((f"""<div style="text-align:center;margin-top:120px"><div style="font-size:96px">🌙</div>
+<div style="font-family:Noto Serif KR;font-size:52px;font-weight:700;line-height:1.55;margin-top:40px;color:{t['dink']}">새로운 해가 반드시<br>지나간 인연으로<br><em style="color:{t['ac2']}">돌아가는 해일 필요는 없습니다</em></div>
+<div style="margin-top:76px;display:inline-block;padding:26px 50px;border-radius:999px;background:{t['ac2']};color:{t['dbg']};font-size:34px;font-weight:700">👉 프로필 링크에서 나의 연애 성향 보기</div>
+<div style="margin-top:30px;font-size:30px;color:{t['dink']};opacity:.75">gwiinsaju.com</div></div>""",True))
+    return P
+
+DECKS={'S33':s33,'S34':s34,'S35':s35,'S36':s36,'S37':s37}
+OUT=sys.argv[1]; ONLY=sys.argv[2:] or list(DECKS)
+os.makedirs(f'{OUT}/_html',exist_ok=True); jobs=[]
+for ser in ONLY:
+    t=THEMES[ser]
+    for i,(body,dark) in enumerate(DECKS[ser](t),1):
+        n=f'{ser}_card_{i:02d}'; open(f'{OUT}/_html/{n}.html','w').write(page(t,i,body,dark)); jobs.append(n)
+json.dump(jobs,open(f'{OUT}/_html/jobs.json','w'))
+print(len(jobs))
