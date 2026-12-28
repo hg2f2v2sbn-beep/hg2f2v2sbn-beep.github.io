@@ -9,7 +9,7 @@
 (function(root){
 'use strict';
 var d=root.document,MKEY='guiin_last_match_v1',OLDKEY='guiin_match_last_v1',KIDKEY='guiin_kid_last_v1';
-var LABEL={PREMIUM_COMPAT:'프리미엄 궁합',LIFETIME_SAJU:'프리미엄 평생사주',YEAR_2027:'2027년 운세',KID_TEMPERAMENT:'우리 아이 기질'};
+var LABEL={PREMIUM_COMPAT:'프리미엄 궁합',LIFETIME_SAJU:'프리미엄 평생사주',YEAR_2027:'2027년 운세',KID_TEMPERAMENT:'우리 아이 기질',REL_COMPAT:'관계 궁합 상세'};
 function $(id){return d.getElementById(id);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function T(ev,name){try{root.__guiinTrack&&root.__guiinTrack.send(ev,name||'');}catch(_){}}
@@ -97,7 +97,7 @@ function openPerson(item){
 }
 async function openItem(item){
   if(!item)return false;T('paid_reopen',item.product);
-  if(item.product==='PREMIUM_COMPAT')return openCompat({item:item});
+  if(item.product==='PREMIUM_COMPAT'||item.product==='REL_COMPAT')return openCompat({item:item});
   return openPerson(item);
 }
 
@@ -125,14 +125,14 @@ async function autoCompat(reason){
 /* ---------- 마이페이지: 구매한 해설 다시 보기 ---------- */
 function stateText(it){
   var s=it.reading&&it.reading.state;
-  if(it.product==='KID_TEMPERAMENT')return ['done','바로 보기'];
+  if(it.product==='KID_TEMPERAMENT'||it.product==='REL_COMPAT')return ['done','바로 보기'];
   if(s==='DONE')return ['done','완성됨 · 바로 보기'];
   if(s==='FAILED')return ['fail','만들기가 멈췄어요 · 열면 추가 결제 없이 다시 만들어요'];
   return ['wait','만드는 중이에요 · 열면 이어서 보여 드려요'];
 }
 function itemTitle(it){
   var i=it.input||{};
-  if(it.product==='PREMIUM_COMPAT'&&Array.isArray(i.pair))return i.pair.map(function(p){return p.year+'.'+p.month+'.'+p.day;}).join(' ♥ ');
+  if((it.product==='PREMIUM_COMPAT'||it.product==='REL_COMPAT')&&Array.isArray(i.pair))return i.pair.map(function(p){return p.year+'.'+p.month+'.'+p.day;}).join(' ♥ ');
   if(i.person)return i.person.year+'.'+i.person.month+'.'+i.person.day+(i.person.gender?' · '+i.person.gender:'');
   return '';
 }

@@ -12,6 +12,7 @@
     PREMIUM_COMPAT:"프리미엄 궁합",
     YEAR_2027:"귀인사주 2027년 운세",
     KID_TEMPERAMENT:"귀인사주 우리 아이 기질",
+    REL_COMPAT:"귀인사주 관계 궁합 상세",
     AI_CHAT_3:"AI 사주상담 질문 3회 패키지",
     AI_CHAT_6:"AI 사주상담 질문 6회 패키지",
     AI_CHAT_9:"AI 사주상담 질문 9회 패키지",
@@ -252,7 +253,7 @@
     return data;
   }
   async function paidResource(productCode){
-    if(productCode!=="LIFETIME_SAJU"&&productCode!=="PREMIUM_COMPAT"&&productCode!=="YEAR_2027"&&productCode!=="KID_TEMPERAMENT")return null;
+    if(productCode!=="LIFETIME_SAJU"&&productCode!=="PREMIUM_COMPAT"&&productCode!=="YEAR_2027"&&productCode!=="KID_TEMPERAMENT"&&productCode!=="REL_COMPAT")return null;
     if(typeof root.guiinEnsurePaidResourceSnapshot!=="function")throw new Error("paid_resource_helper_missing");
     return root.guiinEnsurePaidResourceSnapshot(productCode);
   }
@@ -271,13 +272,14 @@
   }
   function message(id,textValue){const n=el(id);if(n)n.textContent=textValue;}
   async function showOwned(productCode,messageId){
-    const label=productCode==="PREMIUM_COMPAT"?"궁합":productCode==="YEAR_2027"?"2027년 운세":productCode==="KID_TEMPERAMENT"?"아이 기질":"평생사주";
+    const label=productCode==="PREMIUM_COMPAT"?"궁합":productCode==="YEAR_2027"?"2027년 운세":productCode==="KID_TEMPERAMENT"?"아이 기질":productCode==="REL_COMPAT"?"관계 궁합 상세":"평생사주";
     message(messageId,"이미 결제한 "+label+(productCode==="PREMIUM_COMPAT"?"이에요":"예요")+". 추가 결제 없이 바로 열어 드릴게요.");
     try{
       if(productCode==="LIFETIME_SAJU"){try{await timed(root.guiinRefreshPurchaseAccess({scope:"lifetime",silent:true}),8000,"owned_check_timeout");}catch(_e){}root.guiinShowOwnedLifetime&&root.guiinShowOwnedLifetime();}
       else if(productCode==="PREMIUM_COMPAT"){try{await timed(root.guiinRefreshPurchaseAccess({scope:"compat",silent:true}),8000,"owned_check_timeout");}catch(_e){}root.guiinShowOwnedCompat&&root.guiinShowOwnedCompat();}
       else if(productCode==="YEAR_2027"){try{root.guiinY27Refresh&&root.guiinY27Refresh();}catch(_e){}if(typeof root.go==="function")root.go(document.getElementById("y2027")?"y2027":"home");}
       else if(productCode==="KID_TEMPERAMENT"){if(typeof root.go==="function")root.go("kid");try{root.guiinKidRefresh&&root.guiinKidRefresh();}catch(_e){}}
+      else if(productCode==="REL_COMPAT"){try{root.guiinRelCompatRefresh&&root.guiinRelCompatRefresh();}catch(_e){}}
     }catch(_e){}
   }
   function productLabel(code){return PRODUCT_LABELS[String(code||"")]||"귀인사주 유료상품";}
@@ -300,6 +302,7 @@
     PREMIUM_COMPAT:"두 사람 궁합 장문 해설 10개 항목은 결제가 끝나면 바로 열려요.",
     YEAR_2027:"2027년 1~12월 월별 운세는 결제가 끝나면 바로 만들어져요.",
     KID_TEMPERAMENT:"아이 공부 스타일·예민해질 때·친구 관계·진로 방향은 결제가 끝나면 바로 열려요.",
+    REL_COMPAT:"두 사람의 친구·직장·가족 궁합 상세는 결제가 끝나면 바로 열려요.",
     AI_CHAT:"이용권은 결제가 끝나면 바로 들어오고, 하던 상담 그대로 이어서 물어볼 수 있어요."
   };
   function valueLine(code){return String(code||"").startsWith("AI_CHAT_")?VALUE_LINE.AI_CHAT:(VALUE_LINE[code]||"");}
@@ -331,6 +334,7 @@
       if(productCode==="LIFETIME_SAJU"&&typeof root.go==="function")return root.go("result");
       if(productCode==="YEAR_2027"&&typeof root.go==="function")return root.go(document.getElementById("y2027")?"y2027":"home");
       if(productCode==="KID_TEMPERAMENT"&&typeof root.go==="function")return root.go("kid");
+      if(productCode==="REL_COMPAT"&&typeof root.go==="function"){try{root.guiinRestoreLastMatch&&root.guiinRestoreLastMatch();}catch(_e){}return root.go("matchResult");}
       if(typeof root.go==="function")root.go("home");
     };
     b.style.display="";
@@ -352,7 +356,7 @@
       primary.textContent="결제 안내로 돌아가기";
     }else if(kind==="success"){
       title.textContent="결제가 완료됐어요";
-      copy.textContent="토스페이먼츠 승인과 귀인사주 서버 검증이 완료되어 구매한 이용권이 반영됐어요."+(["LIFETIME_SAJU","PREMIUM_COMPAT","YEAR_2027","KID_TEMPERAMENT"].includes(String(opts.productCode||lastProduct()))?" 해설이 바로 안 보여도 다시 결제하지 마세요. 마이페이지 → 구매한 해설 다시 보기에서 언제든 열 수 있어요.":"");
+      copy.textContent="토스페이먼츠 승인과 귀인사주 서버 검증이 완료되어 구매한 이용권이 반영됐어요."+(["LIFETIME_SAJU","PREMIUM_COMPAT","YEAR_2027","KID_TEMPERAMENT","REL_COMPAT"].includes(String(opts.productCode||lastProduct()))?" 해설이 바로 안 보여도 다시 결제하지 마세요. 마이페이지 → 구매한 해설 다시 보기에서 언제든 열 수 있어요.":"");
       primary.textContent="구매한 서비스 보기";
     }else if(kind==="cancel"){
       title.textContent="아직 결제되지 않았어요";
@@ -372,7 +376,7 @@
     const back=el("paymentResultBack");if(back)back.style.display="none";
     const rows=[productLabel(productCode),testMode?"테스트 결제":"",opts.orderId?"주문번호: "+opts.orderId:"",opts.code?"응답코드: "+opts.code:""].filter(Boolean);
     if(meta){meta.textContent=rows.join(" · ");meta.style.display=rows.length?"block":"none";}
-    try{const box=el("paymentRestoreBox");if(box)box.remove();if(kind==="success"&&!testMode&&opts.orderId&&["LIFETIME_SAJU","PREMIUM_COMPAT","YEAR_2027","KID_TEMPERAMENT"].includes(String(productCode))&&meta)root.guiinShowRestoreCode?.(meta,opts.orderId,productCode);}catch(_e){}
+    try{const box=el("paymentRestoreBox");if(box)box.remove();if(kind==="success"&&!testMode&&opts.orderId&&["LIFETIME_SAJU","PREMIUM_COMPAT","YEAR_2027","KID_TEMPERAMENT","REL_COMPAT"].includes(String(productCode))&&meta)root.guiinShowRestoreCode?.(meta,opts.orderId,productCode);}catch(_e){}
     if(!testMode&&(kind==="cancel"||opts.retryable)&&productCode){
       ensureBackButton(productCode);
       primary.onclick=function(){start(productCode,"paymentResultCopy","paymentResultPrimary");};
@@ -387,6 +391,7 @@
       else if(productCode==="LIFETIME_SAJU"&&typeof root.go==="function")root.go("result");
       else if(productCode==="YEAR_2027"&&typeof root.go==="function"){try{root.guiinY27Refresh&&root.guiinY27Refresh();}catch(_e){}root.go(document.getElementById("y2027")?"y2027":"home");}
       else if(productCode==="KID_TEMPERAMENT"&&typeof root.go==="function"){root.go("kid");try{root.guiinKidRefresh&&root.guiinKidRefresh();}catch(_e){}}
+      else if(productCode==="REL_COMPAT"&&typeof root.go==="function"){try{root.guiinRestoreLastMatch&&root.guiinRestoreLastMatch();}catch(_e){}root.go("matchResult");try{root.guiinRelCompatRefresh&&root.guiinRelCompatRefresh();}catch(_e){}}
       else if(typeof root.go==="function")root.go("paymentInfo");
     };
     if(typeof root.go==="function")root.go("paymentResult");
@@ -570,7 +575,7 @@
      다음 방문 때 한 번만 '이어서 하기' 안내를 보여 준다. 결제·주문·가격은 건드리지 않고, 누르면 해당 화면으로만 보낸다.
      결제가 끝났거나(성공 화면) 이미 산 상품이면 지운다. 돈이 빠져나갔는지는 단정하지 않는다. */
   const PAY_PENDING_KEY="guiin_pay_pending_v1";
-  const PENDING_LABEL={LIFETIME_SAJU:"평생사주 풀이",PREMIUM_COMPAT:"궁합 풀이",YEAR_2027:"2027년 운세",KID_TEMPERAMENT:"우리 아이 기질 상세",AI_CHAT_3:"AI 상담 클로버",AI_CHAT_6:"AI 상담 클로버",AI_CHAT_9:"AI 상담 클로버",AI_CHAT_18:"AI 상담 클로버"};
+  const PENDING_LABEL={LIFETIME_SAJU:"평생사주 풀이",PREMIUM_COMPAT:"궁합 풀이",YEAR_2027:"2027년 운세",KID_TEMPERAMENT:"우리 아이 기질 상세",REL_COMPAT:"관계 궁합 상세",AI_CHAT_3:"AI 상담 클로버",AI_CHAT_6:"AI 상담 클로버",AI_CHAT_9:"AI 상담 클로버",AI_CHAT_18:"AI 상담 클로버"};
   function payPendingSet(p,o){try{localStorage.setItem(PAY_PENDING_KEY,JSON.stringify({p:String(p||""),o:String(o||"").slice(-12),t:Date.now()}))}catch(_e){}}
   function payPendingClear(){try{localStorage.removeItem(PAY_PENDING_KEY)}catch(_e){}}
   function payPendingGet(){try{const v=JSON.parse(localStorage.getItem(PAY_PENDING_KEY)||"null");return v&&v.p?v:null}catch(_e){return null}}
@@ -582,6 +587,7 @@
       if(p==="PREMIUM_COMPAT"){let ok=false;try{ok=!!(root.guiinRestoreLastMatch&&root.guiinRestoreLastMatch())}catch(_e){}return root.go(ok?"matchResult":"match");}
       if(p==="YEAR_2027"){try{root.guiinY27Refresh&&root.guiinY27Refresh()}catch(_e){}return root.go(document.getElementById("y2027")?"y2027":"home");}
       if(p==="KID_TEMPERAMENT"){root.go("kid");try{root.guiinKidRefresh&&root.guiinKidRefresh()}catch(_e){}return;}
+      if(p==="REL_COMPAT"){let ok=false;try{ok=!!(root.guiinRestoreLastMatch&&root.guiinRestoreLastMatch())}catch(_e){}return root.go(ok?"matchResult":"match");}
       if(String(p).startsWith("AI_CHAT_"))return root.go("wallet");
     }catch(_e){}
   }

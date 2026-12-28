@@ -51,7 +51,7 @@
 <link rel="preload" as="script" href="expert-interpreter.js?v=guiin-v63-20261011">
 <link rel="preload" as="script" href="deep-interpretation-v3.js?v=20260918e">
 <script async id="tossSdk" src="https://js.tosspayments.com/v2/standard"></script>
-<script defer src="toss-payment.js?v=20261227-c59"></script>
+<script defer src="toss-payment.js?v=20261228-rc"></script>
 <style>
 :root{
  --bg:#fffaf1;--paper:#fffefa;--ink:#203128;--sub:#7c837d;--line:#ece5d7;
@@ -4401,7 +4401,8 @@ async function guiinPaidResourceKey(productCode){
 }
 async function guiinEnsurePaidResourceSnapshot(productCode){
  /* 2026-12-01: 2027년 운세(YEAR_2027)는 평생사주와 같은 명식 키를 쓴다 → 열람 권한은 서버가 fortune_2027 이용권으로만 확인 */
- const code=String(productCode||'')==='YEAR_2027'?'LIFETIME_SAJU':String(productCode||'');
+ /* 12/28: 관계 궁합 상세(REL_COMPAT)는 프리미엄 궁합과 같은 두 사람 명식 키를 쓴다 → 열람 권한은 서버가 rel_compat 이용권으로 확인 */
+ const code=String(productCode||'')==='YEAR_2027'?'LIFETIME_SAJU':String(productCode||'')==='REL_COMPAT'?'PREMIUM_COMPAT':String(productCode||'');
  if(!['LIFETIME_SAJU','PREMIUM_COMPAT','KID_TEMPERAMENT'].includes(code))return null;
  const desc=guiinPaidResourceDescriptor(code);if(!desc||!guiinPaidResourceComplete(desc))throw new Error('paid_resource_input_required');
  try{await window.GuiinMemberData?.ensureServerGuest?.();}catch(_e){}
@@ -13861,7 +13862,8 @@ try{Object.assign(window,{guiinPaymentCenterStart});}catch(_e){}
 <script src="guiin-match-prefill-v1.js?v=20261218-mp1" defer></script>
 <script src="guiin-referral-v1.js?v=20261223-bk" defer></script>
 <script id="GUIIN_SHARE_TYPE_V1" src="guiin-share-type-v1.js?v=20261226-card"></script>
-<script id="GUIIN_COMPAT_TYPE_V1" src="guiin-compat-type-v1.js?v=20261228-rel"></script>
+<script id="GUIIN_REL_COMPAT_V1" src="guiin-rel-compat-v1.js?v=20261228-rc"></script>
+<script id="GUIIN_COMPAT_TYPE_V1" src="guiin-compat-type-v1.js?v=20261228-rc"></script>
 <style id="guiin-ui-products-v1">
 /* 홈 판매 상품 2카드 + 상품·이용권 안내 화면 (UI 전용, 기능 변경 없음) */
 .homeProductReview.duo{padding:15px 12px 12px}
@@ -14296,7 +14298,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-ai-upsell-v1.js?v=20261215-tr2" defer></script>
 <script src="guiin-ai-daily-v1.js?v=20261228-d1" defer></script>
 <script src="guiin-longform-v1.js?v=20261223-jp2"></script>
-<script src="guiin-restore-v1.js?v=20261218-slim" defer></script>
+<script src="guiin-restore-v1.js?v=20261228-rc" defer></script>
 <script src="guiin-home-daily-v1.js?v=20261228-d1"></script>
 <script src="guiin-daily-return-v1.js?v=20261227-ny" defer></script>
 <script src="guiin-reading-polish-v1.js?v=20261028-p1"></script>
@@ -14367,7 +14369,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-y2027-v1.js?v=20261223-jp" defer></script>
 <script src="guiin-newyear-v1.js?v=20261222-ny" defer></script>
 <script src="guiin-kid-v1.js?v=20261211-kid5" defer></script>
-<script src="guiin-paid-restore-v1.js?v=20261210-r2" defer></script>
+<script src="guiin-paid-restore-v1.js?v=20261228-rc" defer></script>
 <script>
 /* 결과 화면 측정: 얼마나 내려 읽는지, 결제 버튼을 실제로 봤는지 (개인정보 없음) */
 (function(){
