@@ -124,15 +124,23 @@
       '<div class="gInvNote">양력 기준 · 태어난 시간은 몰라도 돼요</div></div>';
     doc.body.appendChild(w);doc.body.classList.add("gInvOpen");
   }
+  /* 12/28: 받은 사람 화면에서 초대 정보를 못 불러오면 아무것도 안 뜨던 문제 → 한 번 더 시도하고, 그래도 안 되면 안내를 띄운다 */
+  async function fetchInvite(){
+    var last=null;
+    for(var k=0;k<3;k++){
+      try{var r=await api("/api/invite?t="+encodeURIComponent(token),{method:"GET",headers:{"Accept":"application/json"}});var d=null;try{d=await r.json()}catch(_){}return {r:r,d:d};}
+      catch(e){last=e;await new Promise(function(ok){setTimeout(ok,1200*(k+1))});}
+    }
+    throw last||new Error("invite_fetch_failed");
+  }
   async function load(){
     try{
-      var r=await api("/api/invite?t="+encodeURIComponent(token),{method:"GET",headers:{"Accept":"application/json"}});
-      var d=await r.json();
+      var got=await fetchInvite(),r=got.r,d=got.d;
       if(!r.ok||!d||!d.ok){popup("초대 링크가 만료됐거나 잘못된 링크예요. 직접 궁합을 볼 수 있어요.","궁합 초대");return}
       inviter=d;track("invite_open");
       try{var u=new URL(root.location.href);u.searchParams.delete("inv");root.history.replaceState(root.history.state,"",u.pathname+(u.search||"")+u.hash)}catch(_){}
       show();
-    }catch(_){}
+    }catch(_){track("share","invite_load_fail");popup("초대 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 받은 링크를 한 번 더 눌러 주세요. 계속 안 되면 링크를 길게 눌러 사파리·크롬에서 열어 주세요.","궁합 초대");}
   }
   if(doc.readyState==="complete")setTimeout(load,300);else root.addEventListener("load",function(){setTimeout(load,300)});
 })(typeof globalThis!=="undefined"?globalThis:this);
