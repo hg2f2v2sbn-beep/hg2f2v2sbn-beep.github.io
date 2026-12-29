@@ -729,6 +729,33 @@ def s50(t):
     P.append(_cta(t,'내 일간은 몇 번 패턴?','2027년엔 다르게','👉 프로필 링크에서 무료 확인'))
     return P
 DECKS['S50']=s50
+THEMES['S51']=dict(bg='#F5EEF0',ink='#3A2230',sub='#735E68',ac='#B04F72',ac2='#EBC2CF',line='#E8D8DE',dbg='#26161F',dink='#F7EDF0',tag='2027년 1월 · 일주별')
+def s51(t):
+    P=[]
+    svg=(f'<defs><radialGradient id="g51" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".4"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="900" r="320" fill="url(#g51)"/>'
+         f'<rect x="380" y="640" width="320" height="520" rx="48" fill="#3A2532" stroke="{t["ac2"]}" stroke-width="4"/><rect x="404" y="690" width="272" height="420" rx="16" fill="{t["dbg"]}"/>'
+         f'<rect x="424" y="730" width="232" height="120" rx="22" fill="{t["ac"]}"/><text x="540" y="780" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="28" fill="#fff">💌 새 메시지</text><text x="540" y="822" text-anchor="middle" font-family="Noto Sans KR" font-size="24" fill="#fff" opacity=".9">잘 지냈어? 새해 복…</text>'
+         f'<text x="540" y="950" text-anchor="middle" font-family="Noto Serif KR" font-weight="900" font-size="88" fill="{t["dink"]}">1月</text>')
+    P.append(_cover(t,svg,'2027년 1월 · 일주별','2027년 1월,<br><em>먼저 연락 오는 사람</em>','새해 첫 달, 누가 먼저 연락할까요 💌'))
+    P.append((f"""<h1>1월은 아직<br><em>병오년 신축월</em>이에요</h1>
+{_g(t,[('📅 2027년 1월','연주 <b>丙午</b> (입춘 전)<br>월주 <b>辛丑</b> (소한 이후)'),('🌱 입춘 (2월 4일 무렵)','이때부터 연주가<br><b>丁未</b>로 바뀌어요')])}
+{_ld(t,f'그래서 1월 흐름은 {_B(t,"신축월(辛丑月)")}이 내 일주와 만드는 {_B(t,"합 · 충")}으로 봐요.',40)}""",False))
+    def grp(icon,who,ilju,rel,head,desc):
+        return (f"""<div style="display:flex;align-items:center;gap:24px"><div style="font-size:96px">{icon}</div><div><div style="font-size:34px;font-weight:700;color:{t['ink']}">{who}</div><div style="font-size:27px;color:{t['sub']};margin-top:6px">{ilju}</div></div></div>
+<div style="margin-top:28px"><span class="chip" style="background:{t['ac']};color:#fff">{rel}</span></div>
+<h1 style="margin-top:30px">{head}</h1>
+{_ld(t,desc,26)}""",False)
+    P.append(grp('🔥','병화(丙) 일간','병자 · 병인 · 병진 · 병오 · 병신 · 병술','丙 + 辛 = 병신합','상대가 먼저<br><em>마음을 표현해요</em>',f'월간 {_B(t,"신금(辛)")}과 내 일간이 합을 이뤄, 나를 향한 마음이 {_B(t,"먼저 다가오는 흐름")}으로 봐요.'))
+    P.append(grp('🐭','자(子) 일지','갑자 · 병자 · 무자 · 경자 · 임자','子 + 丑 = 자축합','배우자 자리가<br><em>움직여요</em>',f'배우자 자리인 일지가 월지 {_B(t,"축(丑)")}과 합을 이뤄, {_B(t,"가까운 인연의 연락")}이 늘어나는 흐름으로 해석해요.'))
+    P.append(grp('🐑','미(未) 일지','을미 · 정미 · 기미 · 신미 · 계미','未 ↔ 丑 = 축미충','정리됐던 관계에서<br><em>다시 연락이 와요</em>',f'충은 {_B(t,"닫혀 있던 것이 흔들리는")} 상징이에요. 끝났던 관계가 다시 움직일 수 있어요.'))
+    P.append(grp('🐍','사(巳) · 유(酉) 일지','을사 · 정사 · 기사 · 신사 · 계사<br>을유 · 정유 · 기유 · 신유 · 계유','巳 · 酉 + 丑 = 사유축 반합','망설이던 사람이<br><em>움직여요</em>',f'일지가 월지 축(丑)과 {_B(t,"금 기운으로 묶이는")} 흐름이라, 머뭇거리던 관계가 {_B(t,"한 걸음 다가오기")} 쉬워요.'))
+    P.append((f"""<h1>연락이 와도<br><em>다 받을 필요는 없어요</em></h1>
+{_l(t,[('🐮','<b>축(丑) 일지</b> 같은 글자가 겹쳐 익숙한 옛 인연이 다시 떠오르기 쉬워요'),('⚡','<b>충으로 오는 연락</b>은 한 번 더 확인하고 답하기'),('💭','연락보다 중요한 건 <b>지금 내 마음</b>이에요')])}
+<div class="note" style="margin-top:34px">※ 일주는 사주 여덟 글자 중 두 글자라 경향으로 봐 주세요. 연락을 예언하는 내용이 아니에요.</div>""",False))
+    P.append(_cta(t,'내 일주는','몇 번에 해당될까?','👉 프로필 링크에서 무료 확인'))
+    return P
+DECKS['S51']=s51
+
 
 
 
