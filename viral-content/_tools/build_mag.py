@@ -676,6 +676,61 @@ def s48(t):
     P.append(_cta(t,'띠 말고 내 사주 전체로,','2027년 확인하기','👉 프로필 링크에서 신년운세 보기'))
     return P
 DECKS.update({'S46':s46,'S47':s47,'S48':s48})
+THEMES['S49']=dict(bg='#F6EFE9',ink='#3A2420',sub='#76605A',ac='#BD5A41',ac2='#E8C07A',line='#E9DACF',dbg='#26181A',dink='#F7EEE8',tag='2027 인연운 · 일간별')
+def s49(t):
+    P=[]
+    dots=''.join(f'<g transform="translate({540+250*__import__("math").sin(2*__import__("math").pi*i/5):.0f} {930-250*__import__("math").cos(2*__import__("math").pi*i/5):.0f})"><circle r="56" fill="{EL[k][0]}"/><text y="20" text-anchor="middle" font-family="Noto Serif KR" font-weight="700" font-size="54" fill="#fff">{EL[k][1]}</text></g>' for i,k in enumerate(['화','토','금','수','목']))
+    svg=(f'<defs><radialGradient id="g49" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".6"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs>'
+         f'<circle cx="540" cy="980" r="260" fill="url(#g49)"/>{dots}'
+         f'<path d="M540 870 C585 935 600 980 580 1020 C565 1050 515 1050 500 1020 C480 980 495 935 540 870Z" fill="{t["ac2"]}"/><path d="M540 940 C560 975 565 995 555 1015 C548 1028 532 1028 525 1015 C515 995 520 975 540 940Z" fill="#fff" opacity=".85"/><rect x="522" y="1040" width="36" height="90" rx="8" fill="{t["dink"]}" opacity=".9"/>')
+    P.append(_cover(t,svg,'2027 정미년 · 인연운','2027년 정미년,<br><em>인연운 먼저 움직이는 일간</em>','넘겨서 내 일간 찾기 🔮'))
+    P.append((f"""<h1>같은 정미년인데<br><em>왜 흐름이 다를까?</em></h1>
+<div style="display:flex;gap:30px;justify-content:center;margin-top:44px"><div style="width:300px;height:300px;border-radius:30px;background:{t['ac']};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:26px;opacity:.85">2027 천간</div><div style="font-family:Noto Serif KR;font-size:140px;font-weight:900;line-height:1.1">丁</div><div style="font-size:30px;font-weight:700">정화 · 음화</div></div>
+<div style="width:300px;height:300px;border-radius:30px;background:rgba(255,255,255,.7);display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:26px;color:{t['sub']}">나의</div><div style="font-family:Noto Serif KR;font-size:110px;font-weight:900;line-height:1.2;color:{t['ink']}">日干</div><div style="font-size:30px;font-weight:700;color:{t['ink']}">일간</div></div></div>
+{_ld(t,f'2027년 천간 {_B(t,"정화(丁)")}가 {_B(t,"내 일간")}에게 어떤 십성이 되는지에 따라 인연의 흐름이 달라져요. 일간은 일주의 첫 글자예요.',40)}""",False))
+    def el(k,ilgan,ss,head,desc,tip):
+        c,h=EL[k]
+        return (f"""<div style="display:flex;align-items:center;gap:28px;margin-top:10px"><div style="width:150px;height:150px;border-radius:50%;background:{c};color:#fff;display:flex;align-items:center;justify-content:center;font-family:Noto Serif KR;font-size:80px;font-weight:900">{h}</div>
+<div><div style="font-size:30px;color:{t['sub']};font-weight:700">{ilgan} 일간</div><div style="margin-top:10px"><span class="chip" style="background:{t['ac']};color:#fff">丁 = {ss}</span></div></div></div>
+<h1 style="margin-top:40px">{head}</h1>
+{_ld(t,desc,30)}
+<div class="note" style="margin-top:36px">💡 {tip}</div>""",False)
+    P.append(el('목','🌳 갑목 · 을목','식상 (표현)','숨기던 마음이<br><em>말로 나가는 해</em>',f'목이 화를 생하니 정화는 {_B(t,"식상")}이에요. 표현의 기운이 늘어 {_B(t,"마음을 드러내는 일")}이 자연스러워지는 흐름으로 봐요.','말이 앞서기 쉬우니 표현만큼 상대의 속도도 살피기'))
+    P.append(el('화','🔥 병화 · 정화','비겁 (나와 같은 기운)','존재감은 커지고<br><em>자존심 싸움은 조심</em>',f'같은 화 기운이 더해져 {_B(t,"비겁")}이 강해져요. 존재감과 자신감이 커지는 흐름이지만, 관계에서는 {_B(t,"고집")}으로 비칠 수 있어요.','이기는 대화보다 이어지는 대화 고르기'))
+    P.append(el('토','⛰️ 무토 · 기토','인성 (나를 생하는 기운)','챙겨 주는 사람에게<br><em>마음이 열려요</em>',f'화가 토를 생하니 정화는 {_B(t,"인성")}이에요. 나를 이해하고 {_B(t,"돌봐 주는 사람")}에게 마음이 가는 흐름으로 해석해요.','받는 만큼 고마움도 말로 전하기'))
+    P.append(el('금','⚔️ 경금 · 신금','관성 (나를 극하는 기운)','인연이<br><em>진지하게 다가오는 흐름</em>',f'화가 금을 극하니 정화는 {_B(t,"관성")}이에요. 전통적으로 관계·책임의 상징이라 {_B(t,"진지한 인연")}의 흐름으로 보기도 해요.','가볍게 넘기지 말고 천천히 알아 가기'))
+    P.append((el('수','💧 임수 · 계수','재성 (내가 극하는 기운)','끌림이<br><em>행동으로 이어지기 쉬워요</em>',f'수가 화를 극하니 정화는 {_B(t,"재성")}이에요. 끌림이 {_B(t,"현실적인 행동")}으로 이어지기 쉬운 흐름으로 봐요.','일간은 시작점일 뿐, 실제 시기는 일지 합·충과 대운까지 함께 봐야 해요')[0],False))
+    P.append(_cta(t,'내 일간과 일지, 대운까지','2027년 인연운 보기','👉 프로필 링크에서 무료 확인'))
+    return P
+DECKS['S49']=s49
+THEMES['S50']=dict(bg='#EEEFF4',ink='#1F2438',sub='#5D6278',ac='#47527F',ac2='#C8CDE0',line='#D8DBE6',dbg='#141829',dink='#ECEEF6',tag='연말 특집 · 일간별')
+def s50(t):
+    P=[]
+    stars=''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ECEEF6" opacity="{o}"/>' for x,y,r,o in[(140,640,2,.7),(300,780,3,.5),(930,620,2,.6),(850,840,3,.5),(200,1060,2,.6),(960,1080,3,.4),(720,700,2,.6),(420,1180,2,.5)])
+    svg=(f'<defs><radialGradient id="g50" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".35"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs>{stars}'
+         f'<circle cx="540" cy="960" r="330" fill="url(#g50)"/><circle cx="540" cy="960" r="150" fill="#ECEEF6"/><circle cx="600" cy="920" r="140" fill="{t["dbg"]}"/>'
+         f'<g transform="translate(270 1150)"><rect width="540" height="96" rx="48" fill="#262C45"/><text x="270" y="62" text-anchor="middle" font-family="Noto Sans KR" font-weight="500" font-size="34" fill="#ECEEF6">2026년, 이제 놓아 줄게 🌙</text></g>')
+    P.append(_cover(t,svg,'2026 마지막 주 · 일간별','2026년 마지막 주,<br><em>놓아야 할 인연 패턴</em>','너는 몇 번 패턴이야?'))
+    P.append((f"""<h1>연애에서 반복되는 반응,<br><em>일간에 드러나요</em></h1>
+{_ld(t,f'일간은 {_B(t,"타고난 기운의 결")}이에요. 그래서 연애에서 비슷한 상황마다 {_B(t,"반복되는 반응")}이 드러나기도 해요.',40)}
+{_g(t,[('🌳 목','갑 · 을'),('🔥 화','병 · 정'),('⛰️ 토','무 · 기'),('⚔️ 금','경 · 신'),('💧 수','임 · 계'),('🔍 일간','일주의 첫 글자')],3)}""",False))
+    def el(k,ilgan,head,desc,tip):
+        c,h=EL[k]
+        return (f"""<div style="display:flex;align-items:center;gap:28px"><div style="width:150px;height:150px;border-radius:50%;background:{c};color:#fff;display:flex;align-items:center;justify-content:center;font-family:Noto Serif KR;font-size:80px;font-weight:900">{h}</div>
+<div style="font-size:34px;color:{t['sub']};font-weight:700">{ilgan} 일간</div></div>
+<h1 style="margin-top:40px">{head}</h1>
+{_ld(t,desc,30)}
+<div class="note" style="margin-top:36px">🌙 2027년엔 {tip}</div>""",False)
+    P.append(el('목','🌳 갑목 · 을목','챙겨 주면 사랑이라 믿고<br><em>내 마음은 뒤로 미뤄요</em>',f'뻗어 나가며 돌보는 목의 기운처럼, 상대를 챙기는 데 익숙해 {_B(t,"내 마음은 늘 뒷순서")}가 되기 쉬워요.','내가 원하는 것도 먼저 말해 보기'))
+    P.append(el('화','🔥 병화 · 정화','뜨거울 땐 다 주다가<br><em>식으면 한 번에 멀어져요</em>',f'타오르는 화의 기운처럼 마음이 {_B(t,"빠르게 뜨거워지고 빠르게 식는")} 패턴이 반복될 수 있어요.','온도보다 속도를 맞춰 보기'))
+    P.append(el('토','⛰️ 무토 · 기토','익숙함을 인연이라 착각하고<br><em>오래 버텨요</em>',f'머무르고 지키는 토의 기운처럼 {_B(t,"익숙한 관계를 쉽게 놓지 못하고")} 오래 견디는 쪽을 택하기 쉬워요.','버티는 것과 지키는 것을 구분해 보기'))
+    P.append(el('금','⚔️ 경금 · 신금','자존심 때문에 먼저 말 못 하고<br><em>기회를 놓쳐요</em>',f'단단하고 기준이 분명한 금의 기운처럼, {_B(t,"먼저 숙이는 걸 어려워해")} 타이밍을 놓치기도 해요.','"보고 싶어" 한마디 먼저 해 보기'))
+    P.append((el('수','💧 임수 · 계수','상대 속마음을 혼자 해석하다<br><em>지쳐 버려요</em>',f'깊이 흐르는 수의 기운처럼 생각이 깊어 {_B(t,"상대의 마음을 혼자 해석하다")} 먼저 지치기 쉬워요.','추측 대신 직접 물어보기')[0].replace('</div>""','')+f'<div style="margin-top:24px;font-size:26px;color:{t["sub"]}">※ 일간 하나로 인연을 단정하지 않아요. 일지와 십성까지 함께 봐야 해요.</div>',False))
+    P.append(_cta(t,'내 일간은 몇 번 패턴?','2027년엔 다르게','👉 프로필 링크에서 무료 확인'))
+    return P
+DECKS['S50']=s50
+
+
 
 
 
