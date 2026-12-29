@@ -393,6 +393,110 @@ def s37(t):
     return P
 
 DECKS={'S33':s33,'S34':s34,'S35':s35,'S36':s36,'S37':s37}
+THEMES.update({
+ 'S40':dict(bg='#EFEAE7',ink='#2A2326',sub='#6B5E62',ac='#8E2F3C',ac2='#C9A96E',line='#DDD2CD',dbg='#221B1E',dink='#F3ECE8',tag='명리학 교양 · 신강 신약'),
+ 'S41':dict(bg='#EEF0EA',ink='#1E3328',sub='#5B6B60',ac='#2E5E46',ac2='#C8A96A',line='#D6DBD0',dbg='#16261E',dink='#EEF0EA',tag='재물 · 명리학 교양'),
+ 'S42':dict(bg='#F7EFEE',ink='#4A1F2A',sub='#7A5A60',ac='#B4566A',ac2='#E3B7BE',line='#ECD9D8',dbg='#3A1822',dink='#F8EDEC',tag='연애 · 도화 편'),
+})
+def _g(t,items,cols=2):
+    return f'<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:24px;margin-top:44px">'+''.join(f'<div style="background:rgba(255,255,255,.65);border-radius:26px;padding:30px 28px"><div style="font-family:Noto Serif KR;font-size:40px;font-weight:700;color:{t["ac"]}">{a}</div><div style="font-size:28px;line-height:1.55;margin-top:10px;color:{t["sub"]}">{b}</div></div>' for a,b in items)+'</div>'
+def _l(t,items,mt=44):
+    return f'<div class="list" style="margin-top:{mt}px">'+''.join(f'<div><b>{i}</b><span>{x}</span></div>' for i,x in items)+'</div>'
+def _ld(t,x,mt=36): return f'<div class="lead" style="margin-top:{mt}px">{x}</div>'
+def _B(t,x): return f'<b style="color:{t["ac"]}">{x}</b>'
+def _cta(t,l1,l2,btn):
+    return (f"""<div style="text-align:center;margin-top:40px"><div style="font-size:30px;letter-spacing:.25em;color:{t['ac2']};font-weight:500">GWIINSAJU</div>
+<div style="font-family:Noto Serif KR;font-size:66px;font-weight:700;line-height:1.4;margin-top:40px;color:{t['dink']}">{l1}<br><em style="color:{t['ac2']}">{l2}</em></div>
+<div style="font-size:32px;line-height:1.6;margin-top:36px;color:{t['dink']};opacity:.8">생년월일만 넣으면 내 명식을<br>무료로 확인할 수 있어요</div>
+<div style="margin-top:60px;display:inline-block;padding:26px 50px;border-radius:999px;background:{t['ac2']};color:{t['dbg']};font-size:34px;font-weight:700">{btn}</div>
+<div style="margin-top:28px;font-size:30px;color:{t['dink']};opacity:.75">gwiinsaju.com</div></div>""",True)
+def _cover(t,svg,kicker,h,sub):
+    return (f"""<div style="position:absolute;inset:0;overflow:hidden"><svg width="1080" height="1350" viewBox="0 0 1080 1350" style="position:absolute;inset:0">{svg}</svg></div>
+<div style="position:relative"><div style="margin-top:96px;font-size:30px;letter-spacing:.2em;color:{t['ac2']};font-weight:500">{kicker}</div>
+<h1 style="font-size:80px;margin-top:20px;color:{t['dink']}">{h}</h1>
+<div class="lead" style="font-size:36px;margin-top:22px">{sub}</div></div>""",True)
+
+def s40(t):
+    P=[]
+    svg=f'<defs><radialGradient id="g40" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac"]}" stop-opacity=".55"/><stop offset="1" stop-color="{t["ac"]}" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="930" r="360" fill="url(#g40)"/><circle cx="540" cy="930" r="230" fill="none" stroke="{t["ac2"]}" stroke-width="2" opacity=".5"/><circle cx="540" cy="930" r="290" fill="none" stroke="{t["ac2"]}" stroke-width="1" opacity=".3"/><text x="540" y="1010" text-anchor="middle" font-family="Noto Serif KR" font-weight="900" font-size="250" fill="{t["dink"]}">氣</text>'
+    P.append(_cover(t,svg,'명리학 교양 · 신강 신약','"기가 센 사주",<br><em>정말 따로 있을까?</em>','명리학으로 보는 기운의 강약'))
+    P.append((f"""<h1>"너 기 세다"<br><em>들어 본 적 있나요?</em></h1>
+{_l(t,[('😶','가만히 있어도 <b>첫인상이 세 보인다</b>는 말을 들어요'),('🗣️','내 한마디에 <b>분위기가 바뀌는</b> 경험이 있어요'),('🧭','한번 정하면 <b>쉽게 꺾이지 않아요</b>')])}
+{_ld(t,f'명리학에서는 이런 인상을 흔히 일간의 {_B(t,"기운이 강한 구조")}와 연결해 설명해요.')}""",False))
+    A=pillars('예시 명식',['○','甲','甲','○'],['○','寅','卯','○'],'',t,420)
+    P.append((f"""<h1>기운의 강약은<br><em>신강 · 신약으로 봐요</em></h1>
+<div class="art" style="margin-top:34px">{A}</div>
+{_ld(t,f'나(일간)를 돕는 기운이 많으면 {_B(t,"신강(身强)")}, 적으면 {_B(t,"신약(身弱)")}이라고 해요. 같은 오행인 {_B(t,"비겁")}, 나를 생하는 {_B(t,"인성")}, 태어난 {_B(t,"계절(월지)")}이 힘을 보태요.',30)}
+<div class="note">※ 위 명식은 이해를 돕기 위한 예시예요.</div>""",False))
+    P.append((f"""<h1>해석 ①<br><em>비겁이 강한 구조</em></h1>
+{_g(t,[('비겁(比劫)','나와 같은 오행<br>주관 · 독립심 · 추진력'),('양인(羊刃)','양간이 강한 뿌리를 둔 자리<br>甲卯 · 丙午 · 戊午 · 庚酉 · 壬子')])}
+{_ld(t,f'비겁이 많으면 {_B(t,"내 생각대로 밀고 나가는 힘")}이 강하다고 봐요. 다만 넘치면 고집으로 비칠 수 있어요.',40)}""",False))
+    P.append((f"""<h1>해석 ②<br><em>괴강(魁罡) 일주</em></h1>
+<div style="display:flex;gap:20px;justify-content:center;margin-top:44px">{''.join(f'<div style="width:190px;height:190px;border-radius:26px;background:{t["ac"]};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-family:Noto Serif KR;font-size:62px;font-weight:900">{h}</div><div style="font-size:26px;font-weight:700;margin-top:4px">{k}</div></div>' for h,k in[('庚辰','경진'),('庚戌','경술'),('壬辰','임진'),('壬戌','임술')])}</div>
+{_ld(t,f'전통적으로 {_B(t,"괴강")}은 결단력과 카리스마의 상징으로 해석해요. 학파에 따라 무술(戊戌)을 넣기도 해요.',44)}
+<div class="note">하지만 신살 하나로 성격을 단정하지는 않아요.</div>""",False))
+    P.append((f"""<h1>신강 vs 신약<br><em>나는 어느 쪽?</em></h1>
+{_g(t,[('💪 신강','밀고 나가는 힘<br>리더십 · 독립심<br><span style="opacity:.75">넘치면 고집</span>'),('🌿 신약','받아들이는 힘<br>협력 · 공감 · 유연함<br><span style="opacity:.75">넘치면 휘둘림</span>')])}
+{_ld(t,f'신약이 {_B(t,"약한 사람")}이라는 뜻은 아니에요. 어느 쪽이든 균형을 맞추는 방향이 중요해요.',40)}""",False))
+    P.append((f"""<h1>기가 세다는 건<br><em>단점이 아니에요</em></h1>
+{_l(t,[('1','기가 센 건 <b>힘의 방향</b>의 문제예요'),('2','신강 · 신약은 <b>명식 전체</b>로 판단해요'),('3','일주 하나, 신살 하나로 <b>단정하지 않아요</b>')])}
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">📌 저장해 두고 "기 세다" 듣는 친구에게 공유</div>""",False))
+    P.append(_cta(t,'내 사주는','신강일까 신약일까?','👉 프로필 링크에서 무료 사주 보기'))
+    return P
+
+def s41(t):
+    P=[]
+    coins=''.join(f'<ellipse cx="{x}" cy="{y}" rx="70" ry="22" fill="{t["ac2"]}" stroke="#A88A4E" stroke-width="3"/>' for x,y in[(380,1150),(380,1125),(380,1100),(380,1075),(700,1150),(700,1125)])
+    svg=f'<defs><radialGradient id="g41" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".35"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="960" r="360" fill="url(#g41)"/><path d="M440 760 h200 v40 q60 40 60 130 v170 q0 40 -40 40 h-240 q-40 0 -40 -40 v-170 q0 -90 60 -130z" fill="none" stroke="{t["dink"]}" stroke-width="6" opacity=".85"/><rect x="430" y="730" width="220" height="34" rx="10" fill="{t["ac2"]}"/>{"".join(f"<ellipse cx=\"540\" cy=\"{y}\" rx=\"95\" ry=\"24\" fill=\"{t["ac2"]}\" opacity=\".9\"/>" for y in[1080,1050,1020,990])}{coins}'
+    P.append(_cover(t,svg,'재물 · 명리학 교양','돈을 버는 사주,<br><em>돈이 모이는 사주</em>','버는 재능과 지키는 재능은 달라요'))
+    P.append((f"""<h1>"버는 만큼 쓰는데<br><em>왜 안 모일까?"</em></h1>
+{_g(t,[('💸 A','수입은 많은데<br>통장은 늘 비슷'),('🏦 B','수입은 평범한데<br>꾸준히 쌓임')])}
+{_ld(t,f'명리학에서는 돈을 {_B(t,"만드는 힘")}과 {_B(t,"지키는 힘")}을 다른 상징으로 나눠서 보기도 해요.',40)}""",False))
+    flow=''.join(f'<div style="flex:1;background:{c};color:{fc};border-radius:26px;padding:30px 10px;text-align:center"><div style="font-family:Noto Serif KR;font-size:44px;font-weight:900">{a}</div><div style="font-size:26px;margin-top:8px">{b}</div></div>'+('<div style="align-self:center;font-size:44px;color:'+t['ac']+'">→</div>' if i<2 else '') for i,(a,b,c,fc) in enumerate([('일간','나',t['ac'],'#fff'),('식상','내가 생하는 기운','rgba(255,255,255,.7)',t['ink']),('재성','내가 극하는 기운','rgba(255,255,255,.7)',t['ink'])]))
+    P.append((f"""<h1>사주에서 재물은<br><em>재성(財星)</em>으로 봐요</h1>
+<div style="display:flex;gap:14px;margin-top:50px">{flow}</div>
+{_ld(t,f'재성은 일간이 {_B(t,"극하는 오행")}이에요. 내 재능과 활동(식상)이 재물(재성)로 이어지는 흐름을 {_B(t,"식상생재")}라고 불러요.',44)}""",False))
+    P.append((f"""<h1>해석 ①<br><em>돈을 버는 힘</em></h1>
+{_l(t,[('🌱','<b>식상생재</b> 재능과 활동이 수입으로 이어지는 구조'),('🎯','<b>편재(偏財)</b> 기회 · 사업 · 넓게 움직이는 재물의 상징'),('🚀','움직이고 시도할수록 <b>흐름이 생긴다</b>고 해석해요')])}""",False))
+    P.append((f"""<h1>해석 ②<br><em>돈을 지키는 힘</em></h1>
+{_l(t,[('📒','<b>정재(正財)</b> 계획 · 꾸준함 · 안정적인 재물의 상징'),('🏺','<b>재고(財庫)</b> 진·술·축·미를 재물을 담는 창고에 비유하기도 해요'),('🤝','비겁이 강하면 재물을 <b>나누는 상징</b>으로 보기도 해요')])}
+<div class="note">재고가 있다고 반드시 부자가 되는 건 아니에요.</div>""",False))
+    P.append((f"""<h1>버는 재능 vs<br><em>지키는 재능</em></h1>
+{_g(t,[('💰 버는 재능','식상 · 편재<br>기회를 만들고<br>판을 넓히는 힘'),('🏦 지키는 재능','정재 · 인성<br>계획하고<br>꾸준히 쌓는 힘')])}
+{_ld(t,f'친구와 연인을 떠올려 보세요. 둘이 {_B(t,"서로 다른 재능")}이라면 오히려 좋은 팀일 수 있어요.',40)}""",False))
+    P.append((f"""<h1>사주는 재물 시기를<br><em>정해 주지 않아요</em></h1>
+{_l(t,[('1','월급날 <b>자동이체로 먼저 저축</b>하기'),('2','한 달 <b>지출 기록</b>으로 새는 곳 찾기'),('3','버는 재능이라면 <b>지키는 장치</b>를, 지키는 재능이라면 <b>새 시도</b>를')])}
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">📌 저장해 두고 새해 재테크 계획에 쓰기</div>""",False))
+    P.append(_cta(t,'내 사주 속 재성은','어디에 있을까?','👉 프로필 링크에서 무료 사주 보기'))
+    return P
+
+def s42(t):
+    P=[]
+    def fl(x,y,s,o):
+        return f'<g transform="translate({x} {y}) scale({s})" opacity="{o}">'+''.join(f'<ellipse cx="0" cy="-38" rx="26" ry="40" fill="{t["ac2"]}" transform="rotate({a})"/>' for a in range(0,360,72))+f'<circle r="16" fill="{t["ac"]}"/></g>'
+    svg=f'<path d="M160 1350 C260 1150 420 1060 640 980 C760 940 860 860 930 760" stroke="#6B3A3F" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M520 1030 C560 960 640 930 700 900" stroke="#6B3A3F" stroke-width="10" fill="none"/>'+fl(640,960,1.6,1)+fl(820,830,1.3,.95)+fl(930,740,1.1,.9)+fl(470,1060,1.2,.9)+fl(720,880,.9,.85)+fl(300,1180,1,.8)+fl(860,1000,.8,.7)+fl(560,860,.7,.7)
+    P.append(_cover(t,svg,'연애 · 도화 편','도화살 있으면<br><em>정말 인기가 많을까?</em>','복숭아꽃에 담긴 진짜 의미'))
+    P.append((f"""<h1>가만히 있어도<br><em>사람이 꼬이는 친구</em></h1>
+{_l(t,[('🌸','처음 본 사람과도 <b>금방 친해져요</b>'),('👀','특별히 꾸미지 않아도 <b>눈길이 가요</b>'),('💬','"너 도화살 있지?" 소리를 <b>자주 들어요</b>')])}
+{_ld(t,f'명리학에서는 이런 매력을 {_B(t,"도화(桃花)")}의 상징으로 설명하곤 해요.')}""",False))
+    P.append((f"""<h1>도화는<br><em>자 · 오 · 묘 · 유</em></h1>
+{_g(t,[('寅午戌 → 卯','인·오·술이 있으면 묘가 도화'),('申子辰 → 酉','신·자·진이 있으면 유가 도화'),('巳酉丑 → 午','사·유·축이 있으면 오가 도화'),('亥卯未 → 子','해·묘·미가 있으면 자가 도화')])}
+{_ld(t,f'전통적으로 {_B(t,"년지나 일지")}를 기준으로 보고, 자·오·묘·유는 각 계절의 {_B(t,"한가운데")} 기운이에요.',34)}""",False))
+    P.append((f"""<h1>해석 ①<br><em>도화가 있는 자리</em></h1>
+{_l(t,[('🌍','<b>년 · 월</b> 사회적인 관계에서 드러나는 매력'),('💞','<b>일지</b> 가까운 관계, 배우자 자리에서의 매력'),('🌙','<b>시</b> 시간이 지날수록 드러나는 매력')])}
+<div class="note">자리별 의미는 전통적인 해석 방식 중 하나예요.</div>""",False))
+    P.append((f"""<h1>해석 ②<br><em>도화는 쓰임이 중요해요</em></h1>
+{_ld(t,f'같은 도화라도 {_B(t,"명식 전체")}에 따라 다르게 봐요. 예를 들어 표현의 기운인 {_B(t,"식상")}과 함께 있으면 매력이 {_B(t,"재능과 표현")}으로 드러난다고 보기도 해요.',44)}
+{_g(t,[('🎤 표현','말 · 콘텐츠 · 무대'),('🤝 관계','영업 · 상담 · 서비스')])}""",False))
+    P.append((f"""<h1>도화살<br><em>옛날 vs 요즘</em></h1>
+{_g(t,[('📜 옛날','이성 문제의 상징<br>"살(煞)"을 붙여<br>조심할 기운으로 봄'),('📱 요즘','사람을 끄는 매력<br>연예인 · 인플루언서<br>영업왕의 기운')])}
+{_ld(t,f'같은 기운도 {_B(t,"시대와 쓰임")}에 따라 해석이 달라져요.',40)}""",False))
+    P.append((f"""<h1>도화가 없어도<br><em>매력은 있어요</em></h1>
+{_l(t,[('1','도화는 매력의 <b>한 가지 상징</b>일 뿐이에요'),('2','도화가 없다고 <b>인기가 없는 게 아니에요</b>'),('3','신살 하나로 연애를 <b>단정하지 않아요</b>')])}
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">💌 "너 도화살 있지?" 그 친구에게 보내 주기</div>""",False))
+    P.append(_cta(t,'내 사주에도','도화가 있을까?','👉 프로필 링크에서 무료 사주 보기'))
+    return P
+DECKS.update({'S40':s40,'S41':s41,'S42':s42})
 OUT=sys.argv[1]; ONLY=sys.argv[2:] or list(DECKS)
 os.makedirs(f'{OUT}/_html',exist_ok=True); jobs=[]
 for ser in ONLY:
