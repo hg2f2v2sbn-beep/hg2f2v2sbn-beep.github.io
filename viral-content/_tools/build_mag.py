@@ -497,6 +497,100 @@ def s42(t):
     P.append(_cta(t,'내 사주에도','도화가 있을까?','👉 프로필 링크에서 무료 사주 보기'))
     return P
 DECKS.update({'S40':s40,'S41':s41,'S42':s42})
+THEMES['S43']=dict(bg='#F3EDF0',ink='#3A2233',sub='#6E5A66',ac='#9A4A6E',ac2='#D9B3C4',line='#E3D6DD',dbg='#2A1A26',dink='#F5ECF0',tag='연애 · 이별 고민')
+def s43(t):
+    P=[]
+    svg=(f'<defs><radialGradient id="g43" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".35"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs>'
+         f'<circle cx="540" cy="960" r="380" fill="url(#g43)"/>'
+         f'<g transform="translate(540 960)"><path d="M0 120 C-90 60 -170 0 -170 -70 C-170 -120 -130 -150 -90 -150 C-50 -150 -20 -125 0 -95 Z" fill="{t["ac"]}" transform="translate(-40 0) rotate(-8)"/>'
+         f'<path d="M0 120 C90 60 170 0 170 -70 C170 -120 130 -150 90 -150 C50 -150 20 -125 0 -95 Z" fill="{t["ac2"]}" transform="translate(40 0) rotate(8)"/></g>'
+         f'<path d="M500 1090 L560 1030 L520 990 L575 930 L540 880" stroke="{t["dbg"]}" stroke-width="10" fill="none" stroke-linejoin="round"/>')
+    P.append(_cover(t,svg,'연애 · 이별 고민','사랑하는데도<br><em>헤어지고 싶은 이유</em>','사랑만으로 관계를 유지할 수 있을까?'))
+    P.append((f"""<h1>"보고 싶은데,<br><em>그만하고 싶어"</em></h1>
+{_g(t,[('💗','보고 싶다는<br>마음'),('🥀','이제는 그만하고<br>싶다는 마음')])}
+{_ld(t,f'모순처럼 느껴지지만, 관계에서는 {_B(t,"여러 감정이 동시에")} 나타날 수 있어요.',40)}""",False))
+    P.append((f"""<h1>사랑과<br><em>관계의 만족도는 달라요</em></h1>
+{_g(t,[('사랑','상대를<br>좋아하는 마음'),('관계 만족도','함께하는 일상이<br>편안한지')])}
+{_ld(t,f'좋아하는 마음이 남아 있어도 {_B(t,"반복되는 갈등과 실망")} 때문에 관계를 이어 가기 어려울 수 있어요.',40)}""",False))
+    P.append((f"""<h1>서로 원하는<br><em>사랑의 모습이 달라요</em></h1>
+{_l(t,[('📱','<b>연락</b> 자주 vs 필요할 때만'),('💬','<b>표현</b> 말로 vs 행동으로'),('🗓️','<b>미래</b> 함께 계획 vs 지금에 집중')])}
+{_ld(t,f'내가 원하는 사랑의 방식과 상대가 원하는 관계의 모습이 {_B(t,"다를 수도")} 있어요.')}""",False))
+    P.append((f"""<h1>명리학에서 보는<br><em>합(合)과 충(沖)</em></h1>
+{_g(t,[('🤝 합','관계가 묶이고<br>결합하는 상징'),('⚡ 충','부딪히고<br>변화하는 상징')])}
+<div class="note" style="margin-top:40px">하지만 합이 있다고 반드시 행복한 관계가 되는 것도, 충이 있다고 반드시 헤어지는 것도 아니에요.</div>""",False))
+    P.append((f"""<h1>좋아하는 마음만큼<br><em>중요한 것</em></h1>
+{_l(t,[('1','함께 있을 때 <b>존중받고</b> 있나요?'),('2','내 감정을 <b>솔직하게 표현</b>할 수 있나요?'),('3','두 사람이 <b>함께 문제를 해결</b>하려 노력하나요?')])}
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">📌 저장해 두고 마음이 복잡할 때 다시 보기</div>""",False))
+    P.append((f"""<h1>좋아한다는 이유로<br><em>모든 상처를 감당할 필요는 없어요</em></h1>
+{_ld(t,f'사랑은 서로를 잃지 않으려는 마음뿐 아니라, 서로가 {_B(t,"자신답게 살아갈 수 있도록 존중하는 태도")}이기도 해요.',44)}
+<div class="art" style="margin-top:40px"><svg width="560" height="260" viewBox="0 0 560 260"><circle cx="200" cy="130" r="110" fill="{t['ac2']}" opacity=".6"/><circle cx="360" cy="130" r="110" fill="{t['ac']}" opacity=".45"/><text x="150" y="142" font-family="Noto Sans KR" font-weight="700" font-size="30" fill="{t['ink']}">나답게</text><text x="350" y="142" font-family="Noto Sans KR" font-weight="700" font-size="30" fill="#fff">너답게</text></svg></div>
+<div style="margin-top:34px;font-size:32px;font-weight:700;color:{t['ac']}">💌 연애 고민 중인 친구에게 보내 주기</div>""",False))
+    P.append(_cta(t,'우리 두 사람의 관계,','명리학으로 돌아보기','👉 프로필 링크에서 궁합 보기'))
+    return P
+DECKS['S43']=s43
+THEMES['S44']=dict(bg='#F2EFE6',ink='#2B2A1E',sub='#6A6553',ac='#7A5F2A',ac2='#D2B477',line='#DED7C4',dbg='#1F2A22',dink='#F2EFE6',tag='재물 · 명리학 교양')
+THEMES['S45']=dict(bg='#ECEEF1',ink='#1F2733',sub='#5C6573',ac='#34507A',ac2='#C7B48A',line='#D6DAE1',dbg='#18202C',dink='#ECEEF1',tag='직업 · 십성 교양')
+def s44(t):
+    P=[]
+    svg=(f'<defs><radialGradient id="g44" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".4"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs>'
+         f'<circle cx="540" cy="980" r="380" fill="url(#g44)"/>'
+         f'<path d="M330 900 L540 760 L750 900 Z" fill="{t["ac2"]}"/><rect x="370" y="900" width="340" height="250" fill="none" stroke="{t["dink"]}" stroke-width="6"/>'
+         f'<rect x="490" y="1010" width="100" height="140" rx="50" fill="{t["ac2"]}" opacity=".85"/>'
+         +''.join(f'<ellipse cx="{x}" cy="{y}" rx="46" ry="15" fill="{t["ac2"]}" stroke="#A88A4E" stroke-width="3"/>' for x,y in[(300,1180),(300,1160),(300,1140),(790,1180),(790,1160)]))
+    P.append(_cover(t,svg,'재물 · 명리학 교양','재물 창고가 있으면<br><em>정말 부자가 될까?</em>','사주 속 재고(財庫)의 진짜 뜻'))
+    P.append((f"""<h1>"너 사주에<br><em>재물 창고 있대"</em></h1>
+{_l(t,[('🏺','재물운을 찾아보다 <b>재고</b>라는 말을 들었어요'),('💭','창고가 있으면 <b>돈이 저절로 모일까</b> 궁금해요'),('🤔','내 사주에도 있는지 <b>알고 싶어요</b>')])}
+{_ld(t,f'전통 명리학에서 재고는 {_B(t,"재성의 기운이 저장되는 구조")}와 관련된 개념이에요.')}""",False))
+    P.append((f"""<h1>진 · 술 · 축 · 미<br><em>사고지(四庫地)</em></h1>
+<div style="display:flex;gap:20px;justify-content:center;margin-top:44px">{''.join(f'<div style="width:190px;height:190px;border-radius:26px;background:{t["ac"]};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-family:Noto Serif KR;font-size:80px;font-weight:900">{h}</div><div style="font-size:26px;font-weight:700">{k}</div></div>' for h,k in[('辰','진토'),('戌','술토'),('丑','축토'),('未','미토')])}</div>
+{_ld(t,f'명리학에서는 이 네 글자를 {_B(t,"사고지")}라고 부르고, 기운을 {_B(t,"저장하고 거두어들이는")} 관점에서 해석하기도 해요.',44)}""",False))
+    P.append((f"""<h1>재고는 어떻게<br><em>판단할까?</em></h1>
+{_ld(t,f'먼저 {_B(t,"일간에 따라 재성의 오행")}을 찾고, 그 기운과 지지의 관계를 살펴봐요.',40)}
+{_g(t,[('庚 일간','재성 = 목(木)<br>목의 창고 → <b>未</b>'),('戊 일간','재성 = 수(水)<br>수의 창고 → <b>辰</b>')])}
+<div class="note">※ 이해를 돕기 위한 예시예요. 구체적인 판단 기준은 학파마다 달라요.</div>""",False))
+    P.append((f"""<h1>재고가 있으면<br><em>돈이 저절로 모일까?</em></h1>
+{_ld(t,f'"창고"라는 표현 때문에 큰돈을 모을 수 있다고 생각하기 쉬워요. 하지만 {_B(t,"특정 글자나 구조만으로 실제 재산을 예측할 수는 없어요.")}',40)}
+<div class="note" style="margin-top:40px">재고는 재물의 상징을 해석하는 개념이지, 부자가 된다는 약속이 아니에요.</div>""",False))
+    P.append((f"""<h1>창고보다 중요한<br><em>돈의 흐름</em></h1>
+{_g(t,[('💸 수입 많음','지출이 크면<br>자산이 쌓이기 어려움'),('🌱 수입 불규칙','꾸준히 관리하면<br>경제적 기반을 만들 수 있음')])}
+{_ld(t,f'결국 자산은 {_B(t,"들어오는 돈과 나가는 돈의 차이")}에서 쌓여요.',40)}""",False))
+    P.append((f"""<h1>진짜 재물 창고를<br><em>만드는 방법</em></h1>
+{_l(t,[('1','매달 <b>일정한 금액</b>을 먼저 저축하기'),('2','통신비 · 구독료 같은 <b>고정비</b> 점검하기'),('3','예상하지 못한 지출에 대비한 <b>비상금</b> 만들기')])}
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">📌 저장해 두고 새해 재테크 계획에 쓰기</div>""",False))
+    P.append(_cta(t,'내 사주 속 재물의 상징,','어디에 있을까?','👉 프로필 링크에서 무료 사주 보기'))
+    return P
+def s45(t):
+    P=[]
+    svg=(f'<defs><radialGradient id="g45" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".35"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs>'
+         f'<circle cx="540" cy="980" r="380" fill="url(#g45)"/>'
+         f'<path d="M180 1240 L420 1040 L560 1130 L900 820" stroke="{t["ac2"]}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+         f'<path d="M900 820 l-70 10 M900 820 l-10 70" stroke="{t["ac2"]}" stroke-width="14" stroke-linecap="round"/>'
+         f'<path d="M540 1050 C540 990 520 950 480 930" stroke="#7FA07A" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M480 930 C450 925 440 950 445 965 C470 965 482 948 480 930Z" fill="#7FA07A"/><path d="M540 1000 C560 975 585 978 595 995 C578 1010 555 1010 540 1000Z" fill="#7FA07A"/>'
+         f'<rect x="470" y="1050" width="140" height="20" rx="8" fill="{t["dink"]}" opacity=".4"/>')
+    P.append(_cover(t,svg,'직업 · 십성 교양','살인상생(殺印相生),<br><em>어려움을 성장으로</em>','압박을 배움으로 바꾸는 사주 구조'))
+    P.append((f"""<h1>같은 어려움에도<br><em>다르게 성장하는 사람</em></h1>
+{_g(t,[('📚','어려움 속에서<br>새 기술을 배우는 사람'),('🏆','경쟁 속에서<br>나만의 무기를 만드는 사람')])}
+{_ld(t,f'전통 명리학에서는 이런 과정을 {_B(t,"살인상생")}의 상징에 비유하기도 해요.',40)}""",False))
+    flow=''.join(f'<div style="flex:1;background:{c};color:{fc};border-radius:26px;padding:28px 8px;text-align:center"><div style="font-family:Noto Serif KR;font-size:60px;font-weight:900">{a}</div><div style="font-size:26px;font-weight:700;margin-top:6px">{b}</div><div style="font-size:23px;margin-top:4px;opacity:.85">{d}</div></div>'+(f'<div style="align-self:center;text-align:center;font-size:24px;color:{t["ac"]};font-weight:700">{["금생수","수생목"][i]}<br><span style="font-size:40px">→</span></div>' if i<2 else '') for i,(a,b,d,c,fc) in enumerate([('庚','편관','경쟁 · 압박','rgba(255,255,255,.7)',t['ink']),('壬','편인','배움 · 지식','rgba(255,255,255,.7)',t['ink']),('甲','일간','나',t['ac'],'#fff')]))
+    P.append((f"""<h1>살인상생이란?</h1>
+<div style="display:flex;gap:10px;margin-top:46px">{flow}</div>
+{_ld(t,f'{_B(t,"편관")}이 {_B(t,"인성")}을 생하고, 인성이 다시 {_B(t,"일간")}을 생하는 관계예요. 갑목 일간에게 경금은 편관, 임수는 편인이에요.',40)}""",False))
+    P.append((f"""<h1>편관과 인성의<br><em>상징</em></h1>
+{_g(t,[('⚔️ 편관(偏官)','경쟁 · 압박<br>도전 · 책임'),('📖 인성(印星)','배움 · 지식<br>자격 · 보호')])}
+{_ld(t,f'압박(편관)이 바로 나를 치지 않고 {_B(t,"배움(인성)을 거쳐")} 나를 키우는 흐름으로 해석해요.',40)}""",False))
+    P.append((f"""<h1>직업에서 보는<br><em>살인상생</em></h1>
+{_l(t,[('💼','어려운 업무를 맡으며 <b>전문성</b>을 키우는 모습'),('🏃','치열한 환경에서 <b>새로운 능력</b>을 갖추는 모습'),('🎓','압박 속에서 <b>자격 · 공부</b>로 길을 여는 모습')])}""",False))
+    P.append((f"""<h1>있다고 반드시<br><em>성공하는 건 아니에요</em></h1>
+{_ld(t,f'살인상생 구조가 있다고 반드시 사회적으로 성공하는 것은 아니에요. {_B(t,"전체 명식의 구성과 오행의 강약")}을 함께 살펴봐야 해요.',40)}
+<div class="note" style="margin-top:40px">현실에서도 어려운 경험 자체보다 그 경험을 어떻게 활용하는지가 중요해요.</div>""",False))
+    P.append((f"""<h1>지금의 어려움을<br><em>성장으로 바꾸려면</em></h1>
+{_l(t,[('1','지금 겪는 일에서 <b>배우고 있는 것</b>은?'),('2','앞으로 <b>써먹을 수 있는 기술</b>은?'),('3','이 경험이 나에게 남길 <b>경쟁력</b>은?')])}
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">💌 요즘 힘든 친구에게 보내 주기</div>""",False))
+    P.append(_cta(t,'나의 직업적 기질,','명리학으로 확인하기','👉 프로필 링크에서 무료 사주 보기'))
+    return P
+DECKS.update({'S44':s44,'S45':s45})
+
+
 OUT=sys.argv[1]; ONLY=sys.argv[2:] or list(DECKS)
 os.makedirs(f'{OUT}/_html',exist_ok=True); jobs=[]
 for ser in ONLY:
