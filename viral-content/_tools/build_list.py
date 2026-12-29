@@ -34,7 +34,8 @@ CFG={'S04':('build_s04.py',E4,'일주별 절대 하면 안 되는 말',lambda s:
      'S29':('build_s29.py',None,'일주별 연말 모임에서 하는 행동',lambda s:s),
      'S30':('build_s30.py',None,'일주별 회사에서 듣는 별명',lambda s:s),
      'S31':('build_s31.py',None,'일주별 카톡 프사 스타일',lambda s:s),
-     'S32':('build_s32.py',None,'일주별 연애할 때 제일 귀여운 순간',lambda s:s)}
+     'S32':('build_s32.py',None,'일주별 연애할 때 제일 귀여운 순간',lambda s:s),
+     'S52':('build_s52.py',None,'일주별 서운할 때 티 내는 법',lambda s:s)}
 IG=os.environ.get('LAYOUT')=='ig'  # 인스타 피드 4:5 (1080x1350, 20일주 x 3장)
 RL=os.environ.get('LAYOUT')=='reels'  # 릴스 안전영역: 아래 330px·오른쪽 150px 비움
 H,PER=(1350,20) if IG else (1920,30) if RL else (1920,30)
