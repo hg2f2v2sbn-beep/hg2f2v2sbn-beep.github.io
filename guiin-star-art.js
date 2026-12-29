@@ -62,6 +62,25 @@ const OV={
  '파살':['extra_03_duck','갈라진 돌 위에 서 있는 어린 오리']
 };
 for(const n of Object.keys(OV))if(MORE[n])MORE[n]={f:OV[n][0],h:MORE[n].h,alt:OV[n][1]};
+/* 12/29: 그려 두고 이름에 안 이어져 있던 그림들 연결 + 전용 그림이 없는 3개는 아무 별도 안 쓰는 무리 그림으로(같은 그림이 두 번 나오지 않게). 판정·해설은 그대로 */
+const EXTRA_ART={
+ '협록':['star_hyeoprok','夾祿','도토리를 품고 새싹 곁에 앉은 다람쥐'],
+ '복성귀인':['star_bokseong','福星貴人','네잎클로버를 들고 웃는 아기 토끼'],
+ '고란살':['star_goran','孤鸞殺','초록 방석 위에서 곤히 자는 흰 고양이'],
+ '천문성':['star_cheonmun','天門星','망원경으로 달을 올려다보는 아기 펭귄'],
+ '금여성':['star_geumyeo','金輿星','꽃수레 곁에 선 아기 사슴'],
+ '문곡귀인':['star_mungok','文曲貴人','펼친 책 위에서 노래하는 파랑새'],
+ '관귀학관':['star_gwangu','官貴學館','관모를 쓰고 책 곁에 선 부엉이'],
+ '조객살':['star_jogaek','弔客殺','등불 곁 돌길에 앉은 흰 비둘기'],
+ '낙정관살':['star_nakjeong','落井關殺','옛 우물가에 기대 쉬는 강아지'],
+ '상문살':['star_sangmun','喪門殺','나무 대문 앞에 앉은 흰 강아지'],
+ '탕화살':['star_tanghwa','湯火殺','등불을 든 아기 여우'],
+ '월공':['star_wolgong','月空','초승달에 기대 앉은 아기 토끼'],
+ '비인살':['star_power','飛刃殺','바위 위에서 날개를 활짝 펼친 독수리'],
+ '천복귀인':['star_special','天福貴人','안개와 별빛 속에서 날개를 펼친 나비'],
+ '천주귀인':['star_cycle','天廚貴人','꽃잎 떠다니는 물결 속에서 노는 수달']
+};
+for(const n of Object.keys(EXTRA_ART))if(!MAP[n]&&!MORE[n])MORE[n]={f:EXTRA_ART[n][0],h:EXTRA_ART[n][1],alt:EXTRA_ART[n][2]};
 const ORDER=Object.keys(MAP);
 const ORDER_MORE=Object.keys(MORE);
 const ART=n=>MAP[n]||MORE[n]||null;
