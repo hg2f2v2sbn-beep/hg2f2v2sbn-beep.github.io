@@ -589,6 +589,94 @@ def s45(t):
     P.append(_cta(t,'나의 직업적 기질,','명리학으로 확인하기','👉 프로필 링크에서 무료 사주 보기'))
     return P
 DECKS.update({'S44':s44,'S45':s45})
+THEMES['S46']=dict(bg='#F6EFEA',ink='#3D2620',sub='#76605A',ac='#B0573F',ac2='#E6B9A0',line='#E8D9CF',dbg='#2E1D19',dink='#F7EEE8',tag='궁합 · 명리학 교양')
+THEMES['S47']=dict(bg='#F1EEF6',ink='#2C2440',sub='#665E7A',ac='#6A4FA3',ac2='#C9B6E8',line='#DDD6EA',dbg='#1F1A2E',dink='#F2EEF8',tag='연애 · 십성 편')
+THEMES['S48']=dict(bg='#F1EEE5',ink='#232A24',sub='#5F665D',ac='#2F5A45',ac2='#C9B07A',line='#DAD5C6',dbg='#18211B',dink='#F1EEE5',tag='명리학 교양 · 삼재')
+def _cells(t,items,size=170,fs=60):
+    return '<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:40px">'+''.join(f'<div style="width:{size}px;height:{size}px;border-radius:24px;background:{t["ac"]};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-family:Noto Serif KR;font-size:{fs}px;font-weight:900">{h}</div><div style="font-size:24px;font-weight:700">{k}</div></div>' for h,k in items)+'</div>'
+def s46(t):
+    P=[]
+    an=['🐭','🐮','🐯','🐰','🐲','🐍','🐴','🐑','🐵','🐔','🐶','🐷']
+    import math
+    ring=''.join(f'<text x="{540+300*math.sin(2*math.pi*i/12):.0f}" y="{960-300*math.cos(2*math.pi*i/12)+22:.0f}" text-anchor="middle" font-size="62" font-family="Noto Color Emoji">{a}</text>' for i,a in enumerate(an))
+    svg=(f'<defs><radialGradient id="g46" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".35"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="960" r="400" fill="url(#g46)"/>'
+         f'<circle cx="540" cy="960" r="300" fill="none" stroke="{t["ac2"]}" stroke-width="2" opacity=".5"/>{ring}'
+         f'<text x="540" y="1000" text-anchor="middle" font-family="Noto Serif KR" font-weight="900" font-size="120" fill="{t["dink"]}">日柱</text>')
+    P.append(_cover(t,svg,'궁합 · 명리학 교양','띠 궁합 vs 일주 궁합,<br><em>뭐가 더 정확할까?</em>','"우리 띠 궁합 안 좋대"가 신경 쓰인다면'))
+    P.append((f"""<h1>"우리 띠 궁합이<br><em>안 좋대…"</em></h1>
+{_l(t,[('🐯','띠 궁합표를 보고 <b>괜히 마음이 쓰였어요</b>'),('🤔','띠는 안 맞는데 <b>실제로는 잘 맞아요</b>'),('💭','띠 말고 <b>더 정확한 궁합</b>은 없을까요?')])}
+{_ld(t,f'띠는 사주 여덟 글자 중 {_B(t,"태어난 해의 지지 한 글자")}예요.')}""",False))
+    P.append((f"""<h1>띠 궁합은<br><em>년지(年支)의 관계</em></h1>
+{_g(t,[('🤝 삼합','인오술 · 신자진<br>사유축 · 해묘미'),('💞 육합','자축 · 인해 · 묘술<br>진유 · 사신 · 오미'),('⚡ 충','자오 · 축미 · 인신<br>묘유 · 진술 · 사해'),('📌 기준','태어난 해의<br>지지 한 글자')])}""",False))
+    P.append((f"""<h1>일주 궁합은<br><em>나 자신과 배우자 자리</em></h1>
+{_g(t,[('일간(日干)','나 자신을 나타내는 글자<br>두 사람 기운의 생 · 극'),('일지(日支)','배우자 자리라고 불러요<br>두 일지의 합 · 충')])}
+{_ld(t,f'그래서 연애·결혼 궁합에서는 띠보다 {_B(t,"일주")}를 더 비중 있게 보는 경우가 많아요.',40)}""",False))
+    P.append((f"""<h1>띠가 충이어도<br><em>일주가 다를 수 있어요</em></h1>
+{_g(t,[('사람 A','쥐띠(子)<br>일주 갑인(甲寅)'),('사람 B','말띠(午)<br>일주 기해(己亥)')])}
+{_ld(t,f'띠는 {_B(t,"자오충")}이지만, 일간은 {_B(t,"갑기합")}, 일지는 {_B(t,"인해합")}이에요. 이렇게 띠와 일주가 다른 그림을 보여 줄 때가 있어요.',40)}
+<div class="note">※ 이해를 돕기 위한 예시예요.</div>""",False))
+    P.append((f"""<h1>띠 궁합 vs 일주 궁합<br><em>한눈에 비교</em></h1>
+{_g(t,[('🐰 띠 궁합','1글자 · 년지<br>사회적 관계 · 첫인상<br>가볍게 보기 좋음'),('🌿 일주 궁합','2글자 · 일주<br>가까운 관계 · 일상<br>연애에서 더 비중 있게')])}
+{_ld(t,f'둘 다 일부예요. 실제 궁합은 {_B(t,"명식 전체")}와 두 사람의 대화·존중으로 만들어져요.',40)}""",False))
+    P.append((f"""<h1>궁합표 하나로<br><em>단정하지 마세요</em></h1>
+{_l(t,[('1','띠 궁합은 <b>여덟 글자 중 한 글자</b>의 관계예요'),('2','충이 있다고 <b>헤어지는 게 아니에요</b>'),('3','합이 있다고 <b>저절로 잘 맞는 것도 아니에요</b>')])}
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">💌 "우리 띠 궁합 안 좋대" 했던 사람에게 보내 주기</div>""",False))
+    P.append(_cta(t,'우리 두 사람의 일주,','어떤 관계일까?','👉 프로필 링크에서 궁합 보기'))
+    return P
+def s47(t):
+    P=[]
+    svg=(f'<defs><radialGradient id="g47" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".4"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="980" r="380" fill="url(#g47)"/>'
+         f'<rect x="330" y="800" width="420" height="300" rx="40" fill="none" stroke="{t["dink"]}" stroke-width="6" opacity=".8"/>'
+         f'<path d="M540 1030 C480 990 430 950 430 905 C430 875 455 855 480 855 C505 855 525 870 540 890 C555 870 575 855 600 855 C625 855 650 875 650 905 C650 950 600 990 540 1030Z" fill="{t["ac2"]}"/>'
+         f'<rect x="330" y="800" width="420" height="300" rx="40" fill="{t["dbg"]}" opacity=".55"/>'
+         f'<text x="540" y="1180" text-anchor="middle" font-family="Noto Sans KR" font-weight="500" font-size="34" fill="{t["dink"]}" opacity=".8">(사실은 좋아하는 중)</text>')
+    P.append(_cover(t,svg,'연애 · 십성 편','좋아하는데<br><em>티가 안 나는 사람</em>','사주로 보는 마음 표현 방식'))
+    P.append((f"""<h1>"나 좋아하는 거<br><em>맞아?"</em></h1>
+{_l(t,[('📱','연락은 꾸준한데 <b>표현은 없어요</b>'),('🙂','다정한데 <b>모두에게 다정한 것 같아요</b>'),('🤐','좋아한다는 말을 <b>끝까지 안 해요</b>')])}
+{_ld(t,f'명리학에서는 마음을 드러내는 방식을 {_B(t,"십성")}의 상징으로 설명하기도 해요.')}""",False))
+    P.append((f"""<h1>십성은<br><em>나와 다른 기운의 관계</em></h1>
+{_g(t,[('비겁','나와 같은 기운'),('식상','내가 생하는 기운 · 표현'),('재성','내가 극하는 기운 · 실속'),('관성','나를 극하는 기운 · 절제'),('인성','나를 생하는 기운 · 생각')])}""",False))
+    P.append((f"""<h1>티가 잘 나는<br><em>표현 방식</em></h1>
+{_l(t,[('🏃','<b>비겁</b> 친구처럼 직진해요. 자주 만나자고 해요'),('🎤','<b>식상</b> 말과 표정으로 드러나요. 칭찬이 많아요'),('🎁','<b>재성</b> 챙겨 주는 행동으로 보여 줘요')])}""",False))
+    P.append((f"""<h1>티가 잘 안 나는<br><em>표현 방식</em></h1>
+{_l(t,[('🧱','<b>관성</b> 책임감으로 표현해요. 약속을 꼭 지켜요'),('📚','<b>인성</b> 속으로 오래 생각해요. 조용히 배려해요')])}
+{_ld(t,f'말은 적어도 {_B(t,"행동의 일관성")}에 마음이 담겨 있을 수 있어요.',40)}
+<div class="note">※ 십성 하나로 사람의 마음을 단정하지 않아요.</div>""",False))
+    P.append((f"""<h1>티 나는 사람 vs<br><em>티 안 나는 사람</em></h1>
+{_g(t,[('📣 티 나는 사람','말 · 표정 · 연락으로<br>"좋아해"가 바로 보임'),('🌙 티 안 나는 사람','약속 · 배려 · 꾸준함으로<br>시간이 지나야 보임')])}
+{_ld(t,f'내 연인, 내 친구는 어느 쪽인가요? 서로의 {_B(t,"표현 방식이 다를 뿐")}일 수 있어요.',40)}""",False))
+    P.append((f"""<h1>마음이 헷갈릴 땐<br><em>이렇게 해 보세요</em></h1>
+{_l(t,[('1','말보다 <b>행동의 꾸준함</b>을 먼저 보기'),('2','"나는 이런 표현이 좋아"라고 <b>먼저 말해 주기</b>'),('3','결국 마음은 <b>직접 대화</b>로 확인하기')])}
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">💌 표현 서툰 그 사람에게 보내 주기</div>""",False))
+    P.append(_cta(t,'그 사람의 표현 방식,','사주로 확인하기','👉 프로필 링크에서 궁합 보기'))
+    return P
+def s48(t):
+    P=[]
+    svg=(f'<defs><radialGradient id="g48" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="{t["ac2"]}" stop-opacity=".35"/><stop offset="1" stop-color="{t["ac2"]}" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="980" r="380" fill="url(#g48)"/>'
+         +''.join(f'<g transform="translate({x} 980)"><circle r="120" fill="none" stroke="{t["ac2"]}" stroke-width="4" opacity="{o}"/><text y="40" text-anchor="middle" font-family="Noto Serif KR" font-weight="900" font-size="110" fill="{t["dink"]}" opacity="{o}">{c}</text><text y="170" text-anchor="middle" font-family="Noto Sans KR" font-weight="700" font-size="30" fill="{t["ac2"]}" opacity="{o}">{k}</text></g>' for x,c,k,o in[(260,'巳','2025',.45),(540,'午','2026',.65),(820,'未','2027',1)]))
+    P.append(_cover(t,svg,'명리학 교양 · 삼재','삼재(三災),<br><em>정말 3년 동안 조심해야 할까?</em>','2027년 날삼재 띠와 삼재의 진짜 의미'))
+    P.append((f"""<h1>"올해 삼재래"<br><em>들으면 괜히 불안하죠</em></h1>
+{_l(t,[('😟','삼재라는 말에 <b>괜히 걱정</b>이 돼요'),('📰','"2027년 삼재 끝나는 띠" <b>기사</b>를 봤어요'),('🤔','삼재가 <b>정확히 뭔지</b> 궁금해요')])}
+{_ld(t,f'삼재는 {_B(t,"띠(년지)를 기준")}으로 보는 민간 신살이에요.')}""",False))
+    P.append((f"""<h1>삼재는<br><em>이렇게 정해요</em></h1>
+{_g(t,[('신자진 띠','원숭이 · 쥐 · 용<br>→ 인 · 묘 · 진년'),('해묘미 띠','돼지 · 토끼 · 양<br>→ 사 · 오 · 미년'),('인오술 띠','호랑이 · 말 · 개<br>→ 신 · 유 · 술년'),('사유축 띠','뱀 · 닭 · 소<br>→ 해 · 자 · 축년')])}
+{_ld(t,'3년에 걸쳐 들삼재 · 눌삼재 · 날삼재로 불러요.',30)}""",False))
+    P.append((f"""<h1>2027년 정미년은<br><em>해묘미 띠 날삼재</em></h1>
+{_cells(t,[('亥','돼지띠'),('卯','토끼띠'),('未','양띠')],210,80)}
+{_ld(t,f'2025 을사 · 2026 병오 · 2027 정미년으로 이어진 해묘미 띠 삼재의 {_B(t,"마지막 해")}예요. 2028 무신년부터는 인오술 띠의 삼재가 시작돼요.',40)}""",False))
+    P.append((f"""<h1>삼재를<br><em>어떻게 봐야 할까?</em></h1>
+{_ld(t,f'삼재는 {_B(t,"띠 한 글자")}만 보는 신살이에요. 같은 띠라도 사주 여덟 글자와 대운의 흐름은 사람마다 달라요.',40)}
+<div class="note" style="margin-top:40px">삼재라고 반드시 나쁜 일이 생기는 것도, 삼재가 아니라고 늘 좋은 것도 아니에요.</div>""",False))
+    P.append((f"""<h1>삼재에 대한<br><em>오해 vs 실제</em></h1>
+{_g(t,[('😨 오해','3년 내내<br>안 좋은 일만 생긴다<br>큰일은 다 미뤄야 한다'),('🌿 실제','띠 기준 민간 신살<br>명식 전체와 대운을<br>함께 봐야 함')])}
+{_ld(t,f'옛사람들은 삼재를 {_B(t,"조심하고 점검하는 시기")}로 여겼어요.',40)}""",False))
+    P.append((f"""<h1>불안 대신<br><em>점검의 시간으로</em></h1>
+{_l(t,[('1','새해 <b>계획과 예산</b>을 한 번 더 점검하기'),('2','무리한 일정보다 <b>컨디션 관리</b> 챙기기'),('3','큰 결정은 <b>충분히 알아보고</b> 정하기')])}
+<div style="margin-top:44px;font-size:32px;font-weight:700;color:{t['ac']}">💌 돼지 · 토끼 · 양띠 친구에게 보내 주기</div>""",False))
+    P.append(_cta(t,'띠 말고 내 사주 전체로,','2027년 확인하기','👉 프로필 링크에서 신년운세 보기'))
+    return P
+DECKS.update({'S46':s46,'S47':s47,'S48':s48})
+
 
 
 OUT=sys.argv[1]; ONLY=sys.argv[2:] or list(DECKS)
