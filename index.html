@@ -8282,8 +8282,9 @@ async function guiinFinishPasswordLogin(data,msgEl){
   syncAuthUI();
   try{await refreshGuiinUser();}catch(_e){}
   try{await window.GuiinMemberData?.afterLogin?.();}catch(err){console.warn('GUIIN_MEMBER_LOGIN_SYNC_DEFERRED',err?.message||err);}
-  if(msgEl)msgEl.textContent='로그인이 완료됐어요. 마이페이지로 이동할게요.';
-  go('mypage');
+  const backTo=window.guiinAfterLoginScreen?window.guiinAfterLoginScreen():'mypage';
+  if(msgEl)msgEl.textContent='로그인이 완료됐어요. '+(window.guiinAfterLoginLabel?window.guiinAfterLoginLabel(backTo):'마이페이지로')+' 이동할게요.';
+  go(backTo);
   return false;
 }
 async function guiinPasswordLogin(event){
@@ -8736,12 +8737,12 @@ async function guiinCompleteLoginFlow(explicitToken=''){
     guiinSetLoginCompleteState(
       'ok',
       '로그인이 완료됐어요',
-      `${krJoin(label,'으로/로')} 귀인사주에 연결되었어요.<br>마이페이지로 이동할게요.`,
+      `${krJoin(label,'으로/로')} 귀인사주에 연결되었어요.<br>${window.guiinAfterLoginLabel?window.guiinAfterLoginLabel(window.guiinAfterLoginScreen?window.guiinAfterLoginScreen():'mypage'):'마이페이지로'} 이동할게요.`,
       (result.user?.provider==='naver'?'네이버':'카카오')+' 계정 연결 완료',
       null
     );
     setTimeout(()=>{
-      go('mypage');
+      go(window.guiinAfterLoginScreen?window.guiinAfterLoginScreen():'mypage');
       syncAuthUI();
     },550);
     return true;
@@ -14322,6 +14323,7 @@ window.addEventListener('pageshow',function(){setTimeout(refresh,300)});
 <script src="guiin-portrait-v1.js?v=20261224-top"></script>
 <script src="guiin-ilju-card-v1.js?v=20261230-ilju"></script>
 <script src="guiin-reel-landing-v1.js?v=20261231-reel2"></script>
+<script src="guiin-login-return-v1.js?v=20261231-lr"></script>
 <script src="guiin-past-daeun-v1.js?v=20261209-share"></script>
 <script src="guiin-ten-year-v1.js?v=20261209-share"></script>
 <script src="guiin-love-deep-v1.js?v=20261209-share"></script>
