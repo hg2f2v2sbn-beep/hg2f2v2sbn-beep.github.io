@@ -13,7 +13,7 @@
     var h=(root.location.hash||'').slice(1);if(h&&h!=='home'&&h!=='match')return null;
     return String(p.get('utm_campaign')||'reel').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,24)||'reel';
   }
-  function track(n){try{root.__guiinTrack&&root.__guiinTrack.send('reel',n)}catch(_){}}
+  function track(n){try{root.__guiinTrack&&root.__guiinTrack.send('screen',n)}catch(_){}}
   function once(k){try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,'1')}catch(_){}return true}
   function css(){
     if(doc.getElementById('gReelLandCss'))return;
