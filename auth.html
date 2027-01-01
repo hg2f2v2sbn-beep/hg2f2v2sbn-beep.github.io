@@ -73,8 +73,15 @@ button{display:none;width:100%;border:0;border-radius:15px;padding:14px;margin-t
     card.className='card ok';
     title.textContent='로그인이 완료됐어요';
     copy.textContent=(user&&user.display_name?user.display_name+'님':PN+' 계정')+'으로 귀인사주에 연결됐어요.';
-    state.textContent=(envName==='production'?'Production 로그인 테스트가 정상 완료됐어요. ':'')+'마이페이지로 이동합니다…';
-    setTimeout(function(){location.replace(returnPath+'#mypage');},700);
+    state.textContent=(envName==='production'?'Production 로그인 테스트가 정상 완료됐어요. ':'')+'잠시 후 이동합니다…';
+    setTimeout(function(){
+      /* 12/31: 로그인 전에 보던 화면으로 돌아간다(30분 안, 스스로 그려지는 화면만). 없으면 예전처럼 마이페이지 */
+      var back='mypage';
+      try{var v=JSON.parse(localStorage.getItem('guiin_return_screen_v1')||'null');
+        var ok={home:1,saju:1,match:1,today:1,ask:1,kid:1,mypage:1,wallet:1,history:1,payments:1,yearLuck:1,result:'home',matchResult:'match'};
+        if(v&&ok[v.id]&&Date.now()-(+v.at||0)<1800000)back=(typeof ok[v.id]==='string')?ok[v.id]:v.id;}catch(_e){}
+      location.replace(returnPath+'#'+back);
+    },700);
   }
   async function verify(token,api){
     try{
