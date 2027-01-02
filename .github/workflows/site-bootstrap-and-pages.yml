@@ -90,6 +90,7 @@ jobs:
           guiin-ilju-card-v1.js
           guiin-reel-landing-v1.js
           guiin-login-return-v1.js
+          guiin-compat-sheet-v1.js
           guiin-production-guard-v6.27.js
           guiin-reading-core-v1.js
           guiin-reading-polish-v1.js
